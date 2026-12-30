@@ -1,0 +1,17 @@
+{
+  "name": "quanto-fica",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Quanto Fica — calculadoras trabalhistas e financeiras com a conta explicada passo a passo",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "node --test \"test/*.test.js\"",
+    "check": "node scripts/check.js",
+    "serve": "node scripts/serve.js",
+    "e2e": "node scripts/e2e.js",
+    "og": "node scripts/og.js"
+  },
+  "devDependencies": {}
+}
