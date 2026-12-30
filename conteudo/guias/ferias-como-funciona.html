@@ -1,0 +1,84 @@
+---
+titulo: Férias em {{ano}}: como funcionam, quanto você recebe e quando vender dias
+h1: Férias: como funcionam, quanto você recebe e quando vale vender dias
+descricao: Período aquisitivo e concessivo, terço constitucional, venda de 10 dias, divisão em três períodos, prazo de pagamento, faltas e férias em dobro, com exemplos calculados para {{ano}}.
+resumo: A cada 12 meses de trabalho você ganha 30 dias de descanso pagos com um terço a mais. Veja as regras de marcação, o cálculo do valor líquido e o efeito de vender dias.
+ordem: 7
+publicado: 2026-12-30
+atualizado: 2026-12-30
+relacionadas: ferias, decimo-terceiro, salario-liquido, rescisao
+guias: decimo-terceiro-como-funciona, como-ler-o-holerite, direitos-na-demissao
+---
+{{! v.a = ferias({ salario: 3500 }, t); v.b = ferias({ salario: 3500, dias: 20, abonoDias: 10 }, t); v.m = salarioLiquido({ bruto: 3500 }, t); v.c = ferias({ salario: 6000 }, t); v.mc = salarioLiquido({ bruto: 6000 }, t); v.e = ferias({ salario: 3500, media: 400 }, t); }}
+<p>Férias são o descanso anual remunerado garantido pela Constituição: depois de cada 12 meses de trabalho, o empregado tem direito a 30 dias de folga recebendo o salário mais um terço. As regras estão nos artigos 129 a 153 da CLT.</p>
+
+<h2>Dois períodos que você precisa conhecer</h2>
+<ul>
+<li><strong>Período aquisitivo:</strong> os 12 meses de trabalho que dão direito às férias, contados da data de admissão (e não do ano-calendário).</li>
+<li><strong>Período concessivo:</strong> os 12 meses seguintes, dentro dos quais a empresa precisa conceder as férias.</li>
+</ul>
+<p>Quem foi admitido em 10 de março completa o período aquisitivo em 9 de março do ano seguinte, e a empresa tem até o 9 de março do outro ano para dar as férias. Se passar desse prazo, paga <strong>em dobro</strong> (CLT, art. 137).</p>
+
+<h2>Quem escolhe a data</h2>
+<p>A empresa, de acordo com a necessidade do serviço, e deve avisar por escrito com pelo menos 30 dias de antecedência. Há alguns limites:</p>
+<ul>
+<li>as férias não podem começar nos dois dias que antecedem feriado ou dia de descanso semanal;</li>
+<li>membros da mesma família que trabalham na mesma empresa podem tirar férias juntos, se isso não prejudicar o serviço;</li>
+<li>estudante com menos de 18 anos pode fazer as férias coincidirem com as escolares.</li>
+</ul>
+
+<h2>Divisão em até três períodos</h2>
+<p>Desde 2017, com a concordância do empregado, as férias podem ser divididas em até três partes: uma com no mínimo 14 dias corridos e as outras com pelo menos 5 dias corridos cada (CLT, art. 134, § 1º). Exemplos válidos: 14 + 8 + 8, 20 + 10, 15 + 10 + 5.</p>
+
+<h2>Faltas reduzem os dias</h2>
+<p>Faltas injustificadas durante o período aquisitivo diminuem o descanso (CLT, art. 130):</p>
+{{ tabela(['Faltas injustificadas no período', 'Dias de férias'], [['até 5', '30'], ['de 6 a 14', '24'], ['de 15 a 23', '18'], ['de 24 a 32', '12'], ['mais de 32', 'perde o direito']], { rotulo: 'Dias de férias conforme as faltas' }) }}
+<p>A empresa não pode descontar as faltas diretamente dos dias de férias: a redução segue só essa tabela. Faltas justificadas, como atestado médico, casamento e doação de sangue, não contam.</p>
+
+<h2>Quanto você recebe</h2>
+<p>O valor das férias é o salário do período mais um terço, o chamado terço constitucional. Sobre esse total incidem INSS e Imposto de Renda, em cálculo separado do salário do mês.</p>
+<p><strong>Exemplo com salário de {{ brl(3500) }}, 30 dias:</strong></p>
+<ul>
+<li>Férias: {{ brl(v.a.valorFerias) }}</li>
+<li>Terço: {{ brl(v.a.terco) }}</li>
+<li>INSS sobre {{ brl(v.a.tributavel) }}: {{ brl(v.a.inss.valor) }}</li>
+<li>Imposto de Renda: {{ brl(v.a.irrf.valor) }}</li>
+<li>Líquido: <strong>{{ brl(v.a.liquido) }}</strong></li>
+</ul>
+<p>Num mês comum, o líquido desse salário é {{ brl(v.m.liquido) }}. As férias rendem {{ brl(v.a.liquido - v.m.liquido) }} a mais.</p>
+<p>Com salário de {{ brl(6000) }}, o total de {{ brl(v.c.tributavel) }} passa do limite da redução do IR, e o imposto pesa: {{ brl(v.c.irrf.valor) }}, contra {{ brl(v.mc.irrf.valor) }} num mês normal. O líquido das férias fica em {{ brl(v.c.liquido) }}.</p>
+<p><strong>Quem tem variáveis:</strong> horas extras, comissões e adicionais habituais entram pela média do período aquisitivo. Com {{ brl(400) }} de média mensal de extras, as férias de quem ganha {{ brl(3500) }} sobem para {{ brl(v.e.liquido) }} líquidos.</p>
+
+<h2>Quando o dinheiro cai</h2>
+<p>O pagamento deve ser feito até <strong>dois dias antes</strong> do início das férias (CLT, art. 145). Atenção ao efeito no orçamento: as férias são um adiantamento. Quem sai de férias no dia 1º recebe, antes de sair, o mês inteiro com o terço, e no quinto dia útil do mês seguinte recebe pouco ou nada, porque não houve dias trabalhados. O ganho real é só o terço.</p>
+
+<h2>Vender 10 dias: o abono pecuniário</h2>
+<p>O empregado pode converter um terço das férias em dinheiro: 10 dias, para quem tem direito a 30. Regras:</p>
+<ul>
+<li>o pedido deve ser feito até 15 dias antes do fim do período aquisitivo;</li>
+<li>é uma escolha do empregado: a empresa não pode recusar nem impor;</li>
+<li>o valor do abono e o terço sobre ele são <strong>isentos de INSS e de Imposto de Renda</strong>.</li>
+</ul>
+<p><strong>No exemplo de {{ brl(3500) }}:</strong> com 20 dias de descanso e 10 vendidos, o recibo traz {{ brl(v.b.valorFerias) }} de férias, {{ brl(v.b.terco) }} de terço, {{ brl(v.b.abono) }} de abono e {{ brl(v.b.tercoAbono) }} de terço do abono. Como os descontos incidem só sobre os 20 dias, o líquido vai a <strong>{{ brl(v.b.liquido) }}</strong>. E os 10 dias trabalhados são pagos no salário normal.</p>
+<p>Vale a pena? No dinheiro, sim: são {{ brl(v.b.abono + v.b.tercoAbono) }} livres de desconto, além do salário dos dias trabalhados. O que se perde é descanso, e esse custo cada um avalia.</p>
+
+<h2>Adiantamento do 13º</h2>
+<p>Quem pedir por escrito em janeiro recebe a primeira parcela do 13º junto com as férias (Lei 4.749/1965). Não é dinheiro a mais: em dezembro, a segunda parcela vem menor.</p>
+
+<h2>Férias coletivas</h2>
+<p>A empresa pode dar férias a todos os empregados ou a setores inteiros, em até dois períodos por ano de no mínimo 10 dias cada, comunicando o sindicato e o Ministério do Trabalho com 15 dias de antecedência. Quem tem menos de 12 meses de casa tira férias proporcionais e começa um novo período aquisitivo.</p>
+
+<h2>Férias na rescisão</h2>
+<p>Ao sair da empresa, o empregado recebe em dinheiro as férias vencidas e as proporcionais (1/12 por mês trabalhado ou fração de 15 dias ou mais), com o terço. Na justa causa, só as vencidas. Férias indenizadas na rescisão não têm INSS nem Imposto de Renda.</p>
+
+<section class="faq">
+<h2>Perguntas frequentes</h2>
+<h3>Posso tirar férias antes de completar um ano de empresa?</h3>
+<p>Individualmente, não: o direito nasce ao fim dos 12 meses. A exceção são as férias coletivas, em que o empregado novo tira férias proporcionais.</p>
+<h3>A empresa pode me chamar para trabalhar durante as férias?</h3>
+<p>Não. Durante as férias o empregado não pode prestar serviço à empresa, e a interrupção pode obrigar o empregador a pagar o período de novo.</p>
+<h3>Fiquei doente nas férias. Elas são suspensas?</h3>
+<p>Em regra, não: a doença iniciada durante as férias não interrompe o período. Se o afastamento continuar depois do fim das férias, o atestado passa a contar a partir daí.</p>
+<h3>Recebi as férias atrasadas. Tenho direito ao dobro?</h3>
+<p>A dobra prevista na CLT é para férias concedidas depois do período concessivo. O pagamento fora do prazo de dois dias sujeita a empresa a multa administrativa, mas o STF derrubou, em 2022, a súmula do TST que mandava pagar em dobro nesse caso.</p>
+</section>

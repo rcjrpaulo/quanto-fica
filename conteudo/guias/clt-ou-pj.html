@@ -1,0 +1,92 @@
+---
+titulo: CLT ou PJ em {{ano}}: como comparar as duas propostas sem se enganar
+h1: CLT ou PJ: como comparar as duas propostas sem se enganar
+descricao: Método para comparar salário CLT e contrato PJ em {{ano}}: o pacote anual da CLT, os impostos do Simples Nacional, o fator R, o pró-labore e os riscos que não aparecem na conta.
+resumo: Comparar o salário CLT com o valor da nota fiscal é comparar coisas diferentes. Veja como colocar os dois lados na mesma base e o que a conta não mostra.
+ordem: 12
+publicado: 2026-12-30
+atualizado: 2026-12-30
+relacionadas: clt-x-pj, salario-liquido, mei, inss
+guias: mei-como-funciona, imposto-de-renda-na-fonte, fgts-e-saque
+---
+{{! v.r = cltPj({ salario: 7000, beneficios: 1200, faturamento: 10000, atividade: 'fator-r', contador: 350 }, t); v.p = v.r.pj.melhor; v.alt = v.r.pj.alternativas.find((x) => x.anexo === 'V') || v.r.pj.alternativas[v.r.pj.alternativas.length - 1]; v.c = v.r.clt; v.s = t.simples; }}
+<p>"Te pago {{ brlCurto(10000) }} como PJ ou {{ brlCurto(7000) }} na CLT." Dita assim, a escolha parece fácil. Só que os dois números não medem a mesma coisa. O salário CLT vem acompanhado de 13º, férias, FGTS e benefícios, e o valor da nota fiscal ainda vai pagar impostos, contador e a sua própria previdência. Para decidir, é preciso levar os dois lados para a mesma base: <strong>quanto sobra por mês, em média, no ano</strong>.</p>
+
+<h2>Lado CLT: o pacote do ano</h2>
+<p>Quem tem carteira assinada recebe, em 12 meses:</p>
+<ul>
+<li>11 salários líquidos;</li>
+<li>férias de 30 dias com um terço a mais;</li>
+<li>13º salário;</li>
+<li>FGTS de {{ pct(t.fgts.aliquota) }} sobre tudo isso, depositado pela empresa;</li>
+<li>benefícios: vale-refeição ou alimentação, plano de saúde, participação nos lucros e outros.</li>
+</ul>
+<p>Para um salário de {{ brl(7000) }} com {{ brl(1200) }} por mês em benefícios:</p>
+{{ recibo('Pacote CLT em 12 meses', [
+  ['Líquido de salários, férias e 13º', brl(v.c.liquidoAnual), { tipo: 'mais', detalhe: 'líquido mensal de ' + brl(v.c.liquidoMensal) }],
+  ['FGTS depositado', brl(v.c.fgtsAnual), { tipo: 'mais' }],
+  ['Benefícios', brl(v.c.beneficiosAnuais), { tipo: 'mais', detalhe: brl(1200) + ' × 12' }],
+  ['Pacote anual', brl(v.c.pacoteAnual), { tipo: 'total' }],
+  ['Equivalente por mês', brl(v.c.pacoteMensal), { tipo: 'info' }],
+]) }}
+<p>O FGTS entra na conta, mas com uma ressalva: é um dinheiro que só fica disponível em situações como a demissão sem justa causa ou a compra de um imóvel.</p>
+
+<h2>Lado PJ: o que sai da nota fiscal</h2>
+<p>O caso mais comum é o de uma empresa de um sócio no Simples Nacional. Da nota de {{ brl(10000) }} saem:</p>
+<h3>1. O imposto da empresa (DAS)</h3>
+<p>Serviços caem em geral no Anexo III, com alíquota inicial de {{ pct(v.s.anexoIII[0].aliquota) }}, ou no Anexo V, que começa em {{ pct(v.s.anexoV[0].aliquota) }}. Muitas atividades intelectuais, como desenvolvimento de software, engenharia, publicidade e consultoria, são do Anexo V, mas podem pagar pelo Anexo III se cumprirem o <strong>fator R</strong>.</p>
+<h3>2. O fator R</h3>
+<p>É a relação entre a folha de pagamento dos últimos 12 meses (que inclui o pró-labore do sócio) e a receita do mesmo período. Se der {{ pct(v.s.fatorR) }} ou mais, vale o Anexo III. Para uma receita de {{ brl(10000) }} por mês, isso exige um pró-labore de pelo menos {{ brl(v.p.proLabore) }}.</p>
+<h3>3. O pró-labore</h3>
+<p>É a remuneração do sócio pelo trabalho. Sobre ele incidem {{ pct(v.s.inssProLabore) }} de INSS, limitado ao teto, e Imposto de Renda pela tabela mensal, com a mesma isenção até {{ brl(t.irrf.reducao.limiteIsencao) }}. O mínimo é um salário mínimo.</p>
+<h3>4. Contador e custos</h3>
+<p>Empresa no Simples precisa de contabilidade. Usamos {{ brl(350) }} por mês como referência. Podem existir ainda taxas municipais, certificado digital e tarifas bancárias.</p>
+<h3>5. O lucro</h3>
+<p>O que sobra é distribuído ao sócio como lucro, sem Imposto de Renda até {{ brlCurto(t.irrf.dividendos.limiteMensal) }} por mês.</p>
+{{ recibo('PJ com fator R (Anexo III), por mês', [
+  ['Faturamento', brl(v.p.faturamento), { tipo: 'info' }],
+  ['DAS do Simples', brl(v.p.dasMensal), { tipo: 'menos', detalhe: pct(v.p.simples.aliquotaEfetiva, 2) + ' efetivos' }],
+  ['INSS sobre o pró-labore de ' + brl(v.p.proLabore), brl(v.p.inssProLabore), { tipo: 'menos' }],
+  ['Imposto de Renda do pró-labore', brl(v.p.irrfProLabore), { tipo: 'menos' }],
+  ['Contador', brl(v.p.contador), { tipo: 'menos' }],
+  ['Sobra para o sócio', brl(v.p.liquidoMensal), { tipo: 'total' }],
+]) }}
+<p>Sem atenção ao fator R, com pró-labore de um salário mínimo, a mesma empresa pagaria pelo Anexo V: DAS de {{ brl(v.alt.dasMensal) }} e sobra de {{ brl(v.alt.liquidoMensal) }}. São {{ brl(v.p.liquidoMensal - v.alt.liquidoMensal) }} de diferença por mês por causa de um detalhe de enquadramento.</p>
+
+<h2>O resultado, e por que ele não basta</h2>
+<p>Neste exemplo, o PJ fica com {{ brl(v.p.liquidoMensal) }} por mês e o pacote CLT equivale a {{ brl(v.c.pacoteMensal) }}: {{ v.r.diferencaMensal >= 0 ? 'vantagem de ' + brl(v.r.diferencaMensal) + ' para o PJ' : 'vantagem de ' + brl(-v.r.diferencaMensal) + ' para a CLT' }}. O faturamento que empataria os dois lados é de cerca de {{ brlCurto(v.r.faturamentoEquivalente) }} por mês, {{ num(v.r.razaoEquivalente, 2) }} vez o salário bruto.</p>
+<p>Só que essa conta parte de premissas que raramente se cumprem por inteiro. Antes de decidir, ponha preço no que ficou de fora:</p>
+<ul>
+<li><strong>Meses sem faturar.</strong> A conta supõe 12 notas por ano. Férias, doença, fim de projeto e atraso de pagamento são por conta do PJ. Um mês parado por ano reduz a renda em cerca de 8%.</li>
+<li><strong>Demissão.</strong> O CLT demitido sem justa causa recebe aviso prévio, multa de {{ pct(t.fgts.multaSemJustaCausa) }} do FGTS e seguro-desemprego. O contrato PJ pode acabar com 30 dias de aviso, ou nenhum.</li>
+<li><strong>Previdência.</strong> Contribuir sobre um pró-labore baixo significa aposentadoria e auxílios baixos. O CLT de {{ brl(7000) }} contribui sobre {{ brl(7000) }}; o PJ do exemplo, sobre {{ brl(v.p.proLabore) }}.</li>
+<li><strong>Benefícios.</strong> Plano de saúde individual custa bem mais que o empresarial, e a diferença cresce com a idade.</li>
+<li><strong>Licenças.</strong> Licença-maternidade e paternidade, estabilidade da gestante e afastamento por doença pagos pela empresa não existem para o PJ, que depende só do INSS.</li>
+<li><strong>Burocracia.</strong> Emitir nota, pagar guias, cuidar de contabilidade e manter capital de giro tomam tempo e atenção.</li>
+</ul>
+
+<h2>O risco da "pejotização"</h2>
+<p>Abrir empresa para prestar serviço é legal. O problema aparece quando o contrato PJ encobre uma relação de emprego, com os elementos que a CLT descreve: trabalho pessoal, habitual, remunerado e <strong>subordinado</strong>, com chefe, horário e exclusividade. Nesses casos, a Justiça do Trabalho pode reconhecer o vínculo e mandar pagar tudo o que a CLT garantiria. O assunto vem sendo discutido no Supremo Tribunal Federal (Tema 1.389 da repercussão geral), e vale conferir o entendimento em vigor quando você for decidir. Para quem contrata e para quem é contratado, é um risco a considerar.</p>
+
+<h2>Regras de bolso, com ressalvas</h2>
+<ul>
+<li>É comum dizer que o PJ precisa faturar de 1,3 a 1,5 vez o salário bruto CLT para valer a pena. O número certo depende do salário, dos benefícios e do anexo do Simples; faça a conta do seu caso.</li>
+<li>Guarde uma reserva: pelo menos seis meses de despesas, já que não há FGTS nem seguro-desemprego.</li>
+<li>Separe todo mês o equivalente a 13º e férias, cerca de {{ pct(1 / 12 + 1 / 9, 0) }} do que sobra.</li>
+<li>Negocie no contrato o que a lei não garante: aviso de encerramento, reajuste anual, dias de descanso remunerados.</li>
+</ul>
+
+<h2>As simplificações da nossa calculadora</h2>
+<p>A <a href="{{ link('/clt-x-pj/') }}">calculadora CLT x PJ</a> considera empresa de um sócio, no Simples Nacional, sem empregados, com receita constante nos 12 meses, e trata o FGTS como dinheiro do trabalhador. Não considera ISS fixo de sociedades profissionais, Lucro Presumido, taxas municipais, a tributação de lucros acima de {{ brlCurto(t.irrf.dividendos.limiteMensal) }} mensais em detalhes nem a tributação mínima de altas rendas. Para valores altos ou atividades com regras próprias, converse com um contador antes de assinar.</p>
+
+<section class="faq">
+<h2>Perguntas frequentes</h2>
+<h3>PJ tem direito a férias e 13º?</h3>
+<p>Não por lei. Só se o contrato de prestação de serviços previr descanso remunerado ou algum bônus.</p>
+<h3>Posso ser MEI para prestar serviço a uma empresa?</h3>
+<p>Só em atividades permitidas ao MEI e sem relação de emprego disfarçada. A maioria das profissões intelectuais e regulamentadas não pode ser MEI. Veja o guia do <a href="{{ link('/guias/mei-como-funciona/') }}">MEI</a>.</p>
+<h3>O lucro que eu retiro da empresa paga Imposto de Renda?</h3>
+<p>Até {{ brlCurto(t.irrf.dividendos.limiteMensal) }} por mês, não. Acima disso, há retenção de {{ pct(t.irrf.dividendos.aliquota) }} na fonte desde 2026, pela Lei 15.270/2025.</p>
+<h3>Vale a pena aumentar o pró-labore para chegar ao fator R?</h3>
+<p>Quase sempre, quando a atividade é do Anexo V. O INSS a mais sobre o pró-labore costuma ser bem menor que a economia de DAS, e ainda melhora a base da aposentadoria. A calculadora testa as duas alternativas e mostra a melhor.</p>
+</section>

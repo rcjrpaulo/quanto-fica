@@ -1,0 +1,76 @@
+---
+titulo: Aviso prévio em {{ano}}: quantos dias, trabalhado ou indenizado, e quanto vale
+h1: Aviso prévio: quantos dias, como funciona e quanto vale
+descricao: Aviso prévio proporcional da Lei 12.506: tabela de dias por tempo de casa, diferença entre trabalhado e indenizado, redução de jornada, projeção no 13º e nas férias e desconto no pedido de demissão.
+resumo: São 30 dias mais 3 por ano de casa, até 90. Veja a tabela completa, a diferença entre trabalhar e receber o aviso, e como ele aumenta o 13º e as férias da rescisão.
+ordem: 6
+publicado: 2026-12-30
+atualizado: 2026-12-30
+relacionadas: rescisao, seguro-desemprego, fgts
+guias: direitos-na-demissao, fgts-e-saque, seguro-desemprego
+---
+{{! v.ap = t.avisoPrevio; v.dias = (a) => avisoPrevioDias(a, t); v.r = rescisao({ salario: 4200, admissao: (ano - 6) + '-01-15', saida: ano + '-05-10', tipo: 'sem-justa-causa', aviso: 'indenizado' }, t); v.rt = rescisao({ salario: 4200, admissao: (ano - 6) + '-01-15', saida: ano + '-05-10', tipo: 'sem-justa-causa', aviso: 'trabalhado' }, t); v.val = (r, k) => (r.verbas.find((x) => x.chave === k) || { valor: 0 }).valor; }}
+<p>Aviso prévio é a comunicação antecipada de que o contrato de trabalho vai acabar. Ele existe para os dois lados: dá tempo ao empregado de procurar outro emprego e à empresa de encontrar um substituto. Vale para contratos por prazo indeterminado, quando não há justa causa.</p>
+
+<h2>Quantos dias</h2>
+<p>A Constituição garante no mínimo {{ v.ap.diasBase }} dias. A Lei 12.506/2011 acrescentou <strong>{{ v.ap.diasPorAno }} dias para cada ano completo</strong> de trabalho na mesma empresa, até o total de {{ v.ap.maximoDias }} dias. Pela interpretação do Ministério do Trabalho (Nota Técnica 184/2012), o acréscimo começa já no primeiro ano completo.</p>
+{{ tabela(['Tempo de casa', 'Aviso prévio', 'Tempo de casa', 'Aviso prévio'], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((a) => [a === 0 ? 'menos de 1 ano' : a + (a === 1 ? ' ano' : ' anos'), v.dias(a) + ' dias', (a + 10 < 20 ? (a + 10) + ' anos' : '20 anos ou mais'), v.dias(a + 10) + ' dias']), { rotulo: 'Dias de aviso prévio por tempo de casa' }) }}
+<p>Só contam anos completos: com 2 anos e 11 meses, o aviso é de {{ v.dias(2) }} dias.</p>
+
+<h2>A proporcionalidade só vale a favor do empregado</h2>
+<p>Os dias além dos 30 são um direito de quem é demitido. Quando é o empregado que pede demissão, o aviso que ele deve à empresa é de <strong>30 dias</strong>, qualquer que seja o tempo de casa. Esse é o entendimento do Ministério do Trabalho e o que prevalece na Justiça do Trabalho.</p>
+
+<h2>Trabalhado ou indenizado</h2>
+<h3>Aviso trabalhado</h3>
+<p>O empregado continua trabalhando durante o aviso e recebe o salário normalmente. Quando a demissão parte da empresa, ele tem direito a uma redução, à sua escolha, sem perder salário (CLT, art. 488):</p>
+<ul>
+<li>sair <strong>2 horas mais cedo</strong> todos os dias; ou</li>
+<li>faltar <strong>7 dias corridos</strong>.</li>
+</ul>
+<p>Na prática, é comum a empresa exigir o trabalho apenas por 30 dias e indenizar os dias adicionais da proporcionalidade.</p>
+<h3>Aviso indenizado</h3>
+<p>A empresa dispensa o trabalho e paga o período em dinheiro, junto com a rescisão. O desligamento é imediato, mas, para todos os efeitos, <strong>o contrato é projetado até o fim do aviso</strong>: esse tempo conta para 13º, férias e FGTS, e a data de saída anotada na carteira é a do fim do aviso projetado.</p>
+<p>O aviso indenizado não tem desconto de INSS nem de Imposto de Renda, mas entra na base do FGTS.</p>
+
+<h2>Exemplo: quanto vale</h2>
+<p>Salário de {{ brl(4200) }}, admissão em {{ formataData(v.r.datas.admissao) }} e demissão sem justa causa em {{ formataData(v.r.datas.saida) }}: são {{ v.r.tempo.anos }} anos completos, portanto {{ v.r.avisoPrevio.dias }} dias de aviso.</p>
+<ul>
+<li>Valor do dia: {{ brl(4200) }} ÷ 30 = {{ brl(140) }}.</li>
+<li>Aviso indenizado: {{ v.r.avisoPrevio.dias }} × {{ brl(140) }} = <strong>{{ brl(v.val(v.r, 'aviso')) }}</strong>.</li>
+<li>O contrato é projetado até {{ formataData(v.r.datas.projetada) }}. Com isso, a rescisão ganha {{ v.r.avos.decimoAviso }}/12 de 13º ({{ brl(v.val(v.r, 'decimoAviso')) }}) e {{ v.r.avos.feriasAviso }}/12 de férias com o terço ({{ brl(v.val(v.r, 'feriasAviso')) }}).</li>
+<li>O FGTS de {{ pct(t.fgts.aliquota) }} sobre o aviso soma {{ brl(v.val(v.r, 'aviso') * t.fgts.aliquota) }}, e esse depósito também entra na base da multa de 40%.</li>
+</ul>
+<p>Somando os reflexos, a rescisão líquida com aviso indenizado fica em {{ brl(v.r.liquido) }}. Com o aviso trabalhado dentro do mesmo período, seria de {{ brl(v.rt.liquido) }}: a diferença é o próprio aviso e os avos que ele projeta.</p>
+
+<h2>Quando o empregado pede demissão</h2>
+<p>Quem pede demissão deve comunicar a empresa com 30 dias de antecedência e trabalhar nesse período. Há três desfechos:</p>
+<ul>
+<li><strong>Cumpre o aviso:</strong> trabalha os 30 dias e recebe o salário. Não há redução de 2 horas nem de 7 dias, que só existe quando a iniciativa é da empresa.</li>
+<li><strong>A empresa dispensa o cumprimento:</strong> o contrato termina na hora, sem desconto. Peça a dispensa por escrito.</li>
+<li><strong>Não cumpre:</strong> a empresa pode descontar da rescisão o valor de um salário (CLT, art. 487, § 2º).</li>
+</ul>
+
+<h2>No acordo do artigo 484-A</h2>
+<p>Na rescisão por acordo, o aviso prévio <strong>indenizado</strong> é pago pela metade. Se for trabalhado, é cumprido e pago normalmente. Nossa calculadora de rescisão considera, no acordo com aviso indenizado, metade dos dias tanto no valor quanto na projeção do contrato; há quem defenda a projeção pelo período inteiro, e a diferença, quando existe, é de 1/12 de 13º e de férias.</p>
+
+<h2>Situações que geram dúvida</h2>
+<ul>
+<li><strong>Novo emprego durante o aviso.</strong> Se a empresa demitiu e você arrumou outro emprego, pode pedir para sair antes. Comprovado o novo emprego, a empresa fica dispensada de pagar os dias restantes (Súmula 276 do TST).</li>
+<li><strong>Arrependimento.</strong> Quem deu o aviso pode voltar atrás antes do fim do prazo, mas a outra parte precisa aceitar (CLT, art. 489).</li>
+<li><strong>Falta grave durante o aviso.</strong> Se o empregado comete falta grave no período, perde o restante do aviso e as verbas indenizatórias; se a falta é da empresa, o empregado pode sair e receber o aviso inteiro.</li>
+<li><strong>Estabilidade.</strong> A gravidez iniciada ou descoberta durante o aviso, mesmo indenizado, garante a estabilidade da gestante.</li>
+<li><strong>Reajuste da categoria.</strong> Se a data-base cair dentro do aviso, mesmo indenizado, o reajuste vale para as verbas da rescisão.</li>
+<li><strong>Contrato de experiência.</strong> Em regra não tem aviso prévio, porque a data do fim já é conhecida.</li>
+</ul>
+
+<section class="faq">
+<h2>Perguntas frequentes</h2>
+<h3>Aviso prévio conta para o seguro-desemprego?</h3>
+<p>Sim. O período do aviso, inclusive o indenizado, integra o tempo de serviço e entra na contagem dos meses trabalhados.</p>
+<h3>A empresa pode me obrigar a cumprir 60 dias de aviso trabalhado?</h3>
+<p>O tema é controverso. A posição predominante no Tribunal Superior do Trabalho é que o trabalho pode ser exigido por 30 dias e que os dias adicionais da Lei 12.506 devem ser indenizados.</p>
+<h3>Aviso prévio indenizado tem desconto de INSS?</h3>
+<p>Não. O aviso indenizado não tem contribuição previdenciária nem Imposto de Renda. Só o FGTS incide sobre ele.</p>
+<h3>Qual o prazo para receber a rescisão com aviso indenizado?</h3>
+<p>Dez dias corridos a partir do término do contrato, o mesmo prazo do aviso trabalhado.</p>
+</section>

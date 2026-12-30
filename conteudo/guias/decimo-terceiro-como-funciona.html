@@ -1,0 +1,94 @@
+---
+titulo: 13º salário em {{ano}}: quem recebe, datas das parcelas e como calcular
+h1: 13º salário: quem recebe, quando é pago e como calcular
+descricao: Regras do 13º salário em {{ano}}: datas da 1ª e da 2ª parcela, cálculo proporcional, médias de horas extras, descontos de INSS e IR e o que acontece na demissão e nos afastamentos.
+resumo: O 13º é um salário a mais por ano, pago em duas parcelas. A primeira vem cheia; os descontos caem todos na segunda. Veja as regras e as contas.
+ordem: 8
+publicado: 2026-12-30
+atualizado: 2026-12-30
+relacionadas: decimo-terceiro, ferias, salario-liquido, rescisao
+guias: ferias-como-funciona, imposto-de-renda-na-fonte, como-ler-o-holerite
+---
+{{! v.a = decimoTerceiro({ salario: 3000 }, t); v.b = decimoTerceiro({ salario: 6500 }, t); v.c = decimoTerceiro({ salario: 3000, meses: 7 }, t); v.d = decimoTerceiro({ salario: 3000, media: 450 }, t); v.m = salarioLiquido({ bruto: 6500 }, t); }}
+<p>O 13º salário, que a lei chama de gratificação natalina, é um salário extra pago a cada ano a quem trabalha com carteira assinada. Foi criado pela Lei 4.090, de 1962, e a forma de pagamento em duas parcelas veio com a Lei 4.749, de 1965.</p>
+
+<h2>Quem tem direito</h2>
+<ul>
+<li>empregados urbanos e rurais com carteira assinada, inclusive os contratados por prazo determinado e em experiência;</li>
+<li>empregados domésticos;</li>
+<li>trabalhadores avulsos e temporários;</li>
+<li>aposentados e pensionistas do INSS, e quem recebeu auxílio por incapacidade, salário-maternidade ou auxílio-reclusão no ano (na forma de abono anual).</li>
+</ul>
+<p>Estagiários, autônomos e prestadores de serviço como pessoa jurídica não têm 13º, a menos que o contrato preveja algo equivalente.</p>
+
+<h2>As datas</h2>
+<ul>
+<li><strong>1ª parcela:</strong> entre 1º de fevereiro e <strong>30 de novembro</strong>. A empresa pode pagar em meses diferentes para empregados diferentes.</li>
+<li><strong>2ª parcela:</strong> até <strong>20 de dezembro</strong>.</li>
+<li><strong>Nas férias:</strong> quem pedir por escrito durante o mês de janeiro recebe a 1ª parcela junto com as férias.</li>
+</ul>
+<p>Quando a data-limite cai em domingo ou feriado, o pagamento deve ser antecipado. A lei não prevê o pagamento em parcela única em dezembro; a empresa que paga tudo de uma vez deve fazê-lo até 30 de novembro para não se sujeitar a multa administrativa.</p>
+
+<h2>Como calcular</h2>
+<h3>Valor bruto</h3>
+<p>O 13º é 1/12 da remuneração de dezembro para cada mês trabalhado no ano. <strong>Conta como mês inteiro aquele em que houve 15 dias ou mais de trabalho.</strong> Quem trabalhou o ano todo recebe um salário completo.</p>
+<h3>Primeira parcela</h3>
+<p>Metade do salário do mês anterior ao do pagamento, <strong>sem nenhum desconto</strong>.</p>
+<h3>Segunda parcela</h3>
+<p>O valor total do 13º, calculado com o salário de dezembro, menos a primeira parcela, menos o INSS e o Imposto de Renda. Os dois descontos são calculados sobre o 13º inteiro, separados do salário do mês.</p>
+
+<h2>Exemplo 1: salário de {{ brl(3000) }}, ano inteiro</h2>
+<ul>
+<li>13º bruto: {{ brl(v.a.bruto) }}</li>
+<li>1ª parcela: <strong>{{ brl(v.a.primeira) }}</strong></li>
+<li>INSS sobre {{ brl(v.a.bruto) }}: {{ brl(v.a.inss.valor) }}</li>
+<li>Imposto de Renda: {{ brl(v.a.irrf.valor) }}</li>
+<li>2ª parcela: {{ brl(v.a.bruto) }} − {{ brl(v.a.primeira) }} − {{ brl(v.a.inss.valor) }} = <strong>{{ brl(v.a.segunda) }}</strong></li>
+</ul>
+<p>No total, {{ brl(v.a.liquido) }} líquidos.</p>
+
+<h2>Exemplo 2: salário de {{ brl(6500) }}</h2>
+<p>Aqui o Imposto de Renda aparece. O 13º bruto é de {{ brl(v.b.bruto) }} e a primeira parcela, de {{ brl(v.b.primeira) }}. O INSS é de {{ brl(v.b.inss.valor) }}. A base do IR fica em {{ brl(v.b.irrf.base) }}; pela tabela, o imposto seria de {{ brl(v.b.irrf.impostoAntesDaReducao) }}, e a redução da Lei 15.270/2025 abate {{ brl(v.b.irrf.reducao.valor) }}: IR de {{ brl(v.b.irrf.valor) }}.</p>
+<p>Segunda parcela: <strong>{{ brl(v.b.segunda) }}</strong>. É por isso que muita gente estranha a segunda parcela: ela carrega os descontos do 13º inteiro. Neste exemplo, é {{ brl(v.b.primeira - v.b.segunda) }} menor que a primeira.</p>
+
+<h2>Exemplo 3: proporcional</h2>
+<p>Quem foi admitido em 10 de junho trabalhou 7 meses para o 13º (junho conta, porque teve mais de 15 dias). Com salário de {{ brl(3000) }}: 7/12 = {{ brl(v.c.bruto) }} brutos, INSS de {{ brl(v.c.inss.valor) }} e líquido de {{ brl(v.c.liquido) }}.</p>
+
+<h2>Horas extras, comissões e adicionais</h2>
+<p>Parcelas habituais integram o 13º:</p>
+<ul>
+<li><strong>Horas extras e adicional noturno:</strong> pela média das horas do ano, multiplicada pelo valor da hora de dezembro.</li>
+<li><strong>Comissões:</strong> pela média do ano. Como as comissões de dezembro só são conhecidas depois do pagamento, a empresa faz um ajuste até o dia 10 de janeiro.</li>
+<li><strong>Insalubridade e periculosidade:</strong> entram pelo valor do mês.</li>
+</ul>
+<p>Com {{ brl(450) }} de média mensal de horas extras, o 13º de quem ganha {{ brl(3000) }} sobe para {{ brl(v.d.bruto) }} brutos e {{ brl(v.d.liquido) }} líquidos.</p>
+
+<h2>O Imposto de Renda do 13º é à parte</h2>
+<p>A tributação do 13º é "exclusiva na fonte": o imposto é calculado só sobre o 13º, não se mistura com o salário de dezembro e não entra no ajuste da declaração anual. Na prática isso costuma ser vantajoso, porque o 13º não empurra o salário do mês para uma faixa mais alta. Dependentes e pensão alimentícia podem ser deduzidos, e a isenção para rendimentos de até {{ brl(t.irrf.reducao.limiteIsencao) }} também se aplica, olhando o valor do próprio 13º.</p>
+<p>O FGTS de {{ pct(t.fgts.aliquota) }} incide sobre as duas parcelas e é pago pela empresa.</p>
+
+<h2>Afastamentos e faltas</h2>
+<ul>
+<li><strong>Licença-maternidade:</strong> o 13º é pago normalmente pela empresa, que compensa a parte correspondente nas contribuições ao INSS.</li>
+<li><strong>Afastamento por doença:</strong> a empresa paga os avos dos meses trabalhados, incluindo os 15 primeiros dias do afastamento; o INSS paga o restante como abono anual.</li>
+<li><strong>Acidente de trabalho:</strong> segue a mesma divisão entre empresa e INSS.</li>
+<li><strong>Faltas injustificadas:</strong> só fazem perder o avo do mês se, descontadas, sobrarem menos de 15 dias trabalhados.</li>
+</ul>
+
+<h2>Na demissão</h2>
+<p>Quem sai da empresa recebe o 13º proporcional aos meses do ano junto com a rescisão, em qualquer tipo de desligamento, <strong>exceto na justa causa</strong>. Se o aviso prévio for indenizado, o período projetado também conta. Se a primeira parcela já tiver sido adiantada, ela é descontada.</p>
+
+<h2>Se a empresa atrasar</h2>
+<p>O atraso sujeita a empresa a multa administrativa por empregado, aplicada pela fiscalização do trabalho, e convenções coletivas costumam prever multa a favor do trabalhador. O caminho é procurar o RH, depois o sindicato, e, se necessário, registrar denúncia no Ministério do Trabalho.</p>
+
+<section class="faq">
+<h2>Perguntas frequentes</h2>
+<h3>A primeira parcela do 13º tem desconto?</h3>
+<p>Não. A primeira parcela é metade do salário, sem INSS nem Imposto de Renda. Os descontos do 13º inteiro saem da segunda.</p>
+<h3>Tive aumento em outubro. Qual salário vale?</h3>
+<p>O de dezembro. A primeira parcela é paga com o salário do mês anterior ao pagamento, e a diferença é acertada na segunda.</p>
+<h3>Trabalhei 14 dias no mês da admissão. Conta para o 13º?</h3>
+<p>Não. Só conta o mês com 15 dias ou mais de trabalho.</p>
+<h3>Aposentado recebe 13º em qual data?</h3>
+<p>O abono anual do INSS é pago em duas parcelas. Pela regra, saem no segundo semestre, mas nos últimos anos o governo tem antecipado o pagamento para o primeiro semestre por decreto. Vale conferir o calendário do INSS de cada ano.</p>
+</section>

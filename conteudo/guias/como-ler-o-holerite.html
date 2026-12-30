@@ -1,0 +1,100 @@
+---
+titulo: Como ler o holerite em {{ano}}: cada linha do contracheque explicada
+h1: Como ler o holerite: cada linha do contracheque explicada
+descricao: Entenda o seu holerite linha por linha: proventos, descontos, bases de INSS, IRRF e FGTS, e como conferir se o salário líquido de {{ano}} está certo.
+resumo: Proventos em cima, descontos embaixo, bases no rodapé. Veja o que significa cada linha do contracheque e como conferir a conta em cinco minutos.
+ordem: 14
+publicado: 2026-12-30
+atualizado: 2026-12-30
+relacionadas: salario-liquido, inss, irrf, hora-extra, valor-hora
+guias: como-e-calculado-o-inss, imposto-de-renda-na-fonte, hora-extra-como-calcular
+---
+{{! v.d = jornada.divisorMensal; v.sal = 3360; v.he = horaExtra({ salario: v.sal, divisor: v.d, horas50: 10, dsrMetodo: 'sexto' }, t); v.bruto = v.sal + v.he.total; v.vt = v.sal * 0.06; v.saude = 120; v.r = salarioLiquido({ bruto: v.bruto, outrosDescontos: v.vt + v.saude }, t); v.adiant = v.sal * 0.4; }}
+<p>O holerite, também chamado de contracheque ou demonstrativo de pagamento, é o documento que mostra como a empresa chegou ao valor depositado na sua conta. Os modelos variam, mas a estrutura é sempre a mesma: um cabeçalho, uma coluna de <strong>proventos</strong> (o que você ganha), uma coluna de <strong>descontos</strong> (o que sai) e um rodapé com as <strong>bases de cálculo</strong>.</p>
+
+<h2>Um holerite de exemplo</h2>
+<p>Salário de {{ brl(v.sal) }}, 10 horas extras no mês, vale-transporte e coparticipação no plano de saúde, com a tabela de {{ano}}:</p>
+{{ recibo('Demonstrativo de pagamento', [
+  ['Salário-base', brl(v.sal), { tipo: 'mais', detalhe: '30 dias' }],
+  ['Horas extras 50%', brl(v.he.total50), { tipo: 'mais', detalhe: '10 h × ' + brl(v.he.valorHora50) }],
+  ['DSR sobre horas extras', brl(v.he.dsr), { tipo: 'mais' }],
+  ['Total de proventos', brl(v.bruto), { tipo: 'info' }],
+  ['INSS', brl(v.r.inss.valor), { tipo: 'menos', detalhe: pct(v.r.inss.aliquotaEfetiva, 2) + ' efetivos' }],
+  ['IRRF', brl(v.r.irrf.valor), { tipo: 'menos' }],
+  ['Vale-transporte', brl(v.vt), { tipo: 'menos', detalhe: '6% do salário-base' }],
+  ['Plano de saúde (coparticipação)', brl(v.saude), { tipo: 'menos' }],
+  ['Líquido a receber', brl(v.r.liquido), { tipo: 'total' }],
+]) }}
+{{ tabela(['Base INSS', 'Base FGTS', 'FGTS do mês', 'Base IRRF'], [{ celulas: [brl(v.r.inss.baseCalculo), brl(v.bruto), brl(v.r.fgts), brl(v.r.irrf.base)] }], { rotulo: 'Bases de cálculo do exemplo' }) }}
+
+<h2>O cabeçalho</h2>
+<p>Traz o nome e o CNPJ da empresa, seu nome, cargo, data de admissão e o <strong>mês de referência</strong> (a "competência"). Confira o cargo e o salário-base: são eles que valem para reajustes da categoria e para a rescisão.</p>
+
+<h2>Proventos: o que entra</h2>
+<ul>
+<li><strong>Salário-base:</strong> o valor do contrato. A coluna "referência" mostra os dias (30, no mês cheio) ou as horas.</li>
+<li><strong>Horas extras:</strong> quantidade de horas e valor, com adicional de 50% ou 100%. O valor unitário é o salário dividido pelo divisor ({{ v.d }} na jornada de {{ jornada.jornadaSemanal }} horas) mais o adicional. No exemplo: {{ brl(v.he.valorHora) }} × 1,5 = {{ brl(v.he.valorHora50) }}.</li>
+<li><strong>DSR sobre horas extras:</strong> o reflexo das horas extras no descanso semanal remunerado.</li>
+<li><strong>Adicional noturno:</strong> {{ pct(t.trabalho.adicionalNoturno) }} sobre as horas trabalhadas entre 22h e 5h.</li>
+<li><strong>Insalubridade:</strong> 10%, 20% ou 40% do salário mínimo, conforme o grau. <strong>Periculosidade:</strong> 30% do salário-base.</li>
+<li><strong>Comissões, prêmios e gratificações.</strong></li>
+<li><strong>Salário-família:</strong> {{ brl(t.salarioFamilia.cota) }} por filho de até 14 anos, para quem ganha até {{ brl(t.salarioFamilia.limiteRemuneracao) }}{{ t.salarioFamilia.provisorio ? ' (valores ainda de 2026)' : '' }}.</li>
+<li><strong>Férias, terço de férias e 13º</strong>, nos meses em que são pagos.</li>
+</ul>
+
+<h2>Descontos: o que sai</h2>
+<h3>INSS</h3>
+<p>Calculado por faixas, de 7,5% a 14%, sobre o total de proventos tributáveis, até o teto de {{ brl(t.inss.teto) }}. No exemplo, {{ brl(v.r.inss.valor) }} sobre {{ brl(v.bruto) }}. O percentual que aparece na coluna de referência costuma ser o da última faixa, e não o efetivo: por isso multiplicar o salário por ele não bate. Veja <a href="{{ link('/guias/como-e-calculado-o-inss/') }}">como é calculado o INSS</a>.</p>
+<h3>IRRF</h3>
+<p>Imposto de Renda retido na fonte. Com a regra em vigor desde 2026, quem tem rendimento tributável de até {{ brl(t.irrf.reducao.limiteIsencao) }} no mês não tem desconto. No exemplo, o total de proventos é de {{ brl(v.bruto) }} e o IR é de {{ brl(v.r.irrf.valor) }}. Detalhes no guia do <a href="{{ link('/guias/imposto-de-renda-na-fonte/') }}">IR na fonte</a>.</p>
+<h3>Vale-transporte</h3>
+<p>A empresa pode descontar até 6% do salário-base, limitado ao custo real das passagens. Se o seu gasto mensal com transporte for menor que 6% do salário, o desconto é só o valor das passagens.</p>
+<h3>Vale-refeição, vale-alimentação e plano de saúde</h3>
+<p>Os descontos dependem da política da empresa e da convenção coletiva. No plano de saúde podem aparecer a mensalidade, a parte dos dependentes e a coparticipação em consultas e exames.</p>
+<h3>Adiantamento salarial</h3>
+<p>Muitas empresas pagam um "vale" no meio do mês, em geral 40% do salário ({{ brl(v.adiant) }} no exemplo). Esse valor aparece como desconto no holerite do fim do mês, porque já foi recebido. Se houver adiantamento, o depósito final do exemplo seria de {{ brl(v.r.liquido - v.adiant) }}.</p>
+<h3>Faltas e atrasos</h3>
+<p>Cada falta injustificada desconta um dia (salário ÷ 30) e, em regra, o descanso remunerado da semana. Atrasos são descontados pelo valor da hora.</p>
+<h3>Outros</h3>
+<ul>
+<li><strong>Pensão alimentícia</strong> determinada pela Justiça.</li>
+<li><strong>Empréstimo consignado:</strong> parcelas descontadas em folha, dentro da margem permitida.</li>
+<li><strong>Contribuição sindical e assistencial:</strong> a contribuição sindical anual depende de autorização do trabalhador; contribuições previstas em convenção coletiva podem ser cobradas, com direito de oposição.</li>
+<li><strong>Previdência privada</strong> da empresa, se você aderiu.</li>
+</ul>
+
+<h2>O rodapé: as bases</h2>
+<ul>
+<li><strong>Salário-base:</strong> o contratual.</li>
+<li><strong>Base de cálculo do INSS (ou salário de contribuição):</strong> a soma dos proventos sobre os quais incide o INSS, limitada ao teto.</li>
+<li><strong>Base de cálculo do FGTS:</strong> a remuneração do mês, sem teto.</li>
+<li><strong>FGTS do mês:</strong> {{ pct(t.fgts.aliquota) }} da base. É informativo: o valor é depositado pela empresa e não sai do seu salário. No exemplo, {{ brl(v.r.fgts) }}.</li>
+<li><strong>Base de cálculo do IRRF:</strong> os proventos tributáveis menos as deduções (INSS, dependentes e pensão) ou menos o desconto simplificado de {{ brl(t.irrf.descontoSimplificado) }}, o que for melhor para você.</li>
+<li><strong>Faixa do IRRF:</strong> a alíquota da faixa em que a base caiu.</li>
+</ul>
+
+<h2>Confira em cinco minutos</h2>
+<ol>
+<li><strong>Some os proventos</strong> e veja se batem com o total bruto.</li>
+<li><strong>Refaça o INSS</strong> na <a href="{{ link('/inss/') }}">calculadora de INSS</a> usando a base informada no rodapé.</li>
+<li><strong>Refaça o IR</strong> na <a href="{{ link('/irrf/') }}">calculadora de IRRF</a>, com o número de dependentes que você informou à empresa.</li>
+<li><strong>Confira o FGTS:</strong> {{ pct(t.fgts.aliquota) }} da base, e veja no aplicativo FGTS se o depósito foi feito.</li>
+<li><strong>Cheque os descontos variáveis:</strong> vale-transporte de no máximo 6% do salário-base, coparticipações de acordo com o que você usou.</li>
+<li><strong>Bata o líquido</strong> com o valor depositado, lembrando de somar o adiantamento do meio do mês.</li>
+</ol>
+<p>Para a conta inteira de uma vez, use a <a href="{{ link('/salario-liquido/') }}">calculadora de salário líquido</a> com o total de proventos como salário bruto e a soma dos demais descontos em "Outros descontos".</p>
+
+<h2>Se algo não bater</h2>
+<p>Diferenças de centavos são normais, por causa de arredondamento. Diferenças maiores costumam vir de: dependentes não cadastrados para o Imposto de Renda, horas extras pagas com divisor antigo, reajuste da convenção ainda não aplicado, ou descontos que você não reconhece. Procure primeiro o RH, com o holerite em mãos. Guarde os holerites: eles comprovam renda, servem para a aposentadoria e podem ser cobrados por até cinco anos, limitados a dois anos depois do fim do contrato.</p>
+
+<section class="faq">
+<h2>Perguntas frequentes</h2>
+<h3>Por que o percentual de INSS do holerite não bate com o desconto?</h3>
+<p>Porque o holerite costuma mostrar a alíquota da última faixa, e o cálculo é progressivo. O desconto real é a soma das fatias, sempre menor que o salário multiplicado por essa alíquota.</p>
+<h3>O FGTS aparece no holerite, mas não foi descontado. Está certo?</h3>
+<p>Está. O FGTS é pago pela empresa e aparece só como informação.</p>
+<h3>A empresa é obrigada a entregar o holerite?</h3>
+<p>O pagamento do salário deve ser feito contra recibo, e o comprovante de depósito em conta tem força de recibo. O demonstrativo com as verbas discriminadas é exigido por convenções coletivas e é a prática geral, em papel ou por meio eletrônico.</p>
+<h3>Quando o salário deve ser pago?</h3>
+<p>Até o quinto dia útil do mês seguinte ao trabalhado. Para essa contagem, o sábado é dia útil.</p>
+</section>
