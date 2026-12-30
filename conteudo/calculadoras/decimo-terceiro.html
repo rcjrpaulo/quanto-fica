@@ -1,0 +1,39 @@
+---
+titulo: Calculadora de 13º salário {{ano}}: 1ª e 2ª parcelas com descontos
+h1: Calculadora de 13º salário {{ano}}
+descricao: Calcule o 13º de {{ano}}: valor da 1ª parcela, da 2ª com INSS e Imposto de Renda, e o 13º proporcional aos meses trabalhados. Conta explicada.
+resumo: Valor das duas parcelas do 13º, integral ou proporcional, com os descontos de INSS e Imposto de Renda calculados em separado.
+relacionadas: ferias, salario-liquido, rescisao, hora-extra
+guias: decimo-terceiro-como-funciona, como-ler-o-holerite
+---
+{{! v.a = decimoTerceiro({ salario: 4000 }, t); v.b = decimoTerceiro({ salario: 4000, meses: 5 }, t); }}
+<h2>Como a conta é feita</h2>
+<ol>
+<li><strong>Valor bruto:</strong> salário ÷ 12 × meses trabalhados no ano. O mês conta inteiro se você trabalhou 15 dias ou mais nele.</li>
+<li><strong>1ª parcela:</strong> metade do valor bruto, sem nenhum desconto. Deve ser paga entre 1º de fevereiro e 30 de novembro.</li>
+<li><strong>Descontos:</strong> INSS e Imposto de Renda são calculados sobre o 13º inteiro, separados do salário do mês, e saem todos da 2ª parcela.</li>
+<li><strong>2ª parcela:</strong> valor bruto − 1ª parcela − INSS − IR. Deve ser paga até 20 de dezembro.</li>
+</ol>
+<p>O IR do 13º é "exclusivo na fonte": não se soma aos salários e não entra no ajuste da declaração anual. A redução da Lei 15.270/2025 também vale para o 13º, olhando o valor do próprio 13º.</p>
+
+<h2>Exemplo resolvido: salário de {{ brl(4000) }}, ano inteiro</h2>
+<p>13º bruto: {{ brl(v.a.bruto) }}. Primeira parcela: {{ brl(v.a.primeira) }}.</p>
+<p>INSS: {{ v.a.inss.faixas.map((f) => brl(f.fatia) + ' × ' + pct(f.aliquota)).join(' + ') }} = {{ brl(v.a.inss.valor) }}. Imposto de Renda: base de {{ brl(v.a.irrf.base) }}; pela tabela, {{ brl(v.a.irrf.impostoAntesDaReducao) }}; depois da redução, {{ brl(v.a.irrf.valor) }}.</p>
+<p>Segunda parcela: {{ brl(v.a.bruto) }} − {{ brl(v.a.primeira) }} − {{ brl(v.a.inss.valor) }} − {{ brl(v.a.irrf.valor) }} = <strong>{{ brl(v.a.segunda) }}</strong>. Total líquido: {{ brl(v.a.liquido) }}.</p>
+
+<h2>Exemplo proporcional</h2>
+<p>Quem foi admitido em agosto e trabalhou 5 meses recebe 5/12: {{ brl(v.b.bruto) }} brutos. Com INSS de {{ brl(v.b.inss.valor) }}, o líquido é de {{ brl(v.b.liquido) }}. Nesse caso é comum a empresa pagar tudo em dezembro.</p>
+
+<section class="faq">
+<h2>Perguntas frequentes</h2>
+<h3>Quem tem direito ao 13º?</h3>
+<p>Todo empregado com carteira assinada (urbano, rural e doméstico), trabalhador avulso, e aposentados e pensionistas do INSS. Quem trabalhou menos de 15 dias no ano não recebe.</p>
+<h3>Horas extras e comissões entram no 13º?</h3>
+<p>Sim, pela média do ano. Informe a média mensal em "Mais opções" para incluir na conta.</p>
+<h3>Posso receber a 1ª parcela nas férias?</h3>
+<p>Pode, se pedir à empresa por escrito durante o mês de janeiro (Lei 4.749/1965). A <a href="{{ link('/ferias/') }}">calculadora de férias</a> tem essa opção.</p>
+<h3>Fui demitido. Recebo 13º?</h3>
+<p>Sim, proporcional aos meses do ano, exceto na demissão por justa causa. O valor vem junto com as verbas da rescisão; veja na <a href="{{ link('/rescisao/') }}">calculadora de rescisão</a>.</p>
+<h3>Quem está de licença-maternidade ou afastado pelo INSS recebe?</h3>
+<p>Na licença-maternidade, a empresa paga o 13º normalmente. No afastamento por doença, a empresa paga os avos dos meses trabalhados (e dos 15 primeiros dias) e o INSS paga o restante como abono anual.</p>
+</section>

@@ -1,0 +1,39 @@
+---
+titulo: Calculadora de FGTS {{ano}}: depósito mensal, saldo e multa de 40%
+h1: Calculadora de FGTS {{ano}}
+descricao: Calcule o depósito mensal do FGTS, estime o saldo acumulado com rendimento e veja a multa de 40% (ou 20% no acordo) e o valor do saque-aniversário.
+resumo: Quanto a empresa deposita por mês, quanto o saldo deve ter acumulado e quanto seria a multa numa demissão.
+relacionadas: rescisao, seguro-desemprego, salario-liquido, juros-compostos
+guias: fgts-e-saque, direitos-na-demissao
+fontes: fgts
+---
+{{! v.a = fgtsAcumulado({ salario: 3000, meses: 36 }, t); v.sa = saqueAniversario(8000, t); }}
+<h2>Como a conta é feita</h2>
+<ul>
+<li><strong>Depósito mensal:</strong> {{ pct(t.fgts.aliquota) }} da remuneração bruta do mês ({{ pct(t.fgts.aliquotaAprendiz) }} para aprendizes). Entra salário, horas extras, adicionais, 13º e férias com o terço. O valor é pago pela empresa e não sai do seu salário.</li>
+<li><strong>Rendimento:</strong> o saldo rende 3% ao ano mais a TR, e desde 2017 recebe uma parte do lucro do fundo. Em 2024 o STF decidiu que a remuneração total não pode ficar abaixo da inflação (IPCA). A calculadora usa {{ pct(t.fgts.jurosAnuais) }} ao ano por padrão, e você pode ajustar.</li>
+<li><strong>Multa rescisória:</strong> {{ pct(t.fgts.multaSemJustaCausa) }} de todos os depósitos do contrato na demissão sem justa causa; {{ pct(t.fgts.multaAcordo) }} no acordo do art. 484-A.</li>
+<li><strong>Saque-aniversário:</strong> um percentual do saldo mais uma parcela fixa, conforme a faixa (tabela abaixo).</li>
+</ul>
+
+<h2>Exemplo resolvido: {{ brl(3000) }} por 3 anos</h2>
+<p>Depósito mensal: {{ brl(3000) }} × {{ pct(t.fgts.aliquota) }} = {{ brl(v.a.depositoMensal) }}. A cada ano entram ainda {{ brl(v.a.extraAnual) }} sobre o 13º e o terço de férias. Em 36 meses os depósitos somam {{ brl(v.a.depositado) }} e o rendimento estimado é de {{ brl(v.a.rendimento) }}: saldo de <strong>{{ brl(v.a.saldo) }}</strong>.</p>
+<p>Numa demissão sem justa causa com esse saldo, a multa de {{ pct(t.fgts.multaSemJustaCausa) }} seria de {{ brl(v.a.multa40) }}.</p>
+
+<h2>Tabela do saque-aniversário</h2>
+{{ tabela(['Saldo na conta', 'Alíquota', 'Parcela adicional'], t.fgts.saqueAniversario.map((f, i, a) => [i === 0 ? 'até ' + brl(f.ate) : f.ate === null ? 'acima de ' + brl(a[i - 1].ate) : 'de ' + brl(a[i - 1].ate + 0.01) + ' a ' + brl(f.ate), pct(f.aliquota), f.adicional ? brl(f.adicional) : '—']), { rotulo: 'Saque-aniversário' }) }}
+<p>Exemplo: com {{ brl(8000) }} de saldo, o saque é de {{ pct(v.sa.aliquota) }} × {{ brl(8000) }} + {{ brl(v.sa.adicional) }} = {{ brl(v.sa.valor) }}.</p>
+
+<section class="faq">
+<h2>Perguntas frequentes</h2>
+<h3>Como vejo meu saldo real?</h3>
+<p>No aplicativo FGTS, da Caixa, ou no site da Caixa. Lá aparecem todos os depósitos e o extrato para fins rescisórios. Esta calculadora serve para estimar e conferir.</p>
+<h3>A empresa não depositou. O que fazer?</h3>
+<p>Confira o extrato mês a mês. Se faltar depósito, fale com o RH; se não resolver, registre denúncia no Ministério do Trabalho ou procure o sindicato. Os valores podem ser cobrados na Justiça do Trabalho.</p>
+<h3>Quando posso sacar o FGTS?</h3>
+<p>Nas situações da Lei 8.036/1990: demissão sem justa causa, fim de contrato a prazo, aposentadoria, compra da casa própria, doenças graves, três anos fora do regime do FGTS, entre outras. Há também o saque-aniversário, para quem opta por ele.</p>
+<h3>Saque-aniversário vale a pena?</h3>
+<p>Depende. Você saca uma parte todo ano, mas, se for demitido sem justa causa, recebe só a multa: o saldo fica preso. Voltar ao saque-rescisão leva 25 meses a partir do pedido.</p>
+<h3>FGTS tem desconto de Imposto de Renda?</h3>
+<p>Não. O saque do FGTS e a multa rescisória são isentos.</p>
+</section>

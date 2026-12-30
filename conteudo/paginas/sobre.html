@@ -1,0 +1,30 @@
+---
+titulo: Sobre o {{ cfg.nome }}
+h1: Sobre o {{ cfg.nome }}
+descricao: O que é o {{ cfg.nome }}, como as contas são feitas, de onde vêm as tabelas e quais são os limites das calculadoras.
+---
+<p>O {{ cfg.nome }} é um site de calculadoras trabalhistas e financeiras para quem quer entender a própria folha de pagamento: o trabalhador que confere o holerite, quem cuida do RH de uma empresa pequena, quem está pensando em virar PJ ou abrir um MEI.</p>
+
+<h2>O que fazemos diferente</h2>
+<ul>
+<li><strong>A conta aparece inteira.</strong> O resultado não é só um número: mostramos quanto do salário caiu em cada faixa do INSS, qual base foi usada no Imposto de Renda, que redução foi aplicada e por quê. Dá para conferir com o holerite linha por linha.</li>
+<li><strong>A tabela é a do ano certo.</strong> Cada ano tem um arquivo próprio com salário mínimo, faixas do INSS, tabela do IR, seguro-desemprego e DAS do MEI. O site escolhe o ano pela data e você pode trocar.</li>
+<li><strong>A fonte está na página.</strong> Cada número de lei aponta para a norma que o fixou. A lista completa está em <a href="{{ link('/tabelas/') }}">Tabelas e fontes</a>.</li>
+<li><strong>Quando não é oficial, avisamos.</strong> Se uma tabela ainda não foi publicada (como a do INSS no começo de janeiro), a página mostra que o valor é provisório e qual critério foi usado.</li>
+<li><strong>Sem cadastro.</strong> Os cálculos rodam no seu navegador. O que você digita não é enviado para nós.</li>
+</ul>
+
+<h2>Como as contas são conferidas</h2>
+<p>As fórmulas ficam em módulos de código separados da interface, cobertos por testes automáticos com casos calculados à mão, incluindo os limites de cada faixa (por exemplo, salário exatamente no teto do INSS ou em {{ brl(t.irrf.reducao.limiteIsencao) }}). Os exemplos dos textos e das páginas por valor são gerados por esses mesmos módulos, então um exemplo nunca fica diferente da calculadora.</p>
+<p>As tabelas em uso foram conferidas pela última vez em {{ formataData(t.conferidoEm) }}.</p>
+
+<h2>Os limites</h2>
+<p>As calculadoras seguem a regra geral da lei. Elas não conhecem a convenção coletiva da sua categoria, acordos individuais, decisões judiciais nem particularidades do seu contrato, e esses fatores mudam o resultado. Trate os valores como estimativa para conferência. Para decisões importantes, como assinar uma rescisão, abrir empresa ou entrar na Justiça, consulte um contador, um advogado ou o seu sindicato.</p>
+
+<h2>Quem escreve</h2>
+<p>O conteúdo é produzido pela Equipe {{ cfg.nome }}. Não somos escritório de contabilidade nem de advocacia, e não temos vínculo com o governo, a Receita Federal, o INSS ou a Caixa.</p>
+
+<h2>Como o site se mantém</h2>
+<p>{{ site.temAds ? 'O site exibe anúncios, sempre identificados como "Publicidade".' : 'No momento o site não exibe anúncios.' }} Se um dia houver links de afiliado, eles aparecerão marcados como "link de afiliado". Nenhum anunciante interfere nas fórmulas ou nos textos.</p>
+
+<p>Achou um erro? <a href="{{ link('/contato/') }}">Fale com a gente</a>: correção de conta tem prioridade.</p>

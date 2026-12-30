@@ -1,0 +1,40 @@
+---
+titulo: Calculadora de salário líquido {{ano}}: INSS e IR faixa por faixa
+h1: Calculadora de salário líquido {{ano}}
+descricao: Calcule o salário líquido de {{ano}} com a conta aberta: cada faixa do INSS, o Imposto de Renda com dependentes e a isenção para quem ganha até R$ 5 mil. Sem cadastro.
+resumo: Informe o salário bruto e veja quanto cai na conta, com cada faixa do INSS, cada passo do Imposto de Renda e a redução para quem ganha até {{ brlCurto(t.irrf.reducao.limiteParcial) }}.
+relacionadas: salario-bruto, inss, irrf, decimo-terceiro, ferias, reajuste-salarial
+guias: como-e-calculado-o-inss, imposto-de-renda-na-fonte, como-ler-o-holerite
+---
+{{! v.a = salarioLiquido({ bruto: 3500 }, t); v.b = salarioLiquido({ bruto: 6500, dependentes: 1 }, t); }}
+<h2>Como a conta é feita</h2>
+<p>O salário líquido é o bruto menos os descontos obrigatórios (INSS e Imposto de Renda) e os que você tiver no holerite (vale-transporte, plano de saúde, pensão). A ordem importa, porque o INSS reduz a base do Imposto de Renda.</p>
+<ol>
+<li><strong>INSS.</strong> A tabela tem quatro faixas, de {{ pct(t.inss.faixas[0].aliquota) }} a {{ pct(t.inss.faixas[3].aliquota) }}. Cada alíquota vale só para a parte do salário que cai na faixa dela, e nada é cobrado acima do teto de {{ brl(t.inss.teto) }}.</li>
+<li><strong>Base do Imposto de Renda.</strong> Existem dois caminhos, e a empresa usa o que resultar em menos imposto: descontar do bruto o INSS, {{ brl(t.irrf.deducaoDependente) }} por dependente e a pensão alimentícia (deduções legais), ou descontar um valor fixo de {{ brl(t.irrf.descontoSimplificado) }} (desconto simplificado).</li>
+<li><strong>Tabela progressiva.</strong> A base é multiplicada pela alíquota da sua faixa (de 7,5% a 27,5%) e depois se subtrai a "parcela a deduzir", que corrige o fato de as faixas anteriores pagarem menos.</li>
+<li><strong>Redução da Lei 15.270/2025.</strong> Desde janeiro de 2026, quem tem rendimento tributável de até {{ brl(t.irrf.reducao.limiteIsencao) }} no mês tem o imposto zerado. Entre {{ brl(t.irrf.reducao.limiteIsencao) }} e {{ brl(t.irrf.reducao.limiteParcial) }}, o imposto é reduzido em {{ brl(t.irrf.reducao.constante) }} − ({{ num(t.irrf.reducao.coeficiente, 6) }} × rendimento). A faixa olha para o salário bruto, não para a base depois das deduções.</li>
+<li><strong>Líquido.</strong> Bruto − INSS − IR − outros descontos.</li>
+</ol>
+
+<h2>Exemplo resolvido: salário de {{ brl(3500) }}</h2>
+<p>INSS: {{ v.a.inss.faixas.map((f, i) => brl(f.fatia) + ' × ' + pct(f.aliquota) + ' = ' + brl(f.valor)).join('; ') }}. Total: <strong>{{ brl(v.a.inss.valor) }}</strong>.</p>
+<p>Imposto de Renda: o INSS ({{ brl(v.a.inss.valor) }}) é menor que o desconto simplificado ({{ brl(t.irrf.descontoSimplificado) }}), então vale o simplificado. Base: {{ brl(3500) }} − {{ brl(t.irrf.descontoSimplificado) }} = {{ brl(v.a.irrf.base) }}. Pela tabela, {{ brl(v.a.irrf.base) }} × {{ pct(v.a.irrf.aliquota) }} − {{ brl(v.a.irrf.deduzir) }} = {{ brl(v.a.irrf.impostoAntesDaReducao) }}. Como o salário não passa de {{ brl(t.irrf.reducao.limiteIsencao) }}, a redução zera esse valor: IR de <strong>{{ brl(v.a.irrf.valor) }}</strong>.</p>
+<p>Líquido: {{ brl(3500) }} − {{ brl(v.a.inss.valor) }} = <strong>{{ brl(v.a.liquido) }}</strong>.</p>
+
+<h2>Outro exemplo: {{ brl(6500) }} com 1 dependente</h2>
+<p>INSS de {{ brl(v.b.inss.valor) }}. As deduções legais somam {{ brl(v.b.irrf.deducoes.total) }} (INSS + 1 dependente), mais que o simplificado, e a base fica em {{ brl(v.b.irrf.base) }}. Imposto pela tabela: {{ brl(v.b.irrf.impostoAntesDaReducao) }}. Redução parcial: {{ brl(t.irrf.reducao.constante) }} − ({{ num(t.irrf.reducao.coeficiente, 6) }} × {{ brl(6500) }}) = {{ brl(v.b.irrf.reducao.valor) }}. IR final: {{ brl(v.b.irrf.valor) }}. Líquido: <strong>{{ brl(v.b.liquido) }}</strong>.</p>
+
+<section class="faq">
+<h2>Perguntas frequentes</h2>
+<h3>Quem ganha até R$ 5.000 não paga mais Imposto de Renda?</h3>
+<p>Não paga IR na fonte sobre o salário. A Lei 15.270/2025 criou uma redução que zera o imposto mensal de quem tem rendimento tributável de até {{ brl(t.irrf.reducao.limiteIsencao) }}. O INSS continua sendo descontado normalmente.</p>
+<h3>O que é o desconto simplificado?</h3>
+<p>É um abatimento fixo de {{ brl(t.irrf.descontoSimplificado) }} por mês que substitui as deduções legais (INSS, dependentes, pensão) quando isso é mais vantajoso para você. A empresa faz a escolha automaticamente; a calculadora mostra os dois caminhos lado a lado.</p>
+<h3>Por que meu holerite mostra um valor diferente?</h3>
+<p>As causas mais comuns são: horas extras, comissões e adicionais no mês; faltas e atrasos; vale-transporte (até 6% do salário), plano de saúde e coparticipações; adiantamento salarial; e convenção coletiva com regras próprias. Use o campo "Outros descontos" para aproximar.</p>
+<h3>Vale-transporte e vale-refeição entram na conta?</h3>
+<p>Eles não mudam o INSS nem o IR, mas reduzem o valor que cai na conta. O desconto do vale-transporte é de até 6% do salário-base, limitado ao custo das passagens. Informe a soma em "Outros descontos".</p>
+<h3>O FGTS é descontado do salário?</h3>
+<p>Não. O FGTS ({{ pct(t.fgts.aliquota) }} do bruto) é pago pela empresa, por fora, direto na sua conta vinculada na Caixa.</p>
+</section>

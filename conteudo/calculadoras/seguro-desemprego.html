@@ -1,0 +1,37 @@
+---
+titulo: Calculadora de seguro-desemprego {{ano}}: valor e número de parcelas
+h1: Calculadora de seguro-desemprego {{ano}}
+descricao: Calcule o valor da parcela do seguro-desemprego em {{ano}} pela média dos três últimos salários e descubra quantas parcelas você recebe na 1ª, 2ª ou 3ª solicitação.
+resumo: Valor de cada parcela pela tabela de {{ano}} e quantas parcelas você recebe, conforme o tempo de carteira e quantas vezes já pediu o benefício.
+relacionadas: rescisao, fgts, salario-liquido
+guias: seguro-desemprego, direitos-na-demissao
+---
+{{! v.sd = t.seguroDesemprego; v.a = seguroDesemprego({ salarios: [2800, 3000, 3200], meses: 20, solicitacao: 1 }, t); }}
+<h2>Como a conta é feita</h2>
+<p><strong>1. Média salarial.</strong> Somam-se os três últimos salários anteriores à dispensa e divide-se por três. Quem trabalhou só dois meses usa a média dos dois; quem trabalhou um, o próprio salário.</p>
+<p><strong>2. Valor da parcela.</strong> A média entra na tabela do ano:</p>
+{{ tabela(['Média salarial', 'Parcela'], [
+  ['até ' + brl(v.sd.faixas[0].ate), 'média × ' + num(v.sd.faixas[0].fator, 1)],
+  ['de ' + brl(v.sd.faixas[0].ate + 0.01) + ' a ' + brl(v.sd.faixas[1].ate), '(média − ' + brl(v.sd.faixas[0].ate) + ') × ' + num(v.sd.faixas[1].fator, 1) + ' + ' + brl(v.sd.faixas[1].soma)],
+  ['acima de ' + brl(v.sd.faixas[1].ate), brl(v.sd.maximo) + ' (valor fixo)'],
+], { rotulo: 'Tabela do seguro-desemprego' }) }}
+<p>A parcela nunca é menor que o salário mínimo ({{ brl(v.sd.minimo) }}) e, quando dá centavos, é arredondada para o real inteiro acima (Lei 7.998/1990, art. 4º, § 4º).</p>
+<p><strong>3. Número de parcelas.</strong> Depende de quantas vezes você já pediu o seguro e de quantos meses trabalhou nos 36 meses anteriores à dispensa: de 3 a 5 parcelas. Na primeira solicitação é preciso ter pelo menos 12 meses de trabalho nos últimos 18; na segunda, 9 meses nos últimos 12; da terceira em diante, os 6 meses imediatamente anteriores.</p>
+
+<h2>Exemplo resolvido</h2>
+<p>Últimos salários de {{ brl(2800) }}, {{ brl(3000) }} e {{ brl(3200) }}: média de {{ brl(v.a.media) }}. Pela segunda faixa: ({{ brl(v.a.media) }} − {{ brl(v.sd.faixas[0].ate) }}) × {{ num(v.sd.faixas[1].fator, 1) }} + {{ brl(v.sd.faixas[1].soma) }} = {{ brl(v.a.parcela.calculado) }}, pagos como <strong>{{ brl(v.a.valor) }}</strong>.</p>
+<p>Com 20 meses de carteira na primeira solicitação, são {{ v.a.parcelas }} parcelas: total de {{ brl(v.a.total) }}.</p>
+
+<section class="faq">
+<h2>Perguntas frequentes</h2>
+<h3>Quem tem direito ao seguro-desemprego?</h3>
+<p>O trabalhador com carteira assinada dispensado sem justa causa (inclusive na rescisão indireta), que não tenha renda própria suficiente para se manter e não receba benefício do INSS, com exceção de pensão por morte e auxílio-acidente. Pedido de demissão, justa causa e acordo do art. 484-A não dão direito.</p>
+<h3>Qual o prazo para pedir?</h3>
+<p>Do 7º ao 120º dia corrido depois da data da demissão. O pedido é feito pelo aplicativo Carteira de Trabalho Digital, pelo portal gov.br ou nas unidades de atendimento do Ministério do Trabalho.</p>
+<h3>O aviso prévio indenizado conta como tempo de trabalho?</h3>
+<p>Sim. O período do aviso, mesmo indenizado, integra o tempo de serviço e entra na contagem dos meses.</p>
+<h3>Se eu arrumar emprego, perco as parcelas?</h3>
+<p>O pagamento é suspenso quando você é admitido em novo emprego. As parcelas não recebidas podem ser retomadas se houver nova dispensa sem justa causa dentro do mesmo período aquisitivo.</p>
+<h3>MEI pode receber seguro-desemprego?</h3>
+<p>Ter um CNPJ de MEI não impede o benefício por si só, mas o seguro é negado se o sistema identificar renda do negócio suficiente para o sustento. Quem tem MEI sem faturamento costuma precisar comprovar isso em recurso.</p>
+</section>

@@ -1,0 +1,33 @@
+---
+titulo: Política de Privacidade
+h1: Política de Privacidade
+descricao: O que o {{ cfg.nome }} faz (e não faz) com os seus dados: os cálculos rodam no navegador, sem cadastro, e nada do que você digita é enviado para nós.
+---
+<p><em>Atualizada em {{ formataData(hoje) }}.</em></p>
+<p>Resumo: o {{ cfg.nome }} não tem cadastro, não tem banco de dados de usuários, e as calculadoras rodam inteiras no seu navegador. Os valores que você digita não são enviados para nós.</p>
+
+<h2>O que fica no seu aparelho</h2>
+<p>Para você não precisar digitar tudo de novo, o site guarda no armazenamento local do navegador (<code>localStorage</code>):</p>
+<ul>
+<li>os últimos valores que você alterou em cada calculadora;</li>
+{{ site.temAds || site.temGa ? '<li>a sua escolha sobre cookies de publicidade e medição.</li>' : '' }}
+</ul>
+<p>Esses dados ficam apenas no seu aparelho. Para apagar, use o botão "Limpar" da calculadora ou limpe os dados do site nas configurações do navegador.</p>
+
+<h2>Links com valores preenchidos</h2>
+<p>O botão "Copiar link com meus dados" coloca os valores do formulário no próprio endereço da página. Quem receber o link verá esses valores. Compartilhe só se quiser.</p>
+
+<h2>Hospedagem</h2>
+<p>O site é formado por arquivos estáticos hospedados no GitHub Pages. Como qualquer servidor web, o GitHub registra dados técnicos dos acessos, como endereço IP, data e página pedida, de acordo com a política de privacidade do próprio GitHub. Nós não temos acesso a esses registros por visitante.</p>
+
+<h2>Medição de audiência</h2>
+{{ site.temGa ? '<p>Usamos o Google Analytics 4 para saber quais páginas são mais usadas. Ele só é carregado se você aceitar no aviso de cookies, e você pode mudar de ideia a qualquer momento pelo link "Preferências de cookies" no rodapé. Os valores digitados nas calculadoras não são enviados ao Google Analytics.</p>' : '<p>No momento o site não usa nenhuma ferramenta de medição de audiência e não grava cookies de análise.</p>' }}
+
+<h2>Publicidade</h2>
+{{ site.temAds ? '<p>O site exibe anúncios do Google AdSense, identificados como "Publicidade". O Google e seus parceiros podem usar cookies para mostrar anúncios. Se você recusar no aviso de cookies, os anúncios são exibidos sem personalização. Saiba mais em <a href="https://policies.google.com/technologies/ads?hl=pt-BR" rel="noopener">policies.google.com/technologies/ads</a>.</p>' : '<p>No momento o site não exibe anúncios e não grava cookies de publicidade. Se isso mudar, esta página será atualizada e você verá um aviso para escolher se aceita ou não os cookies.</p>' }}
+
+<h2>Seus direitos</h2>
+<p>A Lei Geral de Proteção de Dados (Lei 13.709/2018) garante a você, entre outros direitos, saber se tratamos dados seus, pedir acesso, correção e eliminação. Como não coletamos cadastro nem guardamos o que você digita, em geral não temos dados pessoais seus para informar ou apagar. Para qualquer dúvida, use a página de <a href="{{ link('/contato/') }}">contato</a>.</p>
+
+<h2>Mudanças nesta política</h2>
+<p>Se passarmos a usar medição de audiência, anúncios ou qualquer outro serviço que envolva dados, esta página será atualizada antes, com a nova data no topo.</p>

@@ -1,0 +1,35 @@
+---
+titulo: Calculadora de salário bruto a partir do líquido ({{ano}})
+h1: Salário bruto a partir do líquido desejado
+descricao: Descubra quanto pedir de salário bruto em {{ano}} para receber o líquido que você quer, com INSS e Imposto de Renda calculados de trás para frente.
+resumo: Diga quanto quer receber por mês e a calculadora encontra o salário bruto correspondente, já com INSS, Imposto de Renda e a redução para quem ganha até {{ brlCurto(t.irrf.reducao.limiteParcial) }}.
+relacionadas: salario-liquido, reajuste-salarial, clt-x-pj, inss, irrf
+guias: imposto-de-renda-na-fonte, como-e-calculado-o-inss
+---
+{{! v.a = brutoParaLiquido({ liquido: 4000 }, t); v.b = brutoParaLiquido({ liquido: 6000 }, t); }}
+<h2>Como a conta é feita</h2>
+<p>Não existe uma fórmula direta do líquido para o bruto: o INSS tem quatro faixas e um teto, o Imposto de Renda tem cinco faixas, dois caminhos de dedução e, desde 2026, uma redução que muda conforme o salário. Por isso a calculadora faz o que um contador faria numa planilha: testa valores de bruto, calcula o líquido de cada um e vai fechando o intervalo até achar o <strong>menor bruto</strong> que entrega o líquido pedido.</p>
+<p>O resultado é conferido pela mesma função da <a href="{{ link('/salario-liquido/') }}">calculadora de salário líquido</a>, então as duas sempre batem.</p>
+
+<h2>Exemplo resolvido: quero receber {{ brl(4000) }}</h2>
+<p>O bruto necessário em {{ano}} é de <strong>{{ brl(v.a.bruto) }}</strong>. Conferindo: INSS de {{ brl(v.a.detalhe.inss.valor) }} e Imposto de Renda de {{ brl(v.a.detalhe.irrf.valor) }}; {{ brl(v.a.bruto) }} − {{ brl(v.a.detalhe.totalDescontos) }} = {{ brl(v.a.detalhe.liquido) }}.</p>
+<p>Para receber {{ brl(6000) }}, o bruto sobe para <strong>{{ brl(v.b.bruto) }}</strong>: nesse nível o IR já aparece ({{ brl(v.b.detalhe.irrf.valor) }} por mês) e o INSS é de {{ brl(v.b.detalhe.inss.valor) }}.</p>
+
+<h2>Para que serve</h2>
+<ul>
+<li><strong>Negociar salário.</strong> Você sabe quanto precisa por mês; a empresa fala em bruto. Aqui você converte.</li>
+<li><strong>Comparar propostas.</strong> Duas ofertas com brutos diferentes podem ter uma diferença líquida menor do que parece, principalmente entre {{ brl(t.irrf.reducao.limiteIsencao) }} e {{ brl(t.irrf.reducao.limiteParcial) }}, faixa em que a redução do IR vai diminuindo.</li>
+<li><strong>Contratar alguém.</strong> Se você combinou um valor "limpo" com um funcionário, este é o bruto que vai para a carteira.</li>
+</ul>
+
+<section class="faq">
+<h2>Perguntas frequentes</h2>
+<h3>Por que o bruto é tão maior que o líquido que eu quero?</h3>
+<p>Porque INSS e IR incidem sobre o bruto. Para um líquido de {{ brl(6000) }}, por exemplo, os dois descontos somam {{ brl(v.b.detalhe.descontoImpostos) }}, ou {{ pct(v.b.detalhe.aliquotaEfetiva, 1) }} do bruto.</p>
+<h3>O resultado considera vale-transporte e plano de saúde?</h3>
+<p>Só se você informar em "Outros descontos". Nesse caso a calculadora procura o bruto que cobre também esses valores.</p>
+<h3>Por que às vezes o líquido não bate exatamente no centavo?</h3>
+<p>Os descontos são arredondados em centavos, e alguns valores de líquido simplesmente não existem para nenhum bruto. Quando isso acontece, mostramos o bruto mais próximo e a diferença, que é de 1 centavo.</p>
+<h3>Serve para pró-labore ou autônomo?</h3>
+<p>Não. A conta é de empregado CLT. Sócio que recebe pró-labore paga 11% de INSS sobre o valor, e autônomo tem regras próprias; veja a <a href="{{ link('/inss/') }}">calculadora de INSS</a>.</p>
+</section>

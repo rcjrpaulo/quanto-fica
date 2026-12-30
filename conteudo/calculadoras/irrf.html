@@ -1,0 +1,44 @@
+---
+titulo: Calculadora de IRRF {{ano}}: Imposto de Renda na fonte com a isenção até R$ 5 mil
+h1: Calculadora de Imposto de Renda na fonte (IRRF) {{ano}}
+descricao: Calcule o IRRF de {{ano}} sobre o salário: deduções legais x desconto simplificado, tabela progressiva e a redução da Lei 15.270/2025 (isenção até R$ 5.000 e parcial até R$ 7.350).
+resumo: Imposto de Renda retido no mês, comparando deduções legais e desconto simplificado e aplicando a redução para rendimentos de até {{ brlCurto(t.irrf.reducao.limiteParcial) }}.
+relacionadas: salario-liquido, inss, decimo-terceiro, ferias
+guias: imposto-de-renda-na-fonte, como-ler-o-holerite
+---
+{{! v.r = t.irrf.reducao; v.a = irrfMensal({ rendimento: 6000, inss: inssEmpregado(6000, t).valor }, t); v.b = irrfMensal({ rendimento: 9000, inss: inssEmpregado(9000, t).valor, dependentes: 2 }, t); }}
+<h2>Como a conta é feita</h2>
+<p><strong>1. Base de cálculo.</strong> Do rendimento bruto tributável saem as deduções. A fonte pagadora compara dois caminhos e usa o que dá menos imposto:</p>
+<ul>
+<li><strong>Deduções legais:</strong> INSS, {{ brl(t.irrf.deducaoDependente) }} por dependente, pensão alimentícia judicial e contribuição a previdência complementar patrocinada.</li>
+<li><strong>Desconto simplificado:</strong> {{ brl(t.irrf.descontoSimplificado) }} fixos, no lugar de todas as deduções.</li>
+</ul>
+<p><strong>2. Tabela progressiva mensal.</strong></p>
+{{ tabela(['Base de cálculo', 'Alíquota', 'Parcela a deduzir'], t.irrf.faixas.map((f, i, a) => [i === 0 ? 'até ' + brl(f.ate) : f.ate === null ? 'acima de ' + brl(a[i - 1].ate) : 'de ' + brl(a[i - 1].ate + 0.01) + ' a ' + brl(f.ate), f.aliquota ? pct(f.aliquota) : 'isento', f.deduzir ? brl(f.deduzir) : '—']), { rotulo: 'Tabela progressiva mensal' }) }}
+<p>Imposto = base × alíquota − parcela a deduzir.</p>
+<p><strong>3. Redução da Lei 15.270/2025</strong>, em vigor desde 1º de janeiro de 2026. Aqui o que conta é o rendimento tributável do mês, antes das deduções:</p>
+<ul>
+<li>até {{ brl(v.r.limiteIsencao) }}: redução de até {{ brl(v.r.reducaoMaxima) }}, o suficiente para zerar o imposto;</li>
+<li>de {{ brl(v.r.limiteIsencao + 0.01) }} a {{ brl(v.r.limiteParcial) }}: redução de {{ brl(v.r.constante) }} − ({{ num(v.r.coeficiente, 6) }} × rendimento);</li>
+<li>acima de {{ brl(v.r.limiteParcial) }}: sem redução.</li>
+</ul>
+<p>A redução nunca é maior que o imposto calculado.</p>
+
+<h2>Exemplo resolvido: {{ brl(6000) }}, sem dependentes</h2>
+<p>INSS de {{ brl(v.a.deducoes.inss) }}, maior que o desconto simplificado: valem as deduções legais. Base: {{ brl(v.a.base) }}. Tabela: {{ brl(v.a.base) }} × {{ pct(v.a.aliquota) }} − {{ brl(v.a.deduzir) }} = {{ brl(v.a.impostoAntesDaReducao) }}. Redução: {{ brl(v.r.constante) }} − ({{ num(v.r.coeficiente, 6) }} × {{ brl(6000) }}) = {{ brl(v.a.reducao.valor) }}. Imposto retido: <strong>{{ brl(v.a.valor) }}</strong>.</p>
+<h2>Exemplo: {{ brl(9000) }} com 2 dependentes</h2>
+<p>Deduções: {{ brl(v.b.deducoes.inss) }} de INSS + {{ brl(v.b.deducoes.valorDependentes) }} de dependentes. Base: {{ brl(v.b.base) }}. Imposto: {{ brl(v.b.base) }} × {{ pct(v.b.aliquota) }} − {{ brl(v.b.deduzir) }} = <strong>{{ brl(v.b.valor) }}</strong>, sem redução, porque o rendimento passa de {{ brl(v.r.limiteParcial) }}. Alíquota efetiva: {{ pct(v.b.aliquotaEfetiva, 2) }}.</p>
+
+<section class="faq">
+<h2>Perguntas frequentes</h2>
+<h3>A isenção até R$ 5.000 vale para a declaração anual também?</h3>
+<p>Existe uma regra equivalente no ajuste anual: redução total para rendimentos tributáveis de até {{ brlCurto(t.irrf.reducaoAnual.limiteIsencao) }} no ano e parcial até {{ brlCurto(t.irrf.reducaoAnual.limiteParcial) }}, a partir da declaração de 2027 (ano-base 2026). Esta calculadora trata só da retenção mensal.</p>
+<h3>Tenho duas fontes de renda. Posso ter imposto a pagar na declaração?</h3>
+<p>Sim. Cada fonte aplica a tabela e a redução olhando só para o que ela paga. Somados, os rendimentos podem passar dos limites, e a diferença aparece no ajuste anual.</p>
+<h3>Quem pode ser dependente?</h3>
+<p>Cônjuge ou companheiro, filhos e enteados até 21 anos (até 24 se estiverem na faculdade ou em escola técnica), ou de qualquer idade se incapazes, pais com renda até o limite de isenção, entre outros casos da legislação. Cada dependente só pode constar em uma declaração.</p>
+<h3>A redução vale para 13º e férias?</h3>
+<p>Para o 13º, sim: a lei manda aplicar a redução no cálculo exclusivo na fonte. Para as férias, que são calculadas em separado pela tabela mensal, os sistemas de folha também aplicam; a Receita não publicou orientação específica sobre esse ponto.</p>
+<h3>PLR entra nessa conta?</h3>
+<p>Não. A participação nos lucros tem tabela anual própria, tributada só na fonte, com isenção até {{ brl(t.irrf.plr.isentoAte) }} por ano.</p>
+</section>

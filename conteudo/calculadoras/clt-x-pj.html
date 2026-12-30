@@ -1,0 +1,46 @@
+---
+titulo: Calculadora CLT x PJ {{ano}}: comparação com Simples Nacional e fator R
+h1: Calculadora CLT x PJ {{ano}}
+descricao: Compare uma proposta CLT com uma PJ em {{ano}}: salário líquido, 13º, férias, FGTS e benefícios de um lado; Simples Nacional (Anexos III e V), fator R, pró-labore e contador do outro.
+resumo: Coloque as duas propostas lado a lado. A conta converte 13º, férias, FGTS e benefícios da CLT em valor por mês e desconta do PJ os impostos do Simples, o INSS do pró-labore e o contador.
+relacionadas: salario-liquido, mei, salario-bruto, inss, fgts
+guias: clt-ou-pj, mei-como-funciona, imposto-de-renda-na-fonte
+---
+{{! v.r = cltPj({ salario: 8000, beneficios: 1000, faturamento: 12000, atividade: 'fator-r', contador: 350 }, t); v.p = v.r.pj.melhor; v.alt = v.r.pj.alternativas[1]; }}
+<h2>Como a conta é feita</h2>
+<p><strong>Lado CLT.</strong> O salário mensal não conta a história toda. Em um ano o empregado recebe 11 salários, as férias com um terço a mais e o 13º, e a empresa deposita {{ pct(t.fgts.aliquota) }} de FGTS sobre tudo isso. A calculadora soma o líquido do ano, o FGTS e os benefícios que você informar, e divide por 12.</p>
+<p><strong>Lado PJ.</strong> Consideramos uma empresa de um sócio no Simples Nacional:</p>
+<ol>
+<li><strong>DAS:</strong> a alíquota efetiva é (receita de 12 meses × alíquota nominal − parcela a deduzir) ÷ receita de 12 meses. Serviços do Anexo III começam em {{ pct(t.simples.anexoIII[0].aliquota) }}; os do Anexo V, em {{ pct(t.simples.anexoV[0].aliquota) }}.</li>
+<li><strong>Fator R:</strong> várias atividades intelectuais (programação, engenharia, consultoria, publicidade, saúde) ficam no Anexo V, mas passam para o Anexo III se a folha de pagamento, incluindo o pró-labore, for de pelo menos {{ pct(t.simples.fatorR) }} da receita dos últimos 12 meses.</li>
+<li><strong>Pró-labore:</strong> é o "salário" do sócio. Paga {{ pct(t.simples.inssProLabore) }} de INSS (até o teto) e Imposto de Renda pela tabela mensal, e não pode ser menor que um salário mínimo.</li>
+<li><strong>Lucro:</strong> o que sobra depois de impostos, pró-labore e custos é distribuído ao sócio sem IR, até {{ brlCurto(t.irrf.dividendos.limiteMensal) }} por mês. Acima disso, a Lei 15.270/2025 manda reter {{ pct(t.irrf.dividendos.aliquota) }} sobre o total.</li>
+</ol>
+
+<h2>Exemplo resolvido: CLT de {{ brl(8000) }} x PJ de {{ brl(12000) }}</h2>
+<p><strong>CLT:</strong> líquido mensal de {{ brl(v.r.clt.liquidoMensal) }}. No ano: {{ brl(v.r.clt.liquidoAnual) }} líquidos (com férias e 13º) + {{ brl(v.r.clt.fgtsAnual) }} de FGTS + {{ brl(v.r.clt.beneficiosAnuais) }} de benefícios = {{ brl(v.r.clt.pacoteAnual) }}, ou <strong>{{ brl(v.r.clt.pacoteMensal) }} por mês</strong>.</p>
+<p><strong>PJ:</strong> receita anual de {{ brl(v.p.rbt12) }}. Com pró-labore de {{ brl(v.p.proLabore) }} ({{ pct(v.p.fatorR, 0) }} da receita), a empresa fica no Anexo III e paga {{ brl(v.p.dasMensal) }} de DAS por mês. O pró-labore tem {{ brl(v.p.inssProLabore) }} de INSS e {{ brl(v.p.irrfProLabore) }} de IR. Descontado o contador, sobram <strong>{{ brl(v.p.liquidoMensal) }} por mês</strong>.</p>
+<p>Se o pró-labore fosse de um salário mínimo, a empresa cairia no Anexo V, o DAS subiria para {{ brl(v.alt.dasMensal) }} e a sobra cairia para {{ brl(v.alt.liquidoMensal) }}. É por isso que o fator R importa.</p>
+<p>Neste exemplo, o PJ só empataria com o pacote CLT faturando cerca de {{ brlCurto(v.r.faturamentoEquivalente) }} por mês.</p>
+
+<h2>O que a conta não mostra</h2>
+<ul>
+<li><strong>Estabilidade e demissão:</strong> o CLT tem aviso prévio, multa de 40% do FGTS e seguro-desemprego. O PJ pode ter o contrato encerrado sem nada disso.</li>
+<li><strong>Aposentadoria e auxílios:</strong> o benefício do INSS é calculado sobre o que você contribui. Pró-labore baixo significa benefício baixo.</li>
+<li><strong>Dias sem trabalhar:</strong> férias, doença e intervalos entre projetos não são pagos ao PJ, a menos que o contrato diga o contrário.</li>
+<li><strong>Risco jurídico:</strong> PJ com chefe, horário fixo e exclusividade tem características de emprego, e isso pode ser questionado na Justiça do Trabalho.</li>
+</ul>
+
+<section class="faq">
+<h2>Perguntas frequentes</h2>
+<h3>Quanto um PJ precisa ganhar a mais que um CLT para valer a pena?</h3>
+<p>Não há um número mágico, porque depende do salário, dos benefícios e do anexo do Simples. A calculadora mostra o faturamento de equilíbrio do seu caso; é comum ficar entre 1,2 e 1,5 vez o salário bruto, antes de colocar preço na estabilidade e nos riscos.</p>
+<h3>Posso ser MEI em vez de abrir uma empresa?</h3>
+<p>Só se a sua atividade estiver na lista permitida para MEI e o faturamento couber no limite ({{ brlCurto(t.mei.limiteAnual) }} por ano em {{ano}}). Profissões regulamentadas e a maioria das atividades intelectuais, como programação e consultoria, não podem. Veja a <a href="{{ link('/mei/') }}">calculadora do MEI</a>.</p>
+<h3>O que é o fator R, em uma frase?</h3>
+<p>É a folha de pagamento dos últimos 12 meses (com pró-labore e encargos) dividida pela receita do mesmo período: a partir de {{ pct(t.simples.fatorR) }}, a atividade do Anexo V passa a pagar pelas alíquotas menores do Anexo III.</p>
+<h3>Lucro distribuído paga Imposto de Renda?</h3>
+<p>Até {{ brlCurto(t.irrf.dividendos.limiteMensal) }} por mês, pagos pela mesma empresa à mesma pessoa, não. Acima disso há retenção de {{ pct(t.irrf.dividendos.aliquota) }} desde 2026. A Receita entende que a regra vale também para empresas do Simples, e o tema está em discussão no STF.</p>
+<h3>Preciso mesmo de contador?</h3>
+<p>Empresa no Simples (ME ou EPP) precisa de contabilidade regular, inclusive para distribuir lucro isento com segurança. Só o MEI é dispensado.</p>
+</section>

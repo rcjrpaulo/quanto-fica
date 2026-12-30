@@ -1,0 +1,40 @@
+---
+titulo: Calculadora de hora extra {{ano}}: 50%, 100% e reflexo no DSR
+h1: Calculadora de hora extra {{ano}}
+descricao: Calcule horas extras com 50% e 100% e o reflexo no descanso semanal remunerado (DSR), já com o novo divisor {{ jornada.divisorMensal }} da jornada de {{ jornada.jornadaSemanal }} horas.
+resumo: Valor das horas extras a 50% e a 100% e o reflexo no descanso semanal remunerado, com o divisor certo para a sua jornada.
+relacionadas: adicional-noturno, valor-hora, salario-liquido, ferias, decimo-terceiro
+guias: hora-extra-como-calcular, como-ler-o-holerite
+fontes: trabalho
+---
+{{! v.d = jornada.divisorMensal; v.s = v.d * 12; v.a = horaExtra({ salario: v.s, divisor: v.d, horas50: 10, horas100: 4, dsrMetodo: 'sexto' }, t); v.b = horaExtra({ salario: v.s, divisor: v.d, horas50: 10, horas100: 4, dsrMetodo: 'dias', diasUteis: 25, diasDescanso: 5 }, t); }}
+<h2>Como a conta é feita</h2>
+<ol>
+<li><strong>Valor da hora normal:</strong> salário mensal ÷ divisor. O divisor era 220 para a jornada de 44 horas semanais; com a Emenda Constitucional 141/2026, a jornada máxima caiu para 42 horas em 16/12/2026 (divisor 210) e será de 40 horas a partir de 16/12/2027 (divisor 200). O salário mensal não muda, então a hora ficou mais cara.</li>
+<li><strong>Hora extra:</strong> hora normal + adicional de no mínimo {{ pct(t.trabalho.adicionalHoraExtra) }} (Constituição, art. 7º, XVI). Em domingos e feriados trabalhados sem folga compensatória, o pagamento é em dobro ({{ pct(t.trabalho.adicionalHoraExtra100) }}).</li>
+<li><strong>Reflexo no descanso semanal (DSR):</strong> horas extras habituais também aumentam o valor do descanso remunerado. Pela regra dos dois repousos semanais (Portaria MTE 2.041/2026), o reflexo é de um sexto do total das horas extras. No cálculo tradicional, divide-se o total pelos dias úteis do mês e multiplica-se pelos domingos e feriados.</li>
+</ol>
+
+<h2>Exemplo resolvido</h2>
+<p>Salário de {{ brl(v.s) }} com divisor {{ v.d }}: a hora normal vale {{ brl(v.a.valorHora) }}.</p>
+<ul>
+<li>10 horas com 50%: 10 × {{ brl(v.a.valorHora50) }} = {{ brl(v.a.total50) }}.</li>
+<li>4 horas com 100%: 4 × {{ brl(v.a.valorHora100) }} = {{ brl(v.a.total100) }}.</li>
+<li>DSR pela regra de um sexto: {{ brl(v.a.totalHoras) }} ÷ 6 = {{ brl(v.a.dsr) }}.</li>
+</ul>
+<p>Total: <strong>{{ brl(v.a.total) }}</strong>. Pelo cálculo tradicional, num mês com 25 dias úteis e 5 domingos e feriados, o DSR seria de {{ brl(v.b.dsr) }} e o total, {{ brl(v.b.total) }}.</p>
+<p>Esses valores são brutos: entram na base do INSS, do IR e do FGTS do mês.</p>
+
+<section class="faq">
+<h2>Perguntas frequentes</h2>
+<h3>Qual divisor devo usar?</h3>
+<p>O da sua jornada contratual: 210 para 42 horas semanais (regra geral de 16/12/2026 a 15/12/2027), 200 para 40 horas, 180 para 36 horas, 150 para 30 horas. Se o seu contrato ou a convenção coletiva já previa um divisor menor, vale o mais favorável a você.</p>
+<h3>Quantas horas extras posso fazer por dia?</h3>
+<p>No máximo duas por dia, por acordo individual ou coletivo (CLT, art. 59), salvo situações excepcionais de força maior ou serviço inadiável.</p>
+<h3>Banco de horas substitui o pagamento?</h3>
+<p>Sim, quando há acordo: as horas a mais são compensadas com folgas em vez de pagas. O prazo de compensação é de até 6 meses por acordo individual escrito e de até 1 ano por acordo ou convenção coletiva. Horas não compensadas no prazo são pagas como extras.</p>
+<h3>Hora extra entra em férias, 13º e FGTS?</h3>
+<p>As habituais, sim: entram pela média nas férias, no 13º, no aviso prévio e na base do FGTS. Por isso as calculadoras de <a href="{{ link('/ferias/') }}">férias</a> e <a href="{{ link('/decimo-terceiro/') }}">13º</a> têm o campo de média de variáveis.</p>
+<h3>Hora extra à noite paga os dois adicionais?</h3>
+<p>Sim. A hora extra feita entre 22h e 5h é calculada sobre a hora já acrescida do adicional noturno. Esta calculadora trata os dois separadamente; para esse caso, some o adicional noturno ao salário antes de calcular.</p>
+</section>
