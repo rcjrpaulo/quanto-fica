@@ -88,8 +88,8 @@ const faixaTxt = (de, ate) => (de === 0 ? `até ${brl(ate)}` : ate === null ? `a
 export function blocoInss(inss, t, oQue = 'salário') {
   if (inss.base <= 0) return nota('Sem base para INSS.');
   const linhas = inss.faixas.map((f) => [faixaTxt(f.de, f.ate), pct(f.aliquota), brl(f.fatia), brl(f.valor)]);
-  linhas.push({ classe: 'total', celulas: ['Total', pct(inss.aliquotaEfetiva, 2) + ' efetivo', brl(inss.baseCalculo), brl(inss.valor)] });
-  let h = tabela(['Faixa do ' + oQue, 'Alíquota', 'Parte que cai na faixa', 'INSS'], linhas, { rotulo: 'INSS por faixa' });
+  linhas.push({ classe: 'total', celulas: ['Total', pct(inss.aliquotaEfetiva, 2), brl(inss.baseCalculo), brl(inss.valor)] });
+  let h = tabela(['Faixa do ' + oQue, 'Alíquota', 'Parte na faixa', 'INSS'], linhas, { rotulo: 'INSS por faixa' });
   if (inss.acimaDoTeto) h += nota(`O valor passa do teto do INSS de ${t.ano} (${brl(t.inss.teto)}). O que excede o teto não paga contribuição, por isso o desconto máximo é ${brl(inss.valor)}.`);
   else h += nota('Cada alíquota vale só para a parte do valor que cai na faixa dela. A soma é feita antes de arredondar, por isso o total pode diferir em 1 centavo da soma das linhas.');
   return h;
