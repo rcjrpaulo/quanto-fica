@@ -1,33 +1,66 @@
 ---
 titulo: Política de Privacidade
 h1: Política de Privacidade
-descricao: O que o {{ cfg.nome }} faz (e não faz) com os seus dados: os cálculos rodam no navegador, sem cadastro, e nada do que você digita é enviado para nós.
+descricao: O que o {{ cfg.nome }} faz (e não faz) com os seus dados: os cálculos rodam no navegador, sem cadastro, e nada do que você digita é enviado para nós. Veja seus direitos e como apagar os dados do aparelho.
 ---
-<p><em>Atualizada em {{ formataData(hoje) }}.</em></p>
-<p>Resumo: o {{ cfg.nome }} não tem cadastro, não tem banco de dados de usuários, e as calculadoras rodam inteiras no seu navegador. Os valores que você digita não são enviados para nós.</p>
+{{! v.algum = site.temAds || site.temGa; v.contato = cfg.emailContato ? '<a href="mailto:' + esc(cfg.emailContato) + '">' + esc(cfg.emailContato) + '</a>' : 'a página de <a href="' + link('/contato/') + '">contato</a>'; }}
+<p><em>Versão de {{ formataData(hoje) }}.</em></p>
+<p><strong>Em resumo:</strong> o {{ cfg.nome }} não tem cadastro nem banco de dados de usuários. As calculadoras rodam inteiras no seu navegador, e os valores que você digita <strong>não são enviados para nós nem para ninguém</strong>. {{ v.algum ? 'Anúncios e estatísticas só são ligados se você aceitar, e você pode recusar ou mudar de ideia a qualquer momento.' : 'Hoje o site não usa anúncios, estatísticas, cookies nem qualquer serviço de terceiros.' }}</p>
 
-<h2>O que fica no seu aparelho</h2>
-<p>Para você não precisar digitar tudo de novo, o site guarda no armazenamento local do navegador (<code>localStorage</code>):</p>
+<h2>Quem é o responsável</h2>
+<p>O controlador dos dados, nos termos da Lei Geral de Proteção de Dados (Lei 13.709/2018, a LGPD), é a equipe que mantém o {{ cfg.nome }}. {{ cfg.emailContato ? 'O canal para falar sobre privacidade e exercer seus direitos é o e-mail ' + v.contato + '.' : 'O canal para falar sobre privacidade e exercer seus direitos é ' + v.contato + '.' }}</p>
+
+<h2>Quais dados são tratados, para quê e com que base legal</h2>
+{{ tabela(['Dado', 'Para quê', 'Onde fica', 'Base legal (LGPD)', 'Por quanto tempo'], [
+  ['Valores digitados nas calculadoras (salário, datas, dependentes etc.)', 'Fazer a conta e deixar o formulário preenchido na próxima visita', 'Só no seu navegador (localStorage). Não chegam a nós', 'Não há tratamento pelo site: o dado não sai do seu aparelho', 'Até você apagar (botão abaixo) ou limpar os dados do navegador'],
+  ['Escolha de privacidade (aceitou ou recusou anúncios e estatísticas)', 'Lembrar a sua decisão', 'Só no seu navegador', 'Cumprimento de obrigação legal de registrar o consentimento (art. 7º, II, e art. 8º)', 'Até você mudar ou apagar'],
+  ['Dados técnicos de acesso (endereço IP, data e hora, página pedida, navegador)', 'Entregar as páginas e proteger o serviço contra abuso', 'Nos servidores da hospedagem (GitHub Pages)', 'Legítimo interesse (art. 7º, IX)', 'Conforme a política do GitHub; não temos acesso a registros por visitante'],
+  ...(site.temGa ? [['Dados de navegação (páginas vistas, tipo de aparelho, cidade aproximada, identificador em cookie)', 'Saber quais páginas são mais usadas e melhorar o site', 'Google Analytics', 'Consentimento (art. 7º, I): só é ligado se você aceitar "Estatísticas"', 'Conforme as configurações de retenção do Google Analytics; você pode revogar a qualquer momento']] : []),
+  ...(site.temAds ? [['Identificadores em cookies e dados de navegação usados para anúncios', 'Exibir e medir anúncios, que ajudam a manter o site gratuito', 'Google AdSense e parceiros de publicidade do Google', 'Consentimento (art. 7º, I): só é ligado se você aceitar "Anúncios"', 'Conforme a política do Google; você pode revogar a qualquer momento']] : []),
+  ['E-mail e conteúdo da mensagem, se você escrever para nós', 'Responder a você', 'Na caixa de e-mail do site', 'Legítimo interesse em atender ao seu pedido (art. 7º, IX)', 'Até 12 meses depois da última resposta'],
+], { rotulo: 'Dados tratados' }) }}
+<p>O site <strong>não pede</strong> nome, CPF, endereço, telefone nem dado sensível (saúde, religião, opinião política, biometria e semelhantes), e você não precisa informar nada disso para usar as calculadoras. Não envie documentos nem holerites com dados pessoais por e-mail: os valores bastam.</p>
+
+<h2>Com quem os dados são compartilhados</h2>
 <ul>
-<li>os últimos valores que você alterou em cada calculadora;</li>
-{{ site.temAds || site.temGa ? '<li>a sua escolha sobre cookies de publicidade e medição.</li>' : '' }}
+<li><strong>Os valores das calculadoras:</strong> com ninguém. Eles não saem do seu aparelho.</li>
+<li><strong>GitHub (Microsoft):</strong> hospeda os arquivos do site e, como qualquer servidor web, recebe os dados técnicos do acesso. Os servidores podem estar fora do Brasil.</li>
+{{ site.temGa ? '<li><strong>Google (Analytics):</strong> recebe dados de navegação apenas se você aceitar "Estatísticas". Os valores digitados nas calculadoras não são enviados.</li>' : '' }}
+{{ site.temAds ? '<li><strong>Google (AdSense) e seus parceiros de publicidade:</strong> recebem dados de navegação e podem gravar cookies apenas se você aceitar "Anúncios". Sem o seu aceite, o código de anúncios nem é carregado. Mais informações em <a href="https://policies.google.com/technologies/partner-sites?hl=pt-BR" rel="noopener noreferrer">policies.google.com/technologies/partner-sites</a>.</li>' : '' }}
+{{ v.algum ? '' : '<li><strong>Mais ninguém.</strong> Com a configuração atual, as páginas não carregam nenhum arquivo de fora do próprio site: não há fontes externas, scripts de terceiros, pixels nem conteúdo incorporado.</li>' }}
 </ul>
-<p>Esses dados ficam apenas no seu aparelho. Para apagar, use o botão "Limpar" da calculadora ou limpe os dados do site nas configurações do navegador.</p>
+<p>Não vendemos dados e não temos lista de e-mails.</p>
+
+<h2>Cookies e armazenamento local</h2>
+<p>O site em si não grava cookies. Ele usa o armazenamento local do navegador (<code>localStorage</code>) para duas coisas: guardar os últimos valores que você alterou em cada calculadora{{ v.algum ? ' e guardar a sua escolha de privacidade' : '' }}. Esses registros têm o prefixo <code>qf:</code> e ficam só no seu aparelho.</p>
+{{ v.algum ? '<p>Cookies de terceiros (do Google) só passam a existir depois que você aceita "Anúncios" ou "Estatísticas". Usamos o Modo de Consentimento do Google com tudo negado por padrão. Se você revogar, o site apaga os cookies desses serviços que estiverem ao alcance dele e recarrega a página sem eles.</p>' : '' }}
+
+<h2 id="preferencias">Preferências de privacidade</h2>
+{{ site.preferencias() }}
 
 <h2>Links com valores preenchidos</h2>
-<p>O botão "Copiar link com meus dados" coloca os valores do formulário no próprio endereço da página. Quem receber o link verá esses valores. Compartilhe só se quiser.</p>
-
-<h2>Hospedagem</h2>
-<p>O site é formado por arquivos estáticos hospedados no GitHub Pages. Como qualquer servidor web, o GitHub registra dados técnicos dos acessos, como endereço IP, data e página pedida, de acordo com a política de privacidade do próprio GitHub. Nós não temos acesso a esses registros por visitante.</p>
-
-<h2>Medição de audiência</h2>
-{{ site.temGa ? '<p>Usamos o Google Analytics 4 para saber quais páginas são mais usadas. Ele só é carregado se você aceitar no aviso de cookies, e você pode mudar de ideia a qualquer momento pelo link "Preferências de cookies" no rodapé. Os valores digitados nas calculadoras não são enviados ao Google Analytics.</p>' : '<p>No momento o site não usa nenhuma ferramenta de medição de audiência e não grava cookies de análise.</p>' }}
-
-<h2>Publicidade</h2>
-{{ site.temAds ? '<p>O site exibe anúncios do Google AdSense, identificados como "Publicidade". O Google e seus parceiros podem usar cookies para mostrar anúncios. Se você recusar no aviso de cookies, os anúncios são exibidos sem personalização. Saiba mais em <a href="https://policies.google.com/technologies/ads?hl=pt-BR" rel="noopener">policies.google.com/technologies/ads</a>.</p>' : '<p>No momento o site não exibe anúncios e não grava cookies de publicidade. Se isso mudar, esta página será atualizada e você verá um aviso para escolher se aceita ou não os cookies.</p>' }}
+<p>O botão "Copiar link deste cálculo" coloca os valores do formulário no próprio endereço da página. Quem receber o link verá esses valores, e o endereço pode ficar no histórico do navegador. Compartilhe só se quiser.</p>
 
 <h2>Seus direitos</h2>
-<p>A Lei Geral de Proteção de Dados (Lei 13.709/2018) garante a você, entre outros direitos, saber se tratamos dados seus, pedir acesso, correção e eliminação. Como não coletamos cadastro nem guardamos o que você digita, em geral não temos dados pessoais seus para informar ou apagar. Para qualquer dúvida, use a página de <a href="{{ link('/contato/') }}">contato</a>.</p>
+<p>O artigo 18 da LGPD garante a você, a qualquer momento e sem custo:</p>
+<ul>
+<li>confirmar se tratamos dados seus e ter acesso a eles;</li>
+<li>corrigir dados incompletos, inexatos ou desatualizados;</li>
+<li>pedir anonimização, bloqueio ou eliminação de dados desnecessários ou tratados em desacordo com a lei;</li>
+<li>pedir a portabilidade;</li>
+<li>pedir a eliminação dos dados tratados com o seu consentimento;</li>
+<li>saber com quem os dados foram compartilhados;</li>
+<li>ser informado sobre a possibilidade de não consentir e as consequências disso (aqui: nenhuma, o site funciona igual);</li>
+<li>revogar o consentimento.</li>
+</ul>
+<p><strong>Como exercer:</strong> para o que fica no seu aparelho, use o botão "Apagar meus dados deste aparelho", acima; para o consentimento, mude as opções em "Preferências de privacidade". Para qualquer outro pedido, escreva para {{ v.contato }}. Respondemos em até 15 dias. Como não temos cadastro nem guardamos o que você digita, em geral não temos dados pessoais seus para informar, corrigir ou apagar.</p>
+<p>Se entender que seus dados foram tratados de forma irregular, você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD), em <a href="https://www.gov.br/anpd/pt-br" rel="noopener noreferrer">gov.br/anpd</a>.</p>
+
+<h2>Crianças e adolescentes</h2>
+<p>O {{ cfg.nome }} trata de salário, rescisão e impostos, e é voltado a adultos. Não é dirigido a crianças e não coleta dados de crianças ou adolescentes.</p>
+
+<h2>Segurança</h2>
+<p>O site é formado apenas por arquivos estáticos: não tem login, servidor de aplicação nem banco de dados, o que reduz muito o que pode ser atacado. As páginas são servidas por conexão criptografada (HTTPS) e trazem uma política de segurança de conteúdo que impede a execução de scripts que não sejam os do próprio site{{ v.algum ? ' e os dos serviços que você aceitar' : '' }}.</p>
 
 <h2>Mudanças nesta política</h2>
-<p>Se passarmos a usar medição de audiência, anúncios ou qualquer outro serviço que envolva dados, esta página será atualizada antes, com a nova data no topo.</p>
+<p>Se passarmos a usar medição de audiência, anúncios ou qualquer outro serviço que envolva dados, esta página será atualizada antes, com a nova data no topo, e você verá o aviso para escolher se aceita ou não.</p>

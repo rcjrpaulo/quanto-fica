@@ -1,4 +1,6 @@
 dist/
+dist-*/
 node_modules/
+.tmp-og/
 .DS_Store
 *.log

@@ -2,6 +2,7 @@
 // (anúncio, apoio via Pix, afiliados, aviso de cookies), que só aparecem quando configurados.
 import { esc } from '../ui/render.js';
 import { CALCULADORAS, CATEGORIAS } from '../ui/calculadoras.js';
+import { montaCsp, urlHttps } from './seguranca.js';
 
 export const LOGO = `<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="#0a6245"/><rect x="7" y="9.5" width="18" height="4.2" rx="2.1" fill="#fffdf7"/><rect x="7" y="18.3" width="10.5" height="4.2" rx="2.1" fill="#fffdf7"/><circle cx="22.4" cy="20.4" r="2.7" fill="#f2b632"/></svg>`;
 
@@ -14,6 +15,9 @@ export function criaSite(cfg, ctx, recursos) {
   const abs = (p) => cfg.baseUrl.replace(/\/$/, '') + p;
   const temAds = !!cfg.adsenseClient;
   const temGa = !!cfg.ga4Id;
+  const csp = montaCsp(cfg);
+  /** Metas de segurança, iguais em todas as páginas (inclusive nos redirecionamentos). */
+  const metasSeguranca = `<meta http-equiv="Content-Security-Policy" content="${esc(csp)}">\n<meta name="referrer" content="strict-origin-when-cross-origin">`;
 
   const menu = [
     ['/salario-liquido/', 'Salário líquido'],
@@ -28,7 +32,7 @@ export function criaSite(cfg, ctx, recursos) {
   function anuncio(posicao) {
     if (!temAds) return '';
     const slot = (cfg.adsenseSlots || {})[posicao] || (cfg.adsenseSlots || {}).padrao || '';
-    return `<div class="ad-slot" data-posicao="${esc(posicao)}"><ins class="adsbygoogle" style="display:block" data-ad-client="${esc(cfg.adsenseClient)}"${slot ? ` data-ad-slot="${esc(slot)}"` : ''} data-ad-format="auto" data-full-width-responsive="true"></ins></div>`;
+    return `<div class="ad-slot" data-posicao="${esc(posicao)}"><ins class="adsbygoogle" data-ad-client="${esc(cfg.adsenseClient)}"${slot ? ` data-ad-slot="${esc(slot)}"` : ''} data-ad-format="auto" data-full-width-responsive="true"></ins></div>`;
   }
 
   function apoie() {
@@ -37,12 +41,12 @@ export function criaSite(cfg, ctx, recursos) {
   }
 
   function afiliados(slugPagina) {
-    const itens = Object.values(cfg.afiliados || {}).filter((a) => a && a.url && (!a.paginas || a.paginas.includes(slugPagina)));
+    const itens = Object.values(cfg.afiliados || {}).filter((a) => a && urlHttps(a.url) && (!a.paginas || a.paginas.includes(slugPagina)));
     if (!itens.length) return '';
     return itens
       .map(
         (a) =>
-          `<aside class="afiliado"><span class="rotulo-afiliado">link de afiliado</span><a href="${esc(a.url)}" rel="sponsored nofollow noopener" target="_blank">${esc(a.rotulo || a.url)}</a>${a.descricao ? ` — ${esc(a.descricao)}` : ''} <small>Se você contratar por este link, o ${esc(cfg.nome)} pode receber uma comissão, sem custo extra para você.</small></aside>`,
+          `<aside class="afiliado"><span class="rotulo-afiliado">link de afiliado</span><a href="${esc(a.url)}" rel="sponsored nofollow noopener noreferrer" target="_blank">${esc(a.rotulo || a.url)}</a>${a.descricao ? ` — ${esc(a.descricao)}` : ''} <small>Se você contratar por este link, o ${esc(cfg.nome)} pode receber uma comissão, sem custo extra para você.</small></aside>`,
       )
       .join('');
   }
@@ -78,16 +82,36 @@ export function criaSite(cfg, ctx, recursos) {
 <li><a href="${url('/sobre/')}">Sobre</a></li>
 <li><a href="${url('/contato/')}">Contato</a></li>
 <li><a href="${url('/privacidade/')}">Política de privacidade</a></li>
+<li><a href="${url('/privacidade/')}#preferencias">Preferências de privacidade</a></li>
 <li><a href="${url('/termos/')}">Termos de uso</a></li>
 </ul></div></div>
-<p class="fim">${esc(cfg.nome)} — calculadoras trabalhistas e financeiras com a conta explicada. Os resultados são estimativas para conferência e não substituem contador, advogado ou o RH da sua empresa. Tabelas conferidas em fontes oficiais em ${ctx.hoje.split('-').reverse().join('/')}.${temAds || temGa ? ` <button type="button" class="botao leve" id="rever-consentimento">Rever escolha de cookies</button>` : ''}</p>
+<p class="fim">${esc(cfg.nome)} — calculadoras trabalhistas e financeiras com a conta explicada. Os resultados são estimativas para conferência e não substituem contador, advogado ou o RH da sua empresa. Tabelas conferidas em fontes oficiais em ${ctx.hoje.split('-').reverse().join('/')}.</p>
 </div></footer>`;
   }
 
+  /** Opções de privacidade (uma caixa por serviço configurado, nenhuma pré-marcada) e os três botões. */
+  function opcoesPrivacidade(id) {
+    const caixas = [
+      temAds ? `<label class="marcar"><input type="checkbox" name="anuncios"> <span><strong>Anúncios</strong> (Google AdSense): permite que o Google use cookies para exibir e medir anúncios, inclusive personalizados.</span></label>` : '',
+      temGa ? `<label class="marcar"><input type="checkbox" name="estatisticas"> <span><strong>Estatísticas</strong> (Google Analytics): permite contar visitas e saber quais páginas são mais usadas.</span></label>` : '',
+    ].join('');
+    return `<form class="privacidade-form" data-privacidade aria-labelledby="${id}">${caixas}<div class="acoes"><button type="button" class="botao igual" data-acao="recusar">Recusar tudo</button><button type="button" class="botao igual" data-acao="salvar">Salvar minha escolha</button><button type="button" class="botao igual" data-acao="aceitar">Aceitar tudo</button></div><p class="nota" data-privacidade-status role="status"></p></form>`;
+  }
+
+  /** Aviso de privacidade: só existe quando há anúncios ou estatísticas configurados. Nada carrega antes da escolha. */
   function consentimento() {
     if (!temAds && !temGa) return '';
     const oQue = [temAds ? 'anúncios do Google AdSense' : '', temGa ? 'estatísticas de visita (Google Analytics)' : ''].filter(Boolean).join(' e ');
-    return `<div id="consentimento" role="dialog" aria-label="Cookies" hidden><p><strong>Cookies.</strong> Este site usa ${oQue}. ${temAds ? 'Se você aceitar, os anúncios podem ser personalizados; se recusar, aparecem anúncios não personalizados' + (temGa ? ' e as estatísticas ficam desligadas' : '') + '.' : 'Se recusar, nada é carregado.'} As contas que você faz não saem do seu aparelho em nenhum dos casos. <a href="${url('/privacidade/')}">Política de privacidade</a>.</p><div class="acoes"><button type="button" class="botao" data-consentir="sim">Aceitar</button><button type="button" class="botao leve" data-consentir="nao">Recusar</button></div></div>`;
+    return `<section id="consentimento" role="region" aria-labelledby="consentimento-titulo" hidden><h2 id="consentimento-titulo">Sua privacidade</h2><p>Este site pode usar ${oQue}. Eles só são ligados se você aceitar, e você pode mudar de ideia quando quiser em "Preferências de privacidade", no rodapé. As contas que você faz não saem do seu aparelho em nenhum caso. <a href="${url('/privacidade/')}">Política de privacidade</a>.</p>${opcoesPrivacidade('consentimento-titulo')}</section>`;
+  }
+
+  /** Bloco "Preferências de privacidade" da página de privacidade: escolhas (se houver serviços) e apagar dados. */
+  function preferencias() {
+    const escolhas =
+      temAds || temGa
+        ? `<p>Marque o que você aceita. Nada vem marcado, e recusar tem o mesmo peso de aceitar. A escolha fica guardada só neste aparelho.</p>${opcoesPrivacidade('preferencias')}`
+        : `<p>Com a configuração atual, o site não usa anúncios nem estatísticas, então não há o que aceitar ou recusar: nenhum cookie é gravado e nenhuma informação é enviada a terceiros.</p>`;
+    return `${escolhas}<h3>Apagar meus dados deste aparelho</h3><p>O botão abaixo apaga tudo o que este site guardou no seu navegador: os valores das calculadoras${temAds || temGa ? ', a sua escolha de privacidade e os cookies de anúncios e estatísticas deste endereço' : ''}.</p><p><button type="button" class="botao" data-apagar-dados>Apagar meus dados deste aparelho</button></p><p class="nota" data-apagar-status role="status"></p>`;
   }
 
   /**
@@ -107,6 +131,7 @@ export function criaSite(cfg, ctx, recursos) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+${metasSeguranca}
 <title>${esc(titulo)}</title>
 <meta name="description" content="${esc(o.descricao)}">
 <link rel="canonical" href="${esc(canonica)}">
@@ -150,7 +175,7 @@ ${consentimento()}
 `;
   }
 
-  return { cfg, ctx, base, url, abs, pagina, anuncio, apoie, afiliados, temAds, temGa };
+  return { cfg, ctx, base, url, abs, pagina, anuncio, apoie, afiliados, preferencias, metasSeguranca, csp, temAds, temGa };
 }
 
 /** Cartões de links para calculadoras. */
@@ -185,7 +210,8 @@ export function fontesHtml(t, secoes) {
     for (const f of [sec.fonte, sec.fonteReducao].filter(Boolean)) {
       if (vistos.has(f.url + f.nome)) continue;
       vistos.add(f.url + f.nome);
-      itens.push(`<a href="${esc(f.url)}" rel="noopener">${esc(f.nome)}</a>`);
+      if (!urlHttps(f.url)) throw new Error(`Fonte com endereço que não é https em data/tabelas/${t.ano}.json: ${f.url}`);
+      itens.push(`<a href="${esc(f.url)}" rel="noopener noreferrer">${esc(f.nome)}</a>`);
     }
   }
   if (!itens.length) return '';

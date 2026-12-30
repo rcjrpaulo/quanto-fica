@@ -28,7 +28,7 @@ function redireciona(site, de, para) {
     caminho: de,
     redireciona: true,
     foraDoSitemap: true,
-    html: `<!DOCTYPE html>\n<html lang="pt-BR"><head><meta charset="utf-8"><title>Redirecionando…</title><link rel="canonical" href="${site.abs(para)}"><meta name="robots" content="noindex, follow"><meta http-equiv="refresh" content="0; url=${site.url(para)}"></head><body><p>Esta página mudou para <a href="${site.url(para)}">${site.abs(para)}</a>.</p></body></html>\n`,
+    html: `<!DOCTYPE html>\n<html lang="pt-BR"><head><meta charset="utf-8">${site.metasSeguranca}<title>Redirecionando…</title><link rel="canonical" href="${site.abs(para)}"><meta name="robots" content="noindex, follow"><meta http-equiv="refresh" content="0; url=${site.url(para)}"></head><body><p>Esta página mudou para <a href="${site.url(para)}">${site.abs(para)}</a>.</p></body></html>\n`,
   };
 }
 
@@ -166,7 +166,7 @@ function paginaSalario(site, e, i, lista, t, outro) {
   ];
 
   const corpo = `<section class="resultado" aria-label="Conta completa">${mostraSalarioLiquido(r, t)}</section>
-<p style="margin-top:1rem"><a class="botao" href="${site.url('/salario-liquido/')}?bruto=${e.valor}&amp;ano=${t.ano}">Refazer com dependentes e outros descontos</a></p>
+<p class="mt"><a class="botao" href="${site.url('/salario-liquido/')}?bruto=${e.valor}&amp;ano=${t.ano}">Refazer com dependentes e outros descontos</a></p>
 <section class="secao prosa"><h2>Como a conta é feita</h2>
 <p>${textoInss(r.inss, t)}</p>
 <p>${textoIr(r.irrf, t)}</p>
@@ -226,7 +226,7 @@ function paginaTabelaSalario(site, lista, t) {
   });
   const red = t.irrf.reducao;
   const outros = ctx.anos.filter((a) => a !== t.ano);
-  const corpo = `<section class="prosa" style="max-width:54rem">
+  const corpo = `<section class="prosa larga">
 <p>A tabela abaixo mostra o desconto de INSS, o Imposto de Renda na fonte e o salário líquido para ${lista.length} valores de salário bruto, do mínimo (${brl(t.salarioMinimo.mensal)}) até ${brl(lista[lista.length - 1].valor)}, sempre para quem não tem dependentes. Clique no valor para abrir a conta completa, com cada faixa.</p>
 <p>Três marcos ajudam a ler os números de ${t.ano}: até ${brl(red.limiteIsencao)} de salário bruto o IR na fonte é zero; entre ${brl(red.limiteIsencao)} e ${brl(red.limiteParcial)} o imposto tem uma redução que diminui aos poucos; e acima de ${brl(t.inss.teto)} o INSS para de crescer, porque atinge o teto.</p>
 ${t.inss.provisorio ? `<div class="aviso" role="note"><strong>Tabela provisória de ${t.ano}.</strong> ${esc(t.inss.notaProvisorio)}</div>` : ''}
@@ -272,7 +272,7 @@ function paginaDecimo(site, e, i, lista, t) {
     { pergunta: `Trabalhei só parte do ano. Quanto recebo?`, resposta: `O 13º é proporcional: 1/12 do salário para cada mês em que você trabalhou 15 dias ou mais. Com 6 meses, por exemplo, o bruto é de ${brl(decimoTerceiro({ salario: e.valor, meses: 6 }, t).bruto)}.` },
   ];
   const corpo = `<section class="resultado" aria-label="Conta completa">${mostraDecimo(r, t)}</section>
-<p style="margin-top:1rem"><a class="botao" href="${site.url('/decimo-terceiro/')}?salario=${e.valor}&amp;ano=${t.ano}">Refazer com seus dados</a></p>
+<p class="mt"><a class="botao" href="${site.url('/decimo-terceiro/')}?salario=${e.valor}&amp;ano=${t.ano}">Refazer com seus dados</a></p>
 <section class="secao prosa"><h2>Como a conta é feita</h2>
 <p>O 13º de quem trabalhou os 12 meses é igual a um salário bruto: ${brl(r.bruto)}. A primeira parcela é metade disso, ${brl(r.primeira)}, paga sem nenhum desconto.</p>
 <p>${textoInss(r.inss, t, '13º')}</p>
@@ -327,7 +327,7 @@ function paginaFerias(site, e, i, lista, t) {
     { pergunta: `O terço de férias tem desconto?`, resposta: `Sim. Nas férias tiradas, o terço entra na base do INSS e do IR junto com o valor das férias. Só o abono pecuniário (dias vendidos) e as férias indenizadas na rescisão são isentos.` },
   ];
   const corpo = `<section class="resultado" aria-label="Conta completa">${mostraFerias(r, t)}</section>
-<p style="margin-top:1rem"><a class="botao" href="${site.url('/ferias/')}?salario=${e.valor}&amp;ano=${t.ano}">Refazer com seus dados</a></p>
+<p class="mt"><a class="botao" href="${site.url('/ferias/')}?salario=${e.valor}&amp;ano=${t.ano}">Refazer com seus dados</a></p>
 <section class="secao prosa"><h2>Como a conta é feita</h2>
 <p>Férias de 30 dias valem um salário (${brl(r.valorFerias)}) mais um terço (${brl(r.terco)}): ${brl(r.tributavel)} brutos. É sobre esse total que saem os descontos.</p>
 <p>${textoInss(r.inss, t, 'valor das férias')}</p>
@@ -380,7 +380,7 @@ function paginaTabelaSimples(site, lista, t, o) {
     titulo: o.titulo,
     descricao: o.descricao,
     migalhas: [[`/${o.slug}/`, o.nome], [caminho, 'Tabela por salário']],
-    corpo: `<section class="prosa" style="max-width:54rem">${o.intro}${tabela(o.cabecalhos, linhas, { rotulo: o.titulo })}</section>`,
+    corpo: `<section class="prosa larga">${o.intro}${tabela(o.cabecalhos, linhas, { rotulo: o.titulo })}</section>`,
     relacionadas: o.relacionadas,
   });
 }
@@ -473,7 +473,7 @@ function paginaExemplosRescisao(site, lista, t) {
     titulo: `Exemplos de rescisão por salário e tempo de casa em ${t.ano}`,
     descricao: `Tabela com ${lista.length * GRADE_RESCISAO.anos.length} exemplos de rescisão sem justa causa em ${t.ano}: salários do mínimo a ${brlCurto(lista[lista.length - 1].valor)}, de 1 a 10 anos de casa, com link para a conta completa de cada um.`,
     migalhas: [['/rescisao/', 'Rescisão'], ['/rescisao/exemplos/', 'Exemplos']],
-    corpo: `<section class="prosa" style="max-width:54rem"><p>Todos os exemplos usam o mesmo cenário: demissão sem justa causa em 30 de junho de ${t.ano}, aviso prévio indenizado, um período de férias vencido e ainda não tirado, sem dependentes, e FGTS estimado em ${pct(t.fgts.aliquota)} do salário atual por mês trabalhado. Clique no valor para ver a conta aberta, a comparação com pedido de demissão, acordo e justa causa, e o seguro-desemprego.</p>
+    corpo: `<section class="prosa larga"><p>Todos os exemplos usam o mesmo cenário: demissão sem justa causa em 30 de junho de ${t.ano}, aviso prévio indenizado, um período de férias vencido e ainda não tirado, sem dependentes, e FGTS estimado em ${pct(t.fgts.aliquota)} do salário atual por mês trabalhado. Clique no valor para ver a conta aberta, a comparação com pedido de demissão, acordo e justa causa, e o seguro-desemprego.</p>
 ${tabela(['Salário', ...GRADE_RESCISAO.anos.map((a) => `${a} ${plural(a, 'ano', 'anos')}`)], linhas, { rotulo: 'Exemplos de rescisão', legenda: 'Rescisão líquida + FGTS com multa de 40%' })}
 <p>O tempo de casa pesa de três formas: aumenta o aviso prévio (3 dias por ano), aumenta o saldo do FGTS e, com ele, a multa. Para datas e situações diferentes, use a <a href="${site.url('/rescisao/')}">calculadora de rescisão</a>.</p></section>`,
     relacionadas: ['rescisao', 'seguro-desemprego', 'fgts'],

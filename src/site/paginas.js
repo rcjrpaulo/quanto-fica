@@ -69,7 +69,7 @@ ${grupos}<p id="busca-vazia" hidden>Nenhuma calculadora com esse nome. Veja a <a
 <section class="secao" aria-labelledby="h-guias"><h2 id="h-guias">Guias para entender a conta</h2><ul class="grade">${guias
     .slice(0, 6)
     .map((g) => `<li><a class="cartao" href="${site.url('/guias/' + g.slug + '/')}"><strong>${esc(g.meta.h1 || g.meta.titulo)}</strong><span>${esc(g.meta.resumo || g.meta.descricao)}</span></a></li>`)
-    .join('')}</ul><p style="margin-top:1rem"><a href="${site.url('/guias/')}">Ver todos os ${guias.length} guias</a></p></section>
+    .join('')}</ul><p class="mt"><a href="${site.url('/guias/')}">Ver todos os ${guias.length} guias</a></p></section>
 <section class="secao prosa" aria-labelledby="h-conf"><h2 id="h-conf">Por que dá para confiar na conta</h2>
 <p>A maioria das calculadoras entrega só o número final. Aqui cada resultado vem com a conta aberta: quanto do seu salário caiu em cada faixa do INSS, qual caminho deu menos Imposto de Renda (deduções legais ou desconto simplificado) e como a redução para quem ganha até ${brlCurto(t.irrf.reducao.limiteParcial)} foi aplicada. Assim você confere com o holerite linha por linha.</p>
 <p>Os valores de lei não ficam espalhados no código: estão em uma tabela por ano, com a norma que fixou cada número. Quando uma tabela ainda não foi publicada, a página avisa que é provisória. Veja as <a href="${site.url('/tabelas/')}">tabelas e fontes</a>.</p>
@@ -279,7 +279,7 @@ export function paginasInstitucionais(site, arquivos) {
 // ---------- tabelas do ano ----------
 
 function fonte(f) {
-  return f ? `<p class="fonte">Fonte: <a href="${esc(f.url)}" rel="noopener">${esc(f.nome)}</a></p>` : '';
+  return f ? `<p class="fonte">Fonte: <a href="${esc(f.url)}" rel="noopener noreferrer">${esc(f.nome)}</a></p>` : '';
 }
 
 function blocoTabelas(t) {
@@ -363,7 +363,7 @@ function blocoTabelas(t) {
 export function paginaTabelas(site) {
   const { ctx } = site;
   const ordem = [ctx.ano, ...ctx.anos.filter((a) => a !== ctx.ano)];
-  const corpo = `<article class="prosa" style="max-width:54rem"><div class="abre"><h1>Tabelas de ${ctx.anos.join(' e ')}: INSS, IR, salário mínimo, seguro-desemprego e MEI</h1><p class="lide">Todos os números que as calculadoras do ${esc(site.cfg.nome)} usam, com a norma que fixou cada um. Conferidos em ${dataBr(ctx.t.conferidoEm)}.</p></div>
+  const corpo = `<article class="prosa larga"><div class="abre"><h1>Tabelas de ${ctx.anos.join(' e ')}: INSS, IR, salário mínimo, seguro-desemprego e MEI</h1><p class="lide">Todos os números que as calculadoras do ${esc(site.cfg.nome)} usam, com a norma que fixou cada um. Conferidos em ${dataBr(ctx.t.conferidoEm)}.</p></div>
 <ul class="etiquetas">${ordem.map((a) => `<li><a href="#ano-${a}">Tabelas de ${a}</a></li>`).join('')}</ul>
 ${ordem.map((a) => blocoTabelas(ctx.tabelas[a])).join('')}
 </article>`;

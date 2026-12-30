@@ -4,7 +4,7 @@ h1: Contato
 descricao: Como avisar de um erro de cálculo, sugerir uma calculadora ou falar com a equipe do {{ cfg.nome }}.
 ---
 <p>Encontrou um resultado diferente do seu holerite, uma tabela desatualizada ou um texto confuso? Queremos saber.</p>
-{{ cfg.emailContato ? '<p>Escreva para <a href="mailto:' + cfg.emailContato + '">' + cfg.emailContato + '</a>.</p>' : '<p>O canal de contato por e-mail ainda está sendo configurado. Enquanto isso, erros e sugestões podem ser registrados na página do projeto: <a href="https://github.com/rcjrpaulo/quanto-fica/issues" rel="noopener">github.com/rcjrpaulo/quanto-fica/issues</a>.</p>' }}
+{{ cfg.emailContato ? '<p>Escreva para <a href="mailto:' + esc(cfg.emailContato) + '">' + esc(cfg.emailContato) + '</a>. Esse também é o canal para assuntos de privacidade e para avisar de falhas de segurança.</p>' : '<p>O canal de contato por e-mail ainda está sendo configurado. Enquanto isso, erros e sugestões podem ser registrados na página do projeto: <a href="https://github.com/rcjrpaulo/quanto-fica/issues" rel="noopener noreferrer">github.com/rcjrpaulo/quanto-fica/issues</a>. Não escreva dados pessoais lá: a página é pública.</p>' }}
 
 <h2>Para avisar de um erro de cálculo</h2>
 <p>Ajuda muito se você mandar:</p>

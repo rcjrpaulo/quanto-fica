@@ -11,13 +11,17 @@ import { criaSite, LOGO } from '../src/site/layout.js';
 import { lerPasta } from '../src/site/conteudo.js';
 import { paginaInicio, paginaIndiceCalculadoras, paginaCalculadora, paginasGuias, paginasInstitucionais, paginaTabelas } from '../src/site/paginas.js';
 import { paginasProgramaticas, extrasCalculadora } from '../src/site/programaticas.js';
+import { validaConfig, arquivoHeaders, securityTxt } from '../src/site/seguranca.js';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
-const dist = join(raiz, 'dist');
+const dist = process.env.QF_DIST ? join(raiz, process.env.QF_DIST) : join(raiz, 'dist');
+if (!dist.startsWith(raiz + '/dist')) throw new Error('QF_DIST precisa ser uma pasta do projeto que comece com "dist"');
 const ler = (p) => readFileSync(join(raiz, p), 'utf8');
 
 // ----- configuração e tabelas -----
-const cfg = JSON.parse(ler('site.config.json'));
+// QF_CONFIG troca o arquivo de configuração (usado pelo e2e para testar o aviso de privacidade com IDs fictícios)
+const cfg = JSON.parse(ler(process.env.QF_CONFIG || 'site.config.json'));
+const avisosConfig = validaConfig(cfg);
 const tabelas = {};
 for (const arq of readdirSync(join(raiz, 'data/tabelas'))) {
   if (arq.endsWith('.json')) tabelas[arq.replace('.json', '')] = JSON.parse(ler('data/tabelas/' + arq));
@@ -31,7 +35,7 @@ const ctx = { hoje, ano, t, tabelas, anos: calc.anosDisponiveis(tabelas), jornad
 const MODULOS = [
   'calc/util.js', 'calc/datas.js', 'calc/tabelas.js', 'calc/inss.js', 'calc/irrf.js', 'calc/salario.js', 'calc/decimo.js', 'calc/ferias.js',
   'calc/rescisao.js', 'calc/jornada.js', 'calc/fgts.js', 'calc/seguro.js', 'calc/mei.js', 'calc/financas.js', 'calc/cltpj.js',
-  'ui/render.js', 'ui/calculadoras.js', 'ui/app.js',
+  'ui/render.js', 'ui/seguro.js', 'ui/calculadoras.js', 'ui/app.js',
 ];
 
 export function empacota() {
@@ -168,12 +172,23 @@ function principal() {
     if (!existsSync(join(dist, obrigatorio))) console.warn(`AVISO: falta src/assets/${obrigatorio} (rode "npm run og" para gerar).`);
   }
   writeFileSync(join(dist, '.nojekyll'), '');
+  // segurança: cabeçalhos para hospedagens que aceitam _headers e canal para avisos de falha
+  writeFileSync(join(dist, '_headers'), arquivoHeaders(cfg));
+  const sec = securityTxt(cfg, hoje, site.abs);
+  if (sec) {
+    mkdirSync(join(dist, '.well-known'), { recursive: true });
+    writeFileSync(join(dist, '.well-known/security.txt'), sec);
+  }
 
   const stubs = paginas.filter((p) => p.redireciona).length;
   const magras = paginas.filter((p) => p.palavras !== undefined && p.palavras < 250);
   console.log(`Data usada: ${hoje} · tabela vigente: ${ano}${t.provisorio ? ' (parte provisória)' : ''}`);
   console.log(`${paginas.length - stubs} páginas de conteúdo + ${stubs} redirecionamentos + 404 em ${Date.now() - inicio} ms`);
   console.log(`No sitemap: ${indexaveis.length} · app.js ${(js.length / 1024).toFixed(1)} KB · site.css ${(css.length / 1024).toFixed(1)} KB`);
+  if (avisosConfig.length) {
+    const linha = '!'.repeat(78);
+    console.warn(`\n${linha}\n${avisosConfig.map((a) => 'ATENÇÃO (LGPD): ' + a).join('\n')}\n${linha}\n`);
+  }
   if (magras.length) console.warn(`AVISO: ${magras.length} página(s) com menos de 250 palavras de texto: ${magras.slice(0, 5).map((p) => p.caminho).join(', ')}`);
 }
 

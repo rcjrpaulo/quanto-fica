@@ -35,6 +35,9 @@ import {
   mostraReajuste,
   NOMES_MES,
 } from './render.js';
+import { dataValida } from './seguro.js';
+
+const LIMITE_NUMERO = 1e12;
 
 const opcoes = (obj) => Object.entries(obj).map(([valor, rotulo]) => ({ valor, rotulo }));
 const dependentes = { nome: 'dependentes', rotulo: 'Dependentes no Imposto de Renda', tipo: 'inteiro', padrao: 0, min: 0, max: 20, ajuda: 'Filhos e outros dependentes declarados à empresa.' };
@@ -384,33 +387,52 @@ export function padraoDe(campo, ctx) {
   return typeof campo.padrao === 'function' ? campo.padrao(ctx) : campo.padrao;
 }
 
-/** Converte os valores crus do formulário (texto) nos tipos que os cálculos esperam. */
+/** Número digitado pela pessoa: só passa se for finito e de tamanho plausível. */
+function numeroLimitado(x) {
+  const n = parseNumero(x);
+  return Number.isFinite(n) && Math.abs(n) <= LIMITE_NUMERO ? n : NaN;
+}
+
+/**
+ * Converte os valores crus do formulário (texto) nos tipos que os cálculos esperam.
+ * É também a validação: o que sai daqui é número, booleano, data AAAA-MM-DD válida ou uma das opções
+ * declaradas no campo. Texto livre nunca passa adiante.
+ */
 export function lerValores(def, cru) {
   const v = {};
+  const origem = cru || {};
   for (const c of def.campos) {
-    const x = cru[c.nome];
+    const x = Object.prototype.hasOwnProperty.call(origem, c.nome) ? origem[c.nome] : undefined;
     switch (c.tipo) {
       case 'dinheiro':
       case 'numero': {
-        const n = parseNumero(x);
+        const n = numeroLimitado(x);
         v[c.nome] = Number.isNaN(n) ? '' : n;
         break;
       }
       case 'inteiro': {
-        const n = parseNumero(x);
+        const n = numeroLimitado(x);
         v[c.nome] = Number.isNaN(n) ? '' : Math.trunc(n);
         break;
       }
       case 'percentual': {
-        const n = parseNumero(x);
+        const n = numeroLimitado(x);
         v[c.nome] = Number.isNaN(n) ? '' : n / 100;
         break;
       }
       case 'checkbox':
         v[c.nome] = x === true || x === '1' || x === 'on' || x === 'true';
         break;
+      case 'data':
+        v[c.nome] = dataValida(x) ? String(x) : '';
+        break;
+      case 'select': {
+        const s = String(x);
+        v[c.nome] = c.opcoes.some((o) => o.valor === s) ? s : c.opcoes[0].valor;
+        break;
+      }
       default:
-        v[c.nome] = x === undefined || x === null ? '' : String(x);
+        v[c.nome] = '';
     }
   }
   return v;

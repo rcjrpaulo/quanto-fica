@@ -7,8 +7,11 @@ import { TIPOS_RESCISAO, TIPOS_AVISO } from '../calc/rescisao.js';
 import { ATIVIDADES_MEI } from '../calc/mei.js';
 import { PLANOS_INSS } from '../calc/inss.js';
 
+const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' };
+
+/** Escapador único do site: todo texto que não é nosso passa por aqui antes de entrar em HTML. */
 export function esc(s) {
-  return String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  return String(s ?? '').replace(/[&<>"'`]/g, (c) => ESCAPES[c]);
 }
 
 // ---------- peças ----------
@@ -51,9 +54,17 @@ export function barra(partes) {
   const total = partes.reduce((s, p) => s + Math.max(0, p.valor), 0);
   if (total <= 0) return '';
   const itens = partes.filter((p) => p.valor > 0);
-  const faixas = itens.map((p) => `<span class="b-${p.classe}" style="width:${((p.valor / total) * 100).toFixed(2)}%"></span>`).join('');
+  let x = 0;
+  const faixas = itens
+    .map((p) => {
+      const largura = (p.valor / total) * 100;
+      const r = `<rect class="b-${p.classe}" x="${x.toFixed(2)}" y="0" width="${largura.toFixed(2)}" height="4"/>`;
+      x += largura;
+      return r;
+    })
+    .join('');
   const legenda = itens.map((p) => `<li><i class="b-${p.classe}"></i>${p.rotulo}: <b>${brl(p.valor)}</b> (${pct(p.valor / total, 1)})</li>`).join('');
-  return `<div class="barra" aria-hidden="true">${faixas}</div><ul class="barra-legenda">${legenda}</ul>`;
+  return `<svg class="barra" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true" focusable="false">${faixas}</svg><ul class="barra-legenda">${legenda}</ul>`;
 }
 
 export function nota(html, classe = '') {

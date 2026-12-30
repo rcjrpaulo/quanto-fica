@@ -4,7 +4,9 @@
   "private": true,
   "description": "Quanto Fica — calculadoras trabalhistas e financeiras com a conta explicada passo a passo",
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "build": "node scripts/build.js",
     "test": "node --test \"test/*.test.js\"",
@@ -13,5 +15,7 @@
     "e2e": "node scripts/e2e.js",
     "og": "node scripts/og.js"
   },
-  "devDependencies": {}
+  "devDependencies": {
+    "puppeteer-core": "26.3.0"
+  }
 }
