@@ -79,7 +79,7 @@ export function ladoPj(e, t) {
     const fr = rbt12 > 0 ? (pl * 12) / rbt12 : 0;
     alternativas.push({ estrategia: 'informado', ...cenarioPj({ ...e, anexo: fr >= t.simples.fatorR ? 'III' : 'V', proLabore: pl }, t) });
   } else {
-    const plFatorR = Math.max(minimo, Math.ceil(((rbt12 * t.simples.fatorR) / 12) * 100) / 100);
+    const plFatorR = Math.max(minimo, Math.ceil(((rbt12 * t.simples.fatorR) / 12) * 100 - 1e-6) / 100);
     alternativas.push({ estrategia: 'fator-r', ...cenarioPj({ ...e, anexo: 'III', proLabore: plFatorR }, t) });
     if (plFatorR > minimo) alternativas.push({ estrategia: 'pro-labore-minimo', ...cenarioPj({ ...e, anexo: 'V', proLabore: minimo }, t) });
   }

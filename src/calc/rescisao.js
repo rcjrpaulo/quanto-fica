@@ -223,7 +223,7 @@ export function rescisao(e, t) {
   const baseFgtsRescisao = arred(saldo + avisoIndenizado + total13);
   const depositoRescisao = arred(baseFgtsRescisao * t.fgts.aliquota);
   const informado = e.saldoFgts !== undefined && e.saldoFgts !== null && e.saldoFgts !== '' && Number.isFinite(Number(e.saldoFgts));
-  const saldoAnterior = informado ? arred(naoNeg(e.saldoFgts)) : arred(salario * t.fgts.aliquota * mesesTrabalhados * (13 / 12));
+  const saldoAnterior = informado ? arred(naoNeg(e.saldoFgts)) : arred(salario * t.fgts.aliquota * Math.max(0, mesesTrabalhados - dSaldo / 30) * (13 / 12));
   const baseMulta = arred(saldoAnterior + depositoRescisao);
   const percentualMulta = regra.multa ? t.fgts[regra.multa] : 0;
   const multa = arred(baseMulta * percentualMulta);

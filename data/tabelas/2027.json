@@ -92,6 +92,16 @@
       "constante": 978.62,
       "coeficiente": 0.133145
     },
+    "reducaoAnual": {
+      "limiteIsencao": 60000,
+      "reducaoMaxima": 2694.15,
+      "limiteParcial": 88200,
+      "constante": 8429.73,
+      "coeficiente": 0.095575
+    },
+    "plr": {
+      "isentoAte": 8214.4
+    },
     "regras": {
       "simplificadoNo13": true,
       "reducaoNo13": true,
