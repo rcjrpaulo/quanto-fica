@@ -21,6 +21,7 @@ jobs:
   build:
     name: Testar e gerar
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
       pages: read # só leitura: o configure-pages consulta a configuração do Pages
@@ -31,10 +32,12 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm audit --audit-level=high
+      - run: npm run lint
+      - run: npm run format:check
       - run: npm run coverage # os mesmos testes, com cobertura mínima de 99%
       - run: npm run build
       - run: npm run check
@@ -47,6 +50,7 @@ jobs:
     name: Publicar no GitHub Pages
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       pages: write
       id-token: write
