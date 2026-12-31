@@ -7,7 +7,6 @@ import { esc } from '../src/ui/render.js';
 import { CALCULADORAS, lerValores, resultadoHtml, valoresPadrao } from '../src/ui/calculadoras.js';
 import {
   valorSeguro,
-  valoresSeguros,
   leSalvo,
   leEndereco,
   anoSeguro,
@@ -187,7 +186,7 @@ test('resultadoHtml: nenhum payload aparece no HTML de nenhuma calculadora', () 
         let html;
         try {
           html = resultadoHtml(slug, cru, t26, ctx);
-        } catch (e) {
+        } catch {
           continue; // erro de cálculo vira a mensagem fixa de erro no navegador; não há HTML do payload
         }
         assert.equal(typeof html, 'string');

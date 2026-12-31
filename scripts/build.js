@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import * as calc from '../src/calc/index.js';
 import * as render from '../src/ui/render.js';
 import { CALCULADORAS } from '../src/ui/calculadoras.js';
+import { juntaModulos, MODULOS } from './_empacotador.js';
 import { criaSite, LOGO } from '../src/site/layout.js';
 import { lerPasta } from '../src/site/conteudo.js';
 import {
@@ -38,50 +39,9 @@ const ano = calc.anoVigente(tabelas, hoje);
 const t = tabelas[ano];
 const ctx = { hoje, ano, t, tabelas, anos: calc.anosDisponiveis(tabelas), jornada: calc.jornadaVigente(t, hoje) };
 
-// ----- JavaScript do navegador: junta os módulos num arquivo só -----
-const MODULOS = [
-  'calc/util.js',
-  'calc/datas.js',
-  'calc/tabelas.js',
-  'calc/inss.js',
-  'calc/irrf.js',
-  'calc/salario.js',
-  'calc/decimo.js',
-  'calc/ferias.js',
-  'calc/rescisao.js',
-  'calc/jornada.js',
-  'calc/fgts.js',
-  'calc/seguro.js',
-  'calc/mei.js',
-  'calc/financas.js',
-  'calc/cltpj.js',
-  'ui/render.js',
-  'ui/seguro.js',
-  'ui/calculadoras.js',
-  'ui/app.js',
-];
-
+/** JavaScript do navegador: todos os módulos num arquivo só. */
 export function empacota(modulos = MODULOS, leModulo = m => ler('src/' + m)) {
-  const nomes = new Map();
-  let saida = `/* ${cfg.nome} — gerado por scripts/build.js; não edite. */\n(function(){"use strict";\nconst TABELAS=${JSON.stringify(tabelas)};\n`;
-  for (const m of modulos) {
-    let codigo = leModulo(m);
-    codigo = codigo.replace(/^import\s[\s\S]*?from\s+['"][^'"]+['"];?[ \t]*$/gm, '');
-    codigo = codigo.replace(/^export\s+\{[^}]*\};?[ \t]*$/gm, '');
-    codigo = codigo.replace(/^export\s+(?=(async\s+)?(function|const|let|class)\s)/gm, '');
-    if (/^(import|export)\s/m.test(codigo)) throw new Error(`Sobrou import/export em ${m}`);
-    for (const x of codigo.matchAll(/^(?:async\s+)?(?:function\*?|const|let|class)\s+([A-Za-z_$][\w$]*)/gm)) {
-      if (nomes.has(x[1])) throw new Error(`Nome repetido no pacote: "${x[1]}" em ${m} e ${nomes.get(x[1])}`);
-      nomes.set(x[1], m);
-    }
-    codigo = codigo
-      .replace(/\/\*\*[\s\S]*?\*\/\n?/g, '')
-      .replace(/^\s*\/\/.*\n/gm, '')
-      .replace(/^[ \t]+/gm, '')
-      .replace(/\n{2,}/g, '\n');
-    saida += `// ${m}\n${codigo}\n`;
-  }
-  return saida + '})();\n';
+  return juntaModulos({ nome: cfg.nome, tabelas, modulos, leModulo });
 }
 
 /** Toda calculadora precisa do seu texto em conteudo/calculadoras. */
@@ -121,11 +81,8 @@ export function avisosDeTextoCurto(paginas) {
 
 const hash = s => createHash('sha256').update(s).digest('hex').slice(0, 10);
 
-function principal() {
-  const inicio = Date.now();
-  rmSync(dist, { recursive: true, force: true });
-  mkdirSync(join(dist, 'assets'), { recursive: true });
-
+/** Junta e grava o JavaScript e o CSS. Devolve os textos, para o hash dos endereços e o relatório. */
+function gravaRecursos() {
   const js = empacota();
   const css = ler('src/css/site.css')
     .replace(/\/\*[\s\S]*?\*\//g, '')
@@ -133,9 +90,12 @@ function principal() {
   writeFileSync(join(dist, 'assets/app.js'), js);
   writeFileSync(join(dist, 'assets/site.css'), css);
 
-  const site = criaSite(cfg, ctx, { js: hash(js), css: hash(css) });
-  // contexto disponível nas expressões {{ }} dos arquivos de conteúdo
-  site.contexto = () => ({
+  return { js, css };
+}
+
+/** Contexto disponível nas expressões {{ }} dos arquivos de conteúdo. */
+function contextoDosTextos(site) {
+  return {
     ...calc,
     ...render,
     t,
@@ -148,8 +108,10 @@ function principal() {
     site,
     v: {},
     link: p => site.url(p),
-  });
+  };
+}
 
+function montaPaginas(site) {
   const guiasCrus = lerPasta(join(raiz, 'conteudo/guias'));
   const { paginas: pgGuias, prontos: guias } = paginasGuias(site, guiasCrus);
   const conteudos = Object.fromEntries(lerPasta(join(raiz, 'conteudo/calculadoras')).map(c => [c.slug, c]));
@@ -166,8 +128,11 @@ function principal() {
   paginas.push(paginaTabelas(site));
   paginas.push(...paginasProgramaticas(site));
 
-  // grava as páginas
   confereCaminhos(paginas);
+  return paginas;
+}
+
+function gravaPaginas(site, paginas) {
   for (const p of paginas) {
     const pasta = join(dist, p.caminho);
     mkdirSync(pasta, { recursive: true });
@@ -185,8 +150,10 @@ function principal() {
       corpo: `<div class="abre"><h1>Essa conta não fechou</h1><p class="lide">A página que você procurou não existe ou mudou de endereço. Tente uma destas:</p></div><ul class="etiquetas"><li><a href="${site.url('/')}">Início</a></li><li><a href="${site.url('/salario-liquido/')}">Salário líquido</a></li><li><a href="${site.url('/rescisao/')}">Rescisão</a></li><li><a href="${site.url('/calculadoras/')}">Todas as calculadoras</a></li><li><a href="${site.url('/guias/')}">Guias</a></li></ul>`,
     })
   );
+}
 
-  // sitemap, robots, manifesto, ícones
+/** sitemap, robots, manifesto, ícones, _headers e security.txt. */
+function gravaApoio(site, paginas) {
   const indexaveis = paginas.filter(p => !p.foraDoSitemap);
   writeFileSync(
     join(dist, 'sitemap.xml'),
@@ -232,7 +199,10 @@ function principal() {
     mkdirSync(join(dist, '.well-known'), { recursive: true });
     writeFileSync(join(dist, '.well-known/security.txt'), sec);
   }
+}
 
+function relata({ js, css }, paginas, inicio) {
+  const indexaveis = paginas.filter(p => !p.foraDoSitemap);
   const stubs = paginas.filter(p => p.redireciona).length;
   console.log(`Data usada: ${hoje} · tabela vigente: ${ano}${t.provisorio ? ' (parte provisória)' : ''}`);
   console.log(
@@ -246,6 +216,20 @@ function principal() {
     console.warn(`\n${linha}\n${avisosConfig.map(a => 'ATENÇÃO (LGPD): ' + a).join('\n')}\n${linha}\n`);
   }
   for (const aviso of avisosDeTextoCurto(paginas)) console.warn(aviso);
+}
+
+function principal() {
+  const inicio = Date.now();
+  rmSync(dist, { recursive: true, force: true });
+  mkdirSync(join(dist, 'assets'), { recursive: true });
+
+  const recursos = gravaRecursos();
+  const site = criaSite(cfg, ctx, { js: hash(recursos.js), css: hash(recursos.css) });
+  site.contexto = () => contextoDosTextos(site);
+  const paginas = montaPaginas(site);
+  gravaPaginas(site, paginas);
+  gravaApoio(site, paginas);
+  relata(recursos, paginas, inicio);
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) principal();

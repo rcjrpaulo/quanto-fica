@@ -19,32 +19,34 @@ export function dataValida(texto) {
   return d <= new Date(Date.UTC(a, me, 0)).getUTCDate();
 }
 
+function caixaSegura(bruto) {
+  if (bruto === true || bruto === false) return bruto;
+  const s = String(bruto).toLowerCase();
+  if (VERDADEIROS.includes(s)) return true;
+  if (FALSOS.includes(s)) return false;
+  return undefined;
+}
+
+const formatoNumerico = s => s === '' || RE_NUMERO.test(s);
+
+/** Formato aceito em cada tipo de campo de texto. Tipo fora desta lista é sempre recusado. */
+const FORMATOS = {
+  dinheiro: formatoNumerico,
+  numero: formatoNumerico,
+  inteiro: formatoNumerico,
+  percentual: formatoNumerico,
+  data: s => s === '' || dataValida(s),
+  select: (s, campo) => (campo.opcoes || []).some(o => o.valor === s),
+};
+
 /** Valida um valor cru para um campo da calculadora. Devolve o valor aceito ou undefined (descartado). */
 export function valorSeguro(campo, bruto) {
   if (bruto === undefined || bruto === null) return undefined;
-  if (campo.tipo === 'checkbox') {
-    if (bruto === true || bruto === false) return bruto;
-    const s = String(bruto).toLowerCase();
-    if (VERDADEIROS.includes(s)) return true;
-    if (FALSOS.includes(s)) return false;
-    return undefined;
-  }
+  if (campo.tipo === 'checkbox') return caixaSegura(bruto);
   if (typeof bruto !== 'string' && typeof bruto !== 'number') return undefined;
   const s = String(bruto).trim();
-  if (s.length > 40) return undefined;
-  switch (campo.tipo) {
-    case 'dinheiro':
-    case 'numero':
-    case 'inteiro':
-    case 'percentual':
-      return s === '' || RE_NUMERO.test(s) ? s : undefined;
-    case 'data':
-      return s === '' || dataValida(s) ? s : undefined;
-    case 'select':
-      return (campo.opcoes || []).some(o => o.valor === s) ? s : undefined;
-    default:
-      return undefined;
-  }
+  if (s.length > 40 || !temChave(FORMATOS, campo.tipo)) return undefined;
+  return FORMATOS[campo.tipo](s, campo) ? s : undefined;
 }
 
 /**
@@ -57,7 +59,7 @@ export function valoresSeguros(def, ler) {
     let bruto;
     try {
       bruto = ler(campo.nome);
-    } catch (e) {
+    } catch {
       bruto = undefined;
     }
     const v = valorSeguro(campo, bruto);
@@ -72,7 +74,7 @@ export function leSalvo(texto, def) {
   let obj;
   try {
     obj = JSON.parse(texto);
-  } catch (e) {
+  } catch {
     return Object.create(null);
   }
   if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return Object.create(null);
@@ -84,7 +86,7 @@ export function leEndereco(busca, def) {
   let q;
   try {
     q = new URLSearchParams(String(busca).slice(0, 2000));
-  } catch (e) {
+  } catch {
     return Object.create(null);
   }
   return valoresSeguros(def, nome => (q.has(nome) ? q.get(nome) : undefined));
@@ -102,7 +104,7 @@ export function leConsentimento(texto) {
   let obj;
   try {
     obj = JSON.parse(texto);
-  } catch (e) {
+  } catch {
     return null;
   }
   if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return null;

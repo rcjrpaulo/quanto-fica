@@ -20,7 +20,7 @@ import { formulario } from '../src/site/form.js';
 import { lerConteudo, contaPalavras } from '../src/site/conteudo.js';
 import { paginasProgramaticas } from '../src/site/programaticas.js';
 import { urlHttps, validaConfig } from '../src/site/seguranca.js';
-import { geraSite, roda, raiz, HOJE } from './_site.js';
+import { geraSite, roda, raiz } from './_site.js';
 import { tabelas, t26, t27 } from './_tabelas.js';
 
 const ler = p => readFileSync(join(raiz, p), 'utf8');
