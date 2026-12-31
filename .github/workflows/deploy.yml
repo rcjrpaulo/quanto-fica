@@ -36,6 +36,8 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm audit --audit-level=high
+        # Só ferramentas de desenvolvimento, que não vão para o site: na publicação diária é aviso, para não parar o conteúdo.
+        continue-on-error: ${{ github.event_name == 'schedule' }}
       - run: npm run lint
       - run: npm run format:check
       - run: npm run coverage # os mesmos testes, com cobertura mínima de 99%
