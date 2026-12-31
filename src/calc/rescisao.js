@@ -140,7 +140,7 @@ export function rescisao(e, t) {
 
   // saldo de salário
   const dSaldo = diasSaldo(adm, saida);
-  const saldo = add(verbas, 'saldo', 'Saldo de salário', dia * dSaldo, `${dSaldo} ${dSaldo === 1 ? 'dia' : 'dias'} trabalhados no mês da saída`, { inss: true, irrf: true, fgts: true });
+  const saldo = add(verbas, 'saldo', 'Saldo de salário', dia * dSaldo, `${dSaldo} ${dSaldo === 1 ? 'dia trabalhado' : 'dias trabalhados'} no mês da saída`, { inss: true, irrf: true, fgts: true });
 
   // aviso prévio indenizado
   const avisoIndenizado = add(

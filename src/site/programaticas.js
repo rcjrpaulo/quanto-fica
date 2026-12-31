@@ -268,7 +268,7 @@ function paginaDecimo(site, e, i, lista, t) {
   const faq = [
     { pergunta: `Qual o valor do 13º de quem ganha ${v} em ${t.ano}?`, resposta: `Trabalhando o ano inteiro, o 13º bruto é de ${brl(r.bruto)} e o líquido de ${brl(r.liquido)}: ${brl(r.primeira)} na 1ª parcela e ${brl(r.segunda)} na 2ª, já com os descontos de INSS (${brl(r.inss.valor)})${r.irrf.valor > 0 ? ` e IR (${brl(r.irrf.valor)})` : ''}.` },
     { pergunta: `Quando o 13º é pago?`, resposta: `A 1ª parcela deve ser paga entre 1º de fevereiro e 30 de novembro; a 2ª, até 20 de dezembro. Quem pede em janeiro pode receber a 1ª parcela junto com as férias.` },
-    { pergunta: `Por que a 2ª parcela de quem ganha ${v} é menor à primeira?`, resposta: `Porque todos os descontos caem na 2ª parcela. A 1ª é metade do bruto (${brl(r.primeira)}), sem desconto; na 2ª saem o INSS de ${brl(r.inss.valor)}${r.irrf.valor > 0 ? ` e o IR de ${brl(r.irrf.valor)}` : ''}, calculados sobre o 13º inteiro.` },
+    { pergunta: `Por que a 2ª parcela de quem ganha ${v} é menor que a primeira?`, resposta: `Porque todos os descontos caem na 2ª parcela. A 1ª é metade do bruto (${brl(r.primeira)}), sem desconto; na 2ª saem o INSS de ${brl(r.inss.valor)}${r.irrf.valor > 0 ? ` e o IR de ${brl(r.irrf.valor)}` : ''}, calculados sobre o 13º inteiro.` },
     { pergunta: `Trabalhei só parte do ano. Quanto recebo?`, resposta: `O 13º é proporcional: 1/12 do salário para cada mês em que você trabalhou 15 dias ou mais. Com 6 meses, por exemplo, o bruto é de ${brl(decimoTerceiro({ salario: e.valor, meses: 6 }, t).bruto)}.` },
   ];
   const corpo = `<section class="resultado" aria-label="Conta completa">${mostraDecimo(r, t)}</section>

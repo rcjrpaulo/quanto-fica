@@ -155,3 +155,9 @@ test('entradas inválidas e combinações impossíveis', () => {
   assert.equal(rescisao({ ...base, tipo: 'pedido-demissao', aviso: 'indenizado' }, t26).aviso, 'trabalhado');
   assert.deepEqual(avisosPermitidos('justa-causa'), ['nenhum']);
 });
+
+test('saldo de salário: "1 dia trabalhado" no singular e "25 dias trabalhados" no plural', () => {
+  const detalhe = (saida) => JSON.stringify(rescisao({ ...base, tipo: 'sem-justa-causa', aviso: 'indenizado', saida }, t26).verbas.find((v) => v.chave === 'saldo'));
+  assert.match(detalhe('2026-09-01'), /1 dia trabalhado no mês/);
+  assert.match(detalhe('2026-09-25'), /25 dias trabalhados no mês/);
+});
