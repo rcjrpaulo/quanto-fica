@@ -5,20 +5,20 @@ Decisões, fontes e pendências. Conferido em 30/12/2026.
 ## Decisões
 
 - **Site estático, sem backend, sem banco, sem login.** É também decisão de segurança: não há servidor para invadir, nem base de dados para vazar, nem porta aberta. Tudo roda no navegador.
-- **Uma dependência só**, de desenvolvimento: `puppeteer-core` (versão exata, com `package-lock.json`). Ela usa o Chrome já instalado para o e2e e para gerar as imagens. Nada é baixado no navegador do visitante de fora do site.
-- **Mesmos módulos em três lugares**: `src/calc` é usado no build (exemplos dos textos e páginas por valor), nos testes e no navegador. Um empacotador próprio (`scripts/build.js`) junta tudo em `assets/app.js`.
+- **Nenhuma dependência de produção.** As de desenvolvimento têm versão exata, com `package-lock.json`: testes (`c8`, `jsdom`), lint e formatação (ESLint, Prettier, Husky, lint-staged) e `puppeteer-core`, que usa o Chrome já instalado para o e2e e para gerar as imagens. Nada é baixado no navegador do visitante de fora do site.
+- **Mesmos módulos em três lugares**: `src/calc` é usado no build (exemplos dos textos e páginas por valor), nos testes e no navegador. Um empacotador próprio (`scripts/_empacotador.js`) junta tudo em `assets/app.js`.
 - **Nenhum número de lei no código**: tudo em `data/tabelas/<ano>.json`.
 - **Endereços**: a página do ano vigente fica no endereço curto (`/salario-liquido/5000/`); o outro ano fica em `/salario-liquido/2027/5000/`. O endereço com o ano vigente (`/salario-liquido/2026/5000/`) é só um redirecionamento, fora do sitemap. Na virada do ano os dois trocam de lugar sozinhos (o build roda todo dia).
 - **Páginas por valor**: 538 páginas de conteúdo no total. Salário líquido em 2026 e 2027 (salário mínimo, R$ 1.800 a R$ 15.000 de 100 em 100, até R$ 30.000 de 500 em 500), 13º e férias de 500 em 500, rescisão em grade de 9 salários x 5 tempos de casa.
 - **Cenário das páginas de rescisão**: admissão em 1º de julho, saída em 30 de junho, um período de férias vencido, aviso indenizado. Está escrito em cada página.
 - **Imagem de compartilhamento e ícones** são gerados por `npm run og` e ficam versionados em `src/assets/`. O build só copia (assim o CI não precisa de Chrome).
-- **O e2e não roda no CI**, só localmente (`npm run e2e`). O CI roda testes unitários, `npm audit`, build e `npm run check`.
+- **O e2e não roda no CI**, só localmente (`npm run e2e`). O CI roda `npm audit`, lint, formatação, testes com cobertura, build e `npm run check`.
 - **Assinatura dos textos**: "Equipe Quanto Fica". Nenhuma pessoa real aparece como autora.
 - **Actions presas ao commit da versão** (checkout v7.0.1, setup-node v7.2.0, configure-pages v6.0.0, upload-pages-artifact v5.0.1, deploy-pages v5.0.1), conferidas em 30/12/2026. O Dependabot propõe as atualizações.
 
 ## Segurança e LGPD
 
-- **XSS**: só existe um ponto do script do navegador que escreve HTML (`pinta()` em `src/ui/app.js`), e ele recebe HTML montado a partir de números já validados. Tudo o que vem do endereço da página e do `localStorage` passa por `src/ui/seguro.js`: só entram campos declarados, números finitos e limitados, datas válidas e opções que existem na lista. Textos passam por um escapador único (`esc`). Há testes com entradas maliciosas (`test/seguranca.test.js`) e no navegador (`scripts/e2e.js`).
+- **XSS**: só existe um ponto do script do navegador que escreve HTML (`pinta()` em `src/ui/formulario.js`), e ele recebe HTML montado a partir de números já validados. Tudo o que vem do endereço da página e do `localStorage` passa por `src/ui/seguro.js`: só entram campos declarados, números finitos e limitados, datas válidas e opções que existem na lista. Textos passam por um escapador único (`esc`). Há testes com entradas maliciosas (`test/seguranca.test.js`) e no navegador (`scripts/e2e.js`).
 - **CSP** por `<meta>` em todas as páginas: `default-src 'self'`, script só de arquivo do próprio site, sem `unsafe-inline` e sem `unsafe-eval`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`. Os domínios do Google só entram quando `adsenseClient` ou `ga4Id` estão preenchidos. Com AdSense ligado, o estilo precisa de `'unsafe-inline'` (o AdSense escreve estilos inline); script continua sem.
 - **O `new Function` do build** avalia as expressões `{{ }}` dos arquivos de `conteudo/`. Isso só acontece no build, com conteúdo do próprio repositório. Não vai para o navegador (há teste garantindo que o `app.js` não tem `eval` nem `new Function`).
 - **Apagar dados**: o botão remove só as chaves com prefixo `qf:`. No GitHub Pages de projeto, todos os sites do mesmo usuário dividem a mesma origem (`usuario.github.io`), então apagar tudo afetaria outros sites.
@@ -62,4 +62,3 @@ Cada seção de `data/tabelas/*.json` traz a sua fonte, que aparece nas páginas
 - **`emailContato` está vazio.** Sem ele não há canal do controlador na Política de Privacidade nem `security.txt`. Preencher antes de ligar anúncios ou estatísticas (o build avisa).
 - **AdSense com CSP restritiva** não foi testado com conta real, só com IDs fictícios e as requisições bloqueadas. Testar ao ligar.
 - **Dois guias passam um pouco de 1.200 palavras** (CLT ou PJ e MEI).
-- **Repositório ainda não existe no GitHub**: nada foi enviado. Só commits locais.

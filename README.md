@@ -1,5 +1,7 @@
 # Quanto Fica
 
+[![Publicar](https://github.com/rcjrpaulo/quanto-fica/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/rcjrpaulo/quanto-fica/actions/workflows/deploy.yml)
+
 **Acesse o site: [rcjrpaulo.github.io/quanto-fica](https://rcjrpaulo.github.io/quanto-fica/)**
 
 Site de calculadoras trabalhistas e financeiras para o Brasil: salário líquido, rescisão, férias, 13º, hora extra, FGTS, seguro-desemprego, INSS, Imposto de Renda na fonte, CLT x PJ, MEI, juros compostos, financiamento (Price x SAC), reajuste e valor da hora.
@@ -7,6 +9,17 @@ Site de calculadoras trabalhistas e financeiras para o Brasil: salário líquido
 O que ele tem de diferente: a conta aparece passo a passo (cada faixa do INSS e do IR), usa a tabela do ano certo, cita a fonte oficial, não pede cadastro e não envia nada do que você digita para lugar nenhum.
 
 É um site 100% estático. Não tem servidor, banco de dados nem login.
+
+## Destaques técnicos
+
+- **Uma conta só, em três lugares**: os módulos de `src/calc/` geram as páginas no build, rodam nos testes e recalculam no navegador.
+- **Regra separada do valor da lei**: cada ano é um arquivo de dados com a fonte oficial; o código não tem número de lei.
+- **Mais de 500 páginas geradas** por script em Node, sem framework, com sitemap, dados estruturados e redirecionamentos na virada do ano.
+- **Privacidade verificada por teste**: o teste no Chrome intercepta as requisições e falha se alguma sair do site.
+- **Segurança**: Content-Security-Policy sem script inline, validação de tudo o que vem do endereço e do `localStorage`, Actions presas ao commit.
+- **Testes** com valores calculados à mão e cobertura mínima de 99% exigida no CI.
+
+**Stack:** JavaScript (módulos ES), Node 22, `node:test`, c8, jsdom, puppeteer-core, ESLint, Prettier, GitHub Actions e GitHub Pages.
 
 ## Exemplos
 
@@ -51,6 +64,15 @@ Variáveis opcionais:
 | `QF_DIST=dist-teste` | Gera em outra pasta (precisa começar com `dist`). |
 | `CHROME_PATH=/caminho/do/chrome` | Onde está o Chrome, se não estiver no lugar padrão. |
 | `PORTA=8101` | Porta do `npm run serve` e do e2e. |
+
+## Desenvolvimento
+
+```bash
+npm run lint          # ESLint (lint:fix corrige o que der)
+npm run format        # Prettier (format:check só confere)
+```
+
+O `npm ci` liga os hooks do Husky: mensagem em Conventional Commits, lint dos arquivos alterados no commit e lint com cobertura no push. As regras do projeto, para pessoas e para agentes de IA, estão no [AGENTS.md](AGENTS.md); as camadas e as decisões, em [docs/agents/architecture.md](docs/agents/architecture.md).
 
 ## Como publicar (GitHub Pages)
 
@@ -130,13 +152,14 @@ Para abrir um ano novo, copie o arquivo do ano anterior para `data/tabelas/<ano 
 ```
 data/tabelas/        tabelas por ano (a única coisa a atualizar em janeiro)
 src/calc/            contas puras, usadas no build, nos testes e no navegador
-src/ui/              campos das calculadoras, telas de resultado, validação de entradas, script do navegador
-src/site/            gerador: layout, páginas, páginas por valor, segurança
+src/ui/              navegador: render/ (telas de resultado), calculadoras/ (campos), formulário, privacidade, validação
+src/site/            gerador: layout, paginas/ (fixas), programaticas/ (por valor), segurança
 src/css/             estilo
 src/assets/          imagens geradas pelo npm run og
 conteudo/            textos: calculadoras, guias e páginas institucionais
-scripts/             build, check, serve, e2e, og
+scripts/             build, empacotador, check, serve, e2e, og
 test/                testes unitários
+docs/agents/         arquitetura, testes e guias de trabalho
 ```
 
 ### Formato dos arquivos de conteúdo
@@ -165,7 +188,7 @@ guias: como-ler-o-holerite
 - `{{ expressão }}` é calculada no build com os mesmos módulos das calculadoras, então os exemplos nunca ficam desatualizados. `{{! v.x = salarioLiquido({ bruto: 5000 }, t) }}` guarda um valor para usar depois.
 - A seção `faq` vira os dados estruturados de perguntas frequentes.
 - Guias usam também `ordem`, `publicado` e `atualizado` (datas `AAAA-MM-DD`).
-- Uma calculadora nova precisa de: o texto em `conteudo/calculadoras/<slug>.html`, a definição dos campos em `src/ui/calculadoras.js` e a conta em `src/calc/`.
+- Uma calculadora nova precisa de: o texto em `conteudo/calculadoras/<slug>.html`, a conta em `src/calc/`, a tela em `src/ui/render/` e a definição dos campos em `src/ui/calculadoras/`, com o slug na lista `ORDEM` de `src/ui/calculadoras.js`.
 
 ## Segurança e privacidade (LGPD)
 
