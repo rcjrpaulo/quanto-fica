@@ -4,7 +4,14 @@ import { horaExtra, adicionalNoturno, valorHoraDia, divisorMensal } from '../src
 import { fgtsMensal, fgtsAcumulado, saqueAniversario } from '../src/calc/fgts.js';
 import { seguroDesemprego, parcelaSeguro, parcelasSeguro } from '../src/calc/seguro.js';
 import { dasMei, limiteMei } from '../src/calc/mei.js';
-import { jurosCompostos, financiamentoPrice, financiamentoSac, comparaFinanciamento, reajuste, taxaMensalDe } from '../src/calc/financas.js';
+import {
+  jurosCompostos,
+  financiamentoPrice,
+  financiamentoSac,
+  comparaFinanciamento,
+  reajuste,
+  taxaMensalDe,
+} from '../src/calc/financas.js';
 import { simplesNacional, cenarioPj, ladoPj, ladoClt, cltPj } from '../src/calc/cltpj.js';
 import { t26, t27 } from './_tabelas.js';
 
@@ -30,7 +37,11 @@ test('adicional noturno com hora reduzida', () => {
   assert.equal(r.horasPagas, 80);
   assert.equal(r.adicional, 160);
   assert.equal(r.dsr, 26.67);
-  assert.equal(adicionalNoturno({ salario: 2200, divisor: 220, horasNoturnas: 70, horaReduzida: false, dsrMetodo: 'sexto' }, t26).adicional, 140);
+  assert.equal(
+    adicionalNoturno({ salario: 2200, divisor: 220, horasNoturnas: 70, horaReduzida: false, dsrMetodo: 'sexto' }, t26)
+      .adicional,
+    140
+  );
 });
 
 test('valor da hora e do dia', () => {
@@ -192,6 +203,7 @@ test('CLT x PJ: pacote CLT e ponto de equilíbrio', () => {
   assert.equal(r.vencedor, 'pj');
   assert.ok(r.faturamentoEquivalente > 8000 && r.faturamentoEquivalente < 12000);
   // no faturamento de equilíbrio o líquido PJ empata com o pacote CLT (tolerância de R$ 20/ano)
-  const eq = ladoPj({ faturamento: r.faturamentoEquivalente, atividade: 'fator-r', contador: 350 }, t26).melhor.liquidoAnual;
+  const eq = ladoPj({ faturamento: r.faturamentoEquivalente, atividade: 'fator-r', contador: 350 }, t26).melhor
+    .liquidoAnual;
   assert.ok(Math.abs(eq - r.clt.pacoteAnual) < 20, `${eq} x ${r.clt.pacoteAnual}`);
 });

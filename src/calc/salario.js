@@ -10,7 +10,7 @@ export function salarioLiquido(e, t) {
   const inss = inssEmpregado(bruto, t);
   const irrf = irrfMensal(
     { rendimento: bruto, inss: inss.valor, dependentes: e.dependentes, pensao, outrasDeducoes: e.outrasDeducoes },
-    t,
+    t
   );
   const totalDescontos = arred(inss.valor + irrf.valor + pensao + outrosDescontos);
   const liquido = arred(bruto - totalDescontos);
@@ -32,7 +32,7 @@ export function salarioLiquido(e, t) {
 /** Caminho inverso: qual bruto dá o líquido desejado (busca por bisseção e ajuste de centavos). */
 export function brutoParaLiquido(e, t) {
   const alvo = naoNeg(e.liquido);
-  const liq = (b) => salarioLiquido({ ...e, bruto: b }, t).liquido;
+  const liq = b => salarioLiquido({ ...e, bruto: b }, t).liquido;
   if (alvo <= 0) return { alvo: 0, bruto: 0, detalhe: salarioLiquido({ ...e, bruto: 0 }, t), exato: true };
   let lo = alvo;
   let hi = alvo * 2 + 1000;
@@ -49,7 +49,13 @@ export function brutoParaLiquido(e, t) {
   guarda = 0;
   while (liq(bruto) < alvo && guarda++ < 500) bruto = arred(bruto + 0.01);
   const detalhe = salarioLiquido({ ...e, bruto }, t);
-  return { alvo: arred(alvo), bruto, detalhe, exato: detalhe.liquido === arred(alvo), diferenca: arred(detalhe.liquido - alvo) };
+  return {
+    alvo: arred(alvo),
+    bruto,
+    detalhe,
+    exato: detalhe.liquido === arred(alvo),
+    diferenca: arred(detalhe.liquido - alvo),
+  };
 }
 
 /**

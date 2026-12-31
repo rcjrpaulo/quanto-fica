@@ -35,20 +35,35 @@ p{font:500 30px ui-sans-serif,system-ui,"Helvetica Neue",Arial,sans-serif;color:
 <div class="recibo"><small>Exemplo de conta</small><div><span>Bruto</span><span>5.000,00</span></div><div><span>INSS</span><span class="m">− 501,51</span></div><div><span>IR</span><span class="m">− 0,00</span></div><div class="t"><span>Fica</span><span>4.498,49</span></div></div>
 </body></html>`;
 
-const icone = (lado) => `<!DOCTYPE html><html><head><meta charset="utf-8"><style>*{margin:0}html,body{background:transparent}svg{display:block;width:${lado}px;height:${lado}px}</style></head><body>${logo}</body></html>`;
+const icone = lado =>
+  `<!DOCTYPE html><html><head><meta charset="utf-8"><style>*{margin:0}html,body{background:transparent}svg{display:block;width:${lado}px;height:${lado}px}</style></head><body>${logo}</body></html>`;
 
-const navegador = await puppeteer.launch({ executablePath: caminhoDoChrome(), headless: true, args: ['--disable-gpu'] });
+const navegador = await puppeteer.launch({
+  executablePath: caminhoDoChrome(),
+  headless: true,
+  args: ['--disable-gpu'],
+});
 try {
   const pagina = await navegador.newPage();
   await pagina.setViewport({ width: 1200, height: 630, deviceScaleFactor: 1 });
   await pagina.setContent(og);
   writeFileSync(join(destino, 'og.png'), await pagina.screenshot({ type: 'png' }));
-  for (const [nome, lado] of [['favicon.png', 48], ['apple-touch-icon.png', 180], ['icon-192.png', 192], ['icon-512.png', 512]]) {
+  for (const [nome, lado] of [
+    ['favicon.png', 48],
+    ['apple-touch-icon.png', 180],
+    ['icon-192.png', 192],
+    ['icon-512.png', 512],
+  ]) {
     await pagina.setViewport({ width: lado, height: lado, deviceScaleFactor: 1 });
     await pagina.setContent(icone(lado));
-    writeFileSync(join(destino, nome), await pagina.screenshot({ type: 'png', omitBackground: nome !== 'apple-touch-icon.png' }));
+    writeFileSync(
+      join(destino, nome),
+      await pagina.screenshot({ type: 'png', omitBackground: nome !== 'apple-touch-icon.png' })
+    );
   }
-  console.log(`Imagens de ${cfg.nome} geradas em src/assets/: og.png, favicon.png, apple-touch-icon.png, icon-192.png, icon-512.png`);
+  console.log(
+    `Imagens de ${cfg.nome} geradas em src/assets/: og.png, favicon.png, apple-touch-icon.png, icon-192.png, icon-512.png`
+  );
 } finally {
   await navegador.close();
 }

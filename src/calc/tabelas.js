@@ -15,7 +15,7 @@ export function anoVigente(tabelas, hoje) {
   const anos = anosDisponiveis(tabelas);
   const ano = Number(String(hoje).slice(0, 4));
   if (anos.includes(ano)) return ano;
-  const anteriores = anos.filter((a) => a < ano);
+  const anteriores = anos.filter(a => a < ano);
   return anteriores.length ? anteriores[anteriores.length - 1] : anos[0];
 }
 

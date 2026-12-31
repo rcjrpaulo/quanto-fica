@@ -15,7 +15,7 @@ function campoHtml(c, cru) {
   }
   if (c.tipo === 'select') {
     const ops = c.opcoes
-      .map((o) => {
+      .map(o => {
         const ok = visivel(o.se, cru);
         return `<option value="${esc(o.valor)}"${String(valor) === o.valor ? ' selected' : ''}${ok ? '' : ' hidden disabled'}>${esc(o.rotulo)}</option>`;
       })
@@ -36,15 +36,19 @@ function campoHtml(c, cru) {
 
 export function formulario(slug, def, ctx, tabelas) {
   const cru = valoresPadrao(def, ctx);
-  const simples = def.campos.filter((c) => !c.avancado);
-  const avancados = def.campos.filter((c) => c.avancado);
+  const simples = def.campos.filter(c => !c.avancado);
+  const avancados = def.campos.filter(c => c.avancado);
   let h = `<form class="ficha" data-calc="${slug}" action="" method="get" novalidate><h2>Seus dados</h2>`;
-  h += simples.map((c) => campoHtml(c, cru)).join('');
-  if (avancados.length) h += `<details class="mais-opcoes"><summary>Mais opções</summary>${avancados.map((c) => campoHtml(c, cru)).join('')}</details>`;
+  h += simples.map(c => campoHtml(c, cru)).join('');
+  if (avancados.length)
+    h += `<details class="mais-opcoes"><summary>Mais opções</summary>${avancados.map(c => campoHtml(c, cru)).join('')}</details>`;
   if (def.secoes) {
     const anos = Object.keys(tabelas).sort();
     h += `<div class="campo"><label for="c-ano">Ano da tabela</label><select name="ano" id="c-ano">${anos
-      .map((a) => `<option value="${a}"${Number(a) === ctx.ano ? ' selected' : ''}>${a}${tabelas[a].provisorio ? ' (parte provisória)' : ''}</option>`)
+      .map(
+        a =>
+          `<option value="${a}"${Number(a) === ctx.ano ? ' selected' : ''}>${a}${tabelas[a].provisorio ? ' (parte provisória)' : ''}</option>`
+      )
       .join('')}</select></div>`;
   }
   h += `<button class="botao largo" type="submit">Calcular</button>`;

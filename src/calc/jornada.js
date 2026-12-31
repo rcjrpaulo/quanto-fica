@@ -28,7 +28,10 @@ export function horaExtra(e, t) {
   const salario = naoNeg(e.salario);
   const divisor = divisorDe(e, t);
   const hora = salario / divisor;
-  const ad50 = e.percentual50 !== undefined && e.percentual50 !== '' && e.percentual50 !== null ? naoNeg(e.percentual50) : t.trabalho.adicionalHoraExtra;
+  const ad50 =
+    e.percentual50 !== undefined && e.percentual50 !== '' && e.percentual50 !== null
+      ? naoNeg(e.percentual50)
+      : t.trabalho.adicionalHoraExtra;
   const ad100 = t.trabalho.adicionalHoraExtra100;
   const h50 = naoNeg(e.horas50);
   const h100 = naoNeg(e.horas100);
@@ -72,7 +75,10 @@ export function adicionalNoturno(e, t) {
   const salario = naoNeg(e.salario);
   const divisor = divisorDe(e, t);
   const hora = salario / divisor;
-  const percentual = e.percentual !== undefined && e.percentual !== '' && e.percentual !== null ? naoNeg(e.percentual) : t.trabalho.adicionalNoturno;
+  const percentual =
+    e.percentual !== undefined && e.percentual !== '' && e.percentual !== null
+      ? naoNeg(e.percentual)
+      : t.trabalho.adicionalNoturno;
   const horasRelogio = naoNeg(e.horasNoturnas);
   const fator = e.horaReduzida === false ? 1 : 60 / t.trabalho.minutosHoraNoturna;
   const horasPagas = horasRelogio * fator;

@@ -65,6 +65,11 @@ export function ultimoDiaDoMes(d) {
 /** Data de hoje no fuso de Brasília, como "AAAA-MM-DD". Aceita data forçada (testes/build). */
 export function hojeBrasil(forcada) {
   if (forcada) return forcada;
-  const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const p = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Sao_Paulo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
   return p;
 }

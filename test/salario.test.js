@@ -29,7 +29,10 @@ test('INSS 2026: valores no meio das faixas e detalhamento', () => {
   const r = inssEmpregado(3000, t26);
   assert.equal(r.valor, 248.6);
   assert.equal(r.faixas.length, 3);
-  assert.deepEqual(r.faixas.map((f) => f.aliquota), [0.075, 0.09, 0.12]);
+  assert.deepEqual(
+    r.faixas.map(f => f.aliquota),
+    [0.075, 0.09, 0.12]
+  );
   assert.equal(r.faixas[2].fatia, 97.16);
   // 5.000: 411,1122 + 645,73 × 14% (90,4022) = 501,5144
   assert.equal(inssEmpregado(5000, t26).valor, 501.51);
@@ -81,7 +84,7 @@ test('redução da Lei 15.270/2025: limites', () => {
 });
 
 test('exemplos oficiais (comunicado MGI/Sipec 566295 e Receita): só desconto simplificado', () => {
-  const ir = (rendimento) => irrfMensal({ rendimento, inss: 0 }, t26);
+  const ir = rendimento => irrfMensal({ rendimento, inss: 0 }, t26);
   assert.equal(ir(4000).valor, 0);
   assert.equal(ir(5000).impostoAntesDaReducao, 312.89);
   assert.equal(ir(5000).valor, 0);

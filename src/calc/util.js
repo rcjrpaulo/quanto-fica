@@ -46,7 +46,9 @@ export function pct(x, casas) {
  */
 export function parseNumero(texto) {
   if (typeof texto === 'number') return Number.isFinite(texto) ? texto : NaN;
-  let s = String(texto ?? '').trim().replace(/[R$\s\u00a0%]/g, '');
+  let s = String(texto ?? '')
+    .trim()
+    .replace(/[R$\s\u00a0%]/g, '');
   if (!s) return NaN;
   const negativo = s.startsWith('-');
   s = s.replace(/^[-+]/, '');

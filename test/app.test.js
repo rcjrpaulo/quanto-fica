@@ -10,7 +10,7 @@ import { geraSite, HOJE } from './_site.js';
 import { tabelas, t26 } from './_tabelas.js';
 
 const ORIGEM = 'https://rcjrpaulo.github.io/quanto-fica';
-const brl = (n) => brlCru(n).replace(/\u00a0/g, ' ');
+const brl = n => brlCru(n).replace(/\u00a0/g, ' ');
 const CHAVE = 'qf:privacidade';
 const escolha = (anuncios, estatisticas) => JSON.stringify({ v: 1, anuncios, estatisticas });
 
@@ -27,7 +27,13 @@ after(() => {
 beforeEach(() => mock.timers.enable({ apis: ['setTimeout', 'Date'], now: new Date(HOJE + 'T15:00:00Z') }));
 afterEach(() => mock.timers.reset());
 
-const pagina = (p, o = {}) => abre({ html: (o.servicos ? comServicos : site).pagina(p + 'index.html'), url: `${ORIGEM}/${p}${o.busca || ''}`, tabelas, ...o });
+const pagina = (p, o = {}) =>
+  abre({
+    html: (o.servicos ? comServicos : site).pagina(p + 'index.html'),
+    url: `${ORIGEM}/${p}${o.busca || ''}`,
+    tabelas,
+    ...o,
+  });
 const privacidade = (o = {}) => pagina('privacidade/', { servicos: true, ...o });
 
 // ---------- calculadoras ----------
@@ -52,12 +58,18 @@ test('calculadora: endereço vale mais que o valor guardado, que vale mais que o
   assert.equal(p.campo('bruto').value, '10000');
   assert.equal(p.campo('dependentes').value, '2');
   assert.equal(p.campo('ano').value, '2027');
-  assert.equal(p.texto('#resultado .res-valor'), brl(salarioLiquido({ bruto: 10000, dependentes: 2 }, tabelas[2027]).liquido));
+  assert.equal(
+    p.texto('#resultado .res-valor'),
+    brl(salarioLiquido({ bruto: 10000, dependentes: 2 }, tabelas[2027]).liquido)
+  );
 });
 
 test('calculadora: endereço e armazenamento adulterados são ignorados', async () => {
   const xss = '<img src=x onerror=alert(1)>';
-  const p = await pagina('salario-liquido/', { busca: `?bruto=${encodeURIComponent(xss)}&ano=__proto__`, salvo: { 'qf:salario-liquido': `{"dependentes":"${xss}","__proto__":{"sujo":1}}` } });
+  const p = await pagina('salario-liquido/', {
+    busca: `?bruto=${encodeURIComponent(xss)}&ano=__proto__`,
+    salvo: { 'qf:salario-liquido': `{"dependentes":"${xss}","__proto__":{"sujo":1}}` },
+  });
   assert.equal(p.campo('bruto').value, '5.000,00');
   assert.equal(p.campo('ano').value, '2026');
   assert.equal(p.$('img[src="x"]'), null);
@@ -111,7 +123,10 @@ test('enviar o formulário calcula na hora, sem recarregar, e no celular rola at
     const seguiu = p.evento(p.$('form[data-calc]'), 'submit');
     assert.equal(seguiu, false, 'o envio normal é cancelado');
     assert.equal(p.texto('#resultado .res-valor'), 'R$ 2.751,40');
-    assert.deepEqual(p.chamadas.rolagem.map(([id]) => id), celular ? ['resultado'] : []);
+    assert.deepEqual(
+      p.chamadas.rolagem.map(([id]) => id),
+      celular ? ['resultado'] : []
+    );
   }
 });
 
@@ -124,8 +139,10 @@ test('ao sair do campo, dinheiro é formatado; texto inválido, vazio e outros c
 });
 
 test('rescisão: o motivo muda os avisos possíveis e os campos visíveis', async () => {
-  const p = await pagina('rescisao/', { busca: '?ano=2026&salario=3000&admissao=2023-03-10&saida=2026-09-25&saldoFgts=10000' });
-  const livres = () => [...p.campo('aviso').options].filter((o) => !o.disabled && !o.hidden).map((o) => o.value);
+  const p = await pagina('rescisao/', {
+    busca: '?ano=2026&salario=3000&admissao=2023-03-10&saida=2026-09-25&saldoFgts=10000',
+  });
+  const livres = () => [...p.campo('aviso').options].filter(o => !o.disabled && !o.hidden).map(o => o.value);
   const caixa = p.$('[data-campo="diasRestantes"]');
   assert.deepEqual(livres(), ['indenizado', 'trabalhado']);
   assert.equal(caixa.hidden, true);
@@ -145,7 +162,15 @@ test('rescisão: datas padrão vêm da data de hoje', async () => {
   const p = await pagina('rescisao/');
   assert.equal(p.campo('saida').value, HOJE);
   assert.equal(p.campo('admissao').value, '2024-07-01'); // 30 meses antes, mais um dia
-  assert.equal(p.texto('#resultado .res-valor'), brl(rescisao({ salario: 3000, admissao: '2024-07-01', saida: HOJE, tipo: 'sem-justa-causa', aviso: 'indenizado' }, t26).liquido));
+  assert.equal(
+    p.texto('#resultado .res-valor'),
+    brl(
+      rescisao(
+        { salario: 3000, admissao: '2024-07-01', saida: HOJE, tipo: 'sem-justa-causa', aviso: 'indenizado' },
+        t26
+      ).liquido
+    )
+  );
 });
 
 test('hora extra: divisor e método do DSR padrão seguem a jornada em vigor', async () => {
@@ -153,14 +178,17 @@ test('hora extra: divisor e método do DSR padrão seguem a jornada em vigor', a
   assert.equal(p.campo('divisor').value, '210');
   assert.equal(p.campo('dsrMetodo').value, 'sexto');
   assert.equal(p.$('[data-campo="diasUteis"]').hidden, true);
-  assert.equal(p.texto('#resultado .res-valor'), brl(horaExtra({ salario: 2500, divisor: 210, horas50: 10, dsrMetodo: 'sexto' }, t26).total));
+  assert.equal(
+    p.texto('#resultado .res-valor'),
+    brl(horaExtra({ salario: 2500, divisor: 210, horas50: 10, dsrMetodo: 'sexto' }, t26).total)
+  );
   p.digita('dsrMetodo', 'dias', 'change');
   assert.equal(p.$('[data-campo="diasUteis"]').hidden, false);
 });
 
 test('página sem seletor de ano, sem status e sem botões continua calculando com a tabela vigente', async () => {
   const p = await pagina('juros-compostos/', {
-    antes: (d) => {
+    antes: d => {
       for (const id of ['status', 'copiar-link', 'limpar']) d.getElementById(id).remove();
       d.querySelector('[data-campo="aporte"]').remove(); // campo que não existe na página conta como vazio
       d.documentElement.removeAttribute('data-base');
@@ -187,7 +215,9 @@ test('falha inesperada no cálculo vira mensagem fixa, sem quebrar a página', a
 });
 
 test('formulário de calculadora desconhecida é ignorado', async () => {
-  const p = await pagina('salario-liquido/', { antes: (d) => (d.querySelector('form[data-calc]').dataset.calc = 'constructor') });
+  const p = await pagina('salario-liquido/', {
+    antes: d => (d.querySelector('form[data-calc]').dataset.calc = 'constructor'),
+  });
   assert.equal(p.$('#resultado').dataset.pronto, undefined);
 });
 
@@ -201,7 +231,14 @@ test('copiar link: leva só valores válidos e o ano; o botão volta ao texto or
   await Promise.resolve();
   const url = new URL(p.chamadas.copiado[0]);
   assert.equal(url.origin + url.pathname, ORIGEM + '/ferias/');
-  assert.deepEqual(Object.fromEntries(url.searchParams), { salario: '4.200,00', dias: '30', abonoDias: '0', adiantar13: '1', dependentes: '0', ano: '2026' });
+  assert.deepEqual(Object.fromEntries(url.searchParams), {
+    salario: '4.200,00',
+    dias: '30',
+    abonoDias: '0',
+    adiantar13: '1',
+    dependentes: '0',
+    ano: '2026',
+  });
   assert.equal(p.texto('#copiar-link'), 'Link copiado ✓');
   mock.timers.tick(4000);
   assert.equal(p.texto('#copiar-link'), original);
@@ -211,14 +248,20 @@ test('copiar link sem área de transferência (ou negada): mostra o endereço pa
   for (const clipboard of [undefined, 'recusa']) {
     const p = await pagina('juros-compostos/', { clipboard });
     p.clica('#copiar-link');
-    await new Promise((ok) => setImmediate(ok));
-    assert.match(p.texto('#copiar-link'), /^Copie: https:\/\/rcjrpaulo\.github\.io\/quanto-fica\/juros-compostos\/\?inicial=/);
+    await new Promise(ok => setImmediate(ok));
+    assert.match(
+      p.texto('#copiar-link'),
+      /^Copie: https:\/\/rcjrpaulo\.github\.io\/quanto-fica\/juros-compostos\/\?inicial=/
+    );
     assert.ok(!p.texto('#copiar-link').includes('ano='), 'sem seletor de ano, o link não leva ano');
   }
 });
 
 test('limpar: apaga o que foi guardado desta calculadora e recarrega sem parâmetros', async () => {
-  const p = await pagina('salario-liquido/', { busca: '?bruto=3000', salvo: { 'qf:salario-liquido': '{"bruto":"3000"}', 'qf:ferias': '{"dias":"20"}' } });
+  const p = await pagina('salario-liquido/', {
+    busca: '?bruto=3000',
+    salvo: { 'qf:salario-liquido': '{"bruto":"3000"}', 'qf:ferias': '{"dias":"20"}' },
+  });
   p.clica('#limpar');
   assert.equal(p.window.localStorage.getItem('qf:salario-liquido'), null);
   assert.equal(p.window.localStorage.getItem('qf:ferias'), '{"dias":"20"}');
@@ -229,13 +272,13 @@ test('limpar: apaga o que foi guardado desta calculadora e recarrega sem parâme
 
 test('busca: ignora acentos e maiúsculas, esconde grupos vazios e avisa quando não acha', async () => {
   const p = await pagina('');
-  const busca = (texto) => {
+  const busca = texto => {
     p.$('[data-filtro]').value = texto;
     p.evento(p.$('[data-filtro]'), 'input');
-    return p.$$('[data-busca]:not([hidden]) strong').map((e) => e.textContent);
+    return p.$$('[data-busca]:not([hidden]) strong').map(e => e.textContent);
   };
   assert.ok(busca('RESCISAO').includes('Rescisão'));
-  assert.ok(p.$$('[data-grupo]').some((g) => g.hidden));
+  assert.ok(p.$$('[data-grupo]').some(g => g.hidden));
   assert.equal(p.$('#busca-vazia').hidden, true);
   assert.deepEqual(busca('ferias xyz'), []);
   assert.equal(p.$('#busca-vazia').hidden, false);
@@ -256,7 +299,7 @@ test('sem serviços configurados: nada de terceiros nem com aceite guardado', as
 test('primeira visita: o aviso aparece, nada vem marcado e nenhum terceiro carrega antes do aceite', async () => {
   const p = await privacidade();
   assert.equal(p.$('#consentimento').hidden, false);
-  assert.ok(p.$$('[data-privacidade] input').every((c) => !c.checked));
+  assert.ok(p.$$('[data-privacidade] input').every(c => !c.checked));
   assert.deepEqual(p.terceiros(), []);
   assert.equal(p.janela.gtag, undefined);
 });
@@ -274,7 +317,7 @@ test('recusar: guarda a recusa, fecha o aviso e não carrega nada, nem na próxi
   assert.deepEqual(p.terceiros(), []);
 });
 
-const consentimentos = (p) => p.janela.dataLayer.map((a) => [...a]).filter((a) => a[0] === 'consent');
+const consentimentos = p => p.janela.dataLayer.map(a => [...a]).filter(a => a[0] === 'consent');
 
 test('salvar só estatísticas: carrega só o Analytics, com o resto negado no Consent Mode', async () => {
   const p = await privacidade();
@@ -282,15 +325,28 @@ test('salvar só estatísticas: carrega só o Analytics, com o resto negado no C
   p.clica('main [data-acao="salvar"]');
   assert.deepEqual(p.terceiros(), ['https://www.googletagmanager.com/gtag/js?id=G-TESTE00000']);
   const [padrao, atual] = consentimentos(p);
-  assert.deepEqual(padrao, ['consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied' }]);
-  assert.deepEqual(atual, ['consent', 'update', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' }]);
-  assert.ok(p.$$('[name="estatisticas"]').every((c) => c.checked), 'as duas caixas da página mostram a mesma escolha');
-  assert.ok(p.$$('[name="anuncios"]').every((c) => !c.checked));
+  assert.deepEqual(padrao, [
+    'consent',
+    'default',
+    { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied' },
+  ]);
+  assert.deepEqual(atual, [
+    'consent',
+    'update',
+    { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' },
+  ]);
+  assert.ok(
+    p.$$('[name="estatisticas"]').every(c => c.checked),
+    'as duas caixas da página mostram a mesma escolha'
+  );
+  assert.ok(p.$$('[name="anuncios"]').every(c => !c.checked));
 });
 
 test('salvar só anúncios: carrega só o AdSense e pede um anúncio por espaço', async () => {
   const p = await pagina('salario-liquido/', { servicos: true, salvo: { [CHAVE]: escolha(true, false) } });
-  assert.deepEqual(p.terceiros(), ['https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-0000000000000000']);
+  assert.deepEqual(p.terceiros(), [
+    'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-0000000000000000',
+  ]);
   assert.equal(p.$('script[src*="adsbygoogle"]').getAttribute('crossorigin'), 'anonymous');
   assert.equal(p.janela.adsbygoogle.length, p.$$('ins.adsbygoogle').length);
   assert.ok(p.janela.adsbygoogle.length > 0);
@@ -302,7 +358,11 @@ test('bloqueador de anúncios não derruba a página', async () => {
   const push = () => {
     throw new Error('bloqueado');
   };
-  const p = await pagina('salario-liquido/', { servicos: true, salvo: { [CHAVE]: escolha(true, true) }, janela: { adsbygoogle: { push }, dataLayer: [] } });
+  const p = await pagina('salario-liquido/', {
+    servicos: true,
+    salvo: { [CHAVE]: escolha(true, true) },
+    janela: { adsbygoogle: { push }, dataLayer: [] },
+  });
   assert.equal(p.texto('#resultado .res-valor'), 'R$ 4.498,49');
   assert.equal(p.terceiros().length, 2);
 });
@@ -343,9 +403,9 @@ test('armazenamento bloqueado: recusar depois de aceitar também desliga os serv
 });
 
 test('site só com estatísticas: não há caixa de anúncios e aceitar não liga o AdSense', async () => {
-  const antes = (d) => {
+  const antes = d => {
     d.documentElement.removeAttribute('data-ads');
-    d.querySelectorAll('[name="anuncios"]').forEach((e) => e.remove());
+    d.querySelectorAll('[name="anuncios"]').forEach(e => e.remove());
   };
   const p = await privacidade({ antes });
   p.clica('main [data-acao="aceitar"]');
@@ -356,9 +416,9 @@ test('site só com estatísticas: não há caixa de anúncios e aceitar não lig
 });
 
 test('site só com anúncios: salvar sem marcar não liga nada', async () => {
-  const antes = (d) => {
+  const antes = d => {
     d.documentElement.removeAttribute('data-ga');
-    d.querySelectorAll('[name="estatisticas"], #consentimento, [data-privacidade-status]').forEach((e) => e.remove());
+    d.querySelectorAll('[name="estatisticas"], #consentimento, [data-privacidade-status]').forEach(e => e.remove());
   };
   const p = await privacidade({ antes });
   p.clica('main [data-acao="salvar"]');
@@ -369,7 +429,7 @@ test('site só com anúncios: salvar sem marcar não liga nada', async () => {
 });
 
 test('identificador adulterado na página não carrega script', async () => {
-  const antes = (d) => {
+  const antes = d => {
     d.documentElement.dataset.ads = 'ca-pub-1"><script>';
     d.documentElement.dataset.ga = 'x';
   };
@@ -405,11 +465,14 @@ test('apagar meus dados com serviços: a escolha some e a pergunta volta; se est
   p.clica('[data-apagar-dados]');
   assert.equal(p.chamadas.reload, 1);
   assert.equal(p.document.cookie, '');
-  assert.ok(p.$$('[data-privacidade] input').every((c) => !c.checked));
+  assert.ok(p.$$('[data-privacidade] input').every(c => !c.checked));
 });
 
 test('apagar meus dados com armazenamento bloqueado e sem área de aviso não quebra', async () => {
-  const p = await privacidade({ local: armazenamentoBloqueado(), antes: (d) => d.querySelectorAll('[data-apagar-status], #consentimento').forEach((e) => e.remove()) });
+  const p = await privacidade({
+    local: armazenamentoBloqueado(),
+    antes: d => d.querySelectorAll('[data-apagar-status], #consentimento').forEach(e => e.remove()),
+  });
   p.window.sessionStorage.setItem('qf:temp', '1');
   p.clica('[data-apagar-dados]');
   assert.equal(p.window.sessionStorage.length, 0, 'o que dá para apagar é apagado');
@@ -418,20 +481,36 @@ test('apagar meus dados com armazenamento bloqueado e sem área de aviso não qu
 // ---------- enquadramento e início ----------
 
 test('dentro de um quadro de outro site: esconde o conteúdo e tenta sair', async () => {
-  const topo = { get location() { throw new Error('origem diferente'); }, set location(u) { topo.destino = u; } };
+  const topo = {
+    get location() {
+      throw new Error('origem diferente');
+    },
+    set location(u) {
+      topo.destino = u;
+    },
+  };
   const p = await pagina('salario-liquido/', { janela: { top: topo } });
   assert.equal(p.document.documentElement.hidden, true);
   assert.equal(topo.destino, ORIGEM + '/salario-liquido/');
 });
 
 test('dentro de um quadro que impede a saída: o conteúdo fica escondido', async () => {
-  const topo = { get location() { return { origin: 'https://outro.exemplo' }; }, set location(u) { throw new Error('bloqueado: ' + u); } };
+  const topo = {
+    get location() {
+      return { origin: 'https://outro.exemplo' };
+    },
+    set location(u) {
+      throw new Error('bloqueado: ' + u);
+    },
+  };
   const p = await pagina('salario-liquido/', { janela: { top: topo } });
   assert.equal(p.document.documentElement.hidden, true);
 });
 
 test('dentro de um quadro do próprio site: funciona normalmente', async () => {
-  const p = await pagina('salario-liquido/', { janela: { top: { location: { origin: 'https://rcjrpaulo.github.io' } } } });
+  const p = await pagina('salario-liquido/', {
+    janela: { top: { location: { origin: 'https://rcjrpaulo.github.io' } } },
+  });
   assert.equal(p.document.documentElement.hidden, false);
   assert.equal(p.$('#resultado').dataset.pronto, '1');
 });

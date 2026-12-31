@@ -10,8 +10,13 @@ export function fgtsMensal(salario, t, aprendiz = false) {
 export function saqueAniversario(saldo, t) {
   const s = naoNeg(saldo);
   const faixas = t.fgts.saqueAniversario;
-  const f = faixas.find((x) => x.ate === null || s <= x.ate) || faixas[faixas.length - 1];
-  return { saldo: arred(s), aliquota: f.aliquota, adicional: f.adicional, valor: arred(Math.min(s, s * f.aliquota + f.adicional)) };
+  const f = faixas.find(x => x.ate === null || s <= x.ate) || faixas[faixas.length - 1];
+  return {
+    saldo: arred(s),
+    aliquota: f.aliquota,
+    adicional: f.adicional,
+    valor: arred(Math.min(s, s * f.aliquota + f.adicional)),
+  };
 }
 
 /**
@@ -23,7 +28,8 @@ export function fgtsAcumulado(e, t) {
   const salario = naoNeg(e.salario);
   const meses = Math.min(600, Math.floor(naoNeg(e.meses)));
   const saldoInicial = naoNeg(e.saldoInicial);
-  const taxaAnual = e.taxaAnual !== undefined && e.taxaAnual !== '' && e.taxaAnual !== null ? naoNeg(e.taxaAnual) : t.fgts.jurosAnuais;
+  const taxaAnual =
+    e.taxaAnual !== undefined && e.taxaAnual !== '' && e.taxaAnual !== null ? naoNeg(e.taxaAnual) : t.fgts.jurosAnuais;
   const aliquota = e.aprendiz ? t.fgts.aliquotaAprendiz : t.fgts.aliquota;
   const taxaMensal = (1 + taxaAnual) ** (1 / 12) - 1;
   const deposito = salario * aliquota;

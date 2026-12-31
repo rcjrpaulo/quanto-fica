@@ -84,5 +84,8 @@ test('tabelas: consistência interna de todos os anos publicados no site', () =>
   assert.equal(t26.provisorio, false);
   assert.equal(t27.provisorio, true);
   assert.equal(avisosProvisorios(t26, ['inss', 'irrf']).length, 0);
-  assert.deepEqual(avisosProvisorios(t27, ['inss', 'irrf']).map((a) => a.secao), ['inss']);
+  assert.deepEqual(
+    avisosProvisorios(t27, ['inss', 'irrf']).map(a => a.secao),
+    ['inss']
+  );
 });

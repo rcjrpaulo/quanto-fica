@@ -39,7 +39,7 @@ export function ferias(e, t) {
       permitirSimplificado: regras.simplificadoNasFerias !== false,
       aplicarReducao: regras.reducaoNasFerias !== false,
     },
-    t,
+    t
   );
   const bruto = arred(valorFerias + terco + abono + tercoAbono + adiantamento13);
   const totalDescontos = arred(inss.valor + irrf.valor + pensao);

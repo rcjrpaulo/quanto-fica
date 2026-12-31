@@ -1,11 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rescisao, avisoPrevioDias, avosDecimo, avosFerias, diasSaldo, anosDeCasa, avisosPermitidos } from '../src/calc/rescisao.js';
+import {
+  rescisao,
+  avisoPrevioDias,
+  avosDecimo,
+  avosFerias,
+  diasSaldo,
+  anosDeCasa,
+  avisosPermitidos,
+} from '../src/calc/rescisao.js';
 import { lerData } from '../src/calc/datas.js';
 import { t26 } from './_tabelas.js';
 
 const d = lerData;
-const valor = (r, chave) => (r.verbas.find((v) => v.chave === chave) || r.descontos.find((v) => v.chave === chave) || { valor: 0 }).valor;
+const valor = (r, chave) =>
+  (r.verbas.find(v => v.chave === chave) || r.descontos.find(v => v.chave === chave) || { valor: 0 }).valor;
 
 test('aviso prévio proporcional (Lei 12.506): 30 dias + 3 por ano completo, até 90', () => {
   assert.equal(avisoPrevioDias(0, t26), 30);
@@ -125,13 +134,36 @@ test('fim de contrato de experiência: sem aviso e sem multa', () => {
 });
 
 test('contrato a prazo rompido antes pela empresa: metade dos dias restantes e multa de 40%', () => {
-  const r = rescisao({ salario: 3000, admissao: '2026-03-02', saida: '2026-04-15', tipo: 'antecipada-empregador', diasRestantes: 45, saldoFgts: 240 }, t26);
+  const r = rescisao(
+    {
+      salario: 3000,
+      admissao: '2026-03-02',
+      saida: '2026-04-15',
+      tipo: 'antecipada-empregador',
+      diasRestantes: 45,
+      saldoFgts: 240,
+    },
+    t26
+  );
   assert.equal(valor(r, 'art479'), 2250); // 45 × 100 ÷ 2
   assert.equal(r.fgts.percentualMulta, 0.4);
 });
 
 test('férias vencidas em dobro, adiantamento de 13º e IR sobre saldo alto', () => {
-  const r = rescisao({ salario: 12000, admissao: '2020-01-01', saida: '2026-06-30', tipo: 'sem-justa-causa', aviso: 'trabalhado', feriasVencidasSimples: 1, feriasVencidasDobro: 1, adiantamento13: 1000, saldoFgts: 50000 }, t26);
+  const r = rescisao(
+    {
+      salario: 12000,
+      admissao: '2020-01-01',
+      saida: '2026-06-30',
+      tipo: 'sem-justa-causa',
+      aviso: 'trabalhado',
+      feriasVencidasSimples: 1,
+      feriasVencidasDobro: 1,
+      adiantamento13: 1000,
+      saldoFgts: 50000,
+    },
+    t26
+  );
   assert.equal(valor(r, 'saldo'), 12000);
   assert.equal(valor(r, 'aviso'), 0); // trabalhado: já está no saldo
   assert.equal(valor(r, 'feriasVencidas'), 16000);
@@ -157,7 +189,12 @@ test('entradas inválidas e combinações impossíveis', () => {
 });
 
 test('saldo de salário: "1 dia trabalhado" no singular e "25 dias trabalhados" no plural', () => {
-  const detalhe = (saida) => JSON.stringify(rescisao({ ...base, tipo: 'sem-justa-causa', aviso: 'indenizado', saida }, t26).verbas.find((v) => v.chave === 'saldo'));
+  const detalhe = saida =>
+    JSON.stringify(
+      rescisao({ ...base, tipo: 'sem-justa-causa', aviso: 'indenizado', saida }, t26).verbas.find(
+        v => v.chave === 'saldo'
+      )
+    );
   assert.match(detalhe('2026-09-01'), /1 dia trabalhado no mês/);
   assert.match(detalhe('2026-09-25'), /25 dias trabalhados no mês/);
 });

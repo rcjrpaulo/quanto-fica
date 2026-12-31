@@ -10,7 +10,10 @@ import { irrfMensal } from './irrf.js';
 export function decimoTerceiro(e, t) {
   const salario = naoNeg(e.salario);
   const media = naoNeg(e.mediaVariaveis);
-  const meses = Math.min(12, Math.max(0, Math.floor(e.meses === undefined || e.meses === null || e.meses === '' ? 12 : naoNeg(e.meses))));
+  const meses = Math.min(
+    12,
+    Math.max(0, Math.floor(e.meses === undefined || e.meses === null || e.meses === '' ? 12 : naoNeg(e.meses)))
+  );
   const pensao = naoNeg(e.pensao);
   const base = salario + media;
   const bruto = arred((base * meses) / 12);
@@ -26,7 +29,7 @@ export function decimoTerceiro(e, t) {
       permitirSimplificado: regras.simplificadoNo13 !== false,
       aplicarReducao: regras.reducaoNo13 !== false,
     },
-    t,
+    t
   );
   const segunda = arred(bruto - primeira - inss.valor - irrf.valor - pensao);
   const liquido = arred(primeira + segunda);

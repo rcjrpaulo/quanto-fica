@@ -84,5 +84,13 @@ export function inssContribuinte(base, plano, t) {
       throw new Error('Plano de INSS desconhecido: ' + plano);
   }
   const valor = arred(baseCalculo * aliquota);
-  return { plano, base: arred(b), baseCalculo: arred(baseCalculo), aliquota, valor, observacao, codigo: (ci.codigos || {})[plano] || '' };
+  return {
+    plano,
+    base: arred(b),
+    baseCalculo: arred(baseCalculo),
+    aliquota,
+    valor,
+    observacao,
+    codigo: (ci.codigos || {})[plano] || '',
+  };
 }

@@ -11,7 +11,7 @@ export function caminhoDoChrome() {
     '/usr/bin/chromium-browser',
     'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
   ].filter(Boolean);
-  const achado = candidatos.find((c) => existsSync(c));
+  const achado = candidatos.find(c => existsSync(c));
   if (!achado) throw new Error('Chrome não encontrado. Informe o caminho na variável CHROME_PATH.');
   return achado;
 }

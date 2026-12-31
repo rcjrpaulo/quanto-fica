@@ -22,12 +22,40 @@ export const TIPOS_AVISO = {
 
 // O que cada tipo de desligamento dá direito. Os percentuais ficam na tabela do ano (t.fgts).
 const REGRAS = {
-  'sem-justa-causa': { avisos: ['indenizado', 'trabalhado'], decimo: true, feriasProp: true, multa: 'multaSemJustaCausa', saque: 'total', seguro: true },
-  'pedido-demissao': { avisos: ['trabalhado', 'nao-cumprido', 'dispensado'], decimo: true, feriasProp: true, multa: null, saque: 'nenhum', seguro: false },
+  'sem-justa-causa': {
+    avisos: ['indenizado', 'trabalhado'],
+    decimo: true,
+    feriasProp: true,
+    multa: 'multaSemJustaCausa',
+    saque: 'total',
+    seguro: true,
+  },
+  'pedido-demissao': {
+    avisos: ['trabalhado', 'nao-cumprido', 'dispensado'],
+    decimo: true,
+    feriasProp: true,
+    multa: null,
+    saque: 'nenhum',
+    seguro: false,
+  },
   'justa-causa': { avisos: ['nenhum'], decimo: false, feriasProp: false, multa: null, saque: 'nenhum', seguro: false },
-  acordo: { avisos: ['indenizado', 'trabalhado'], decimo: true, feriasProp: true, multa: 'multaAcordo', saque: 'acordo', seguro: false },
+  acordo: {
+    avisos: ['indenizado', 'trabalhado'],
+    decimo: true,
+    feriasProp: true,
+    multa: 'multaAcordo',
+    saque: 'acordo',
+    seguro: false,
+  },
   'fim-contrato': { avisos: ['nenhum'], decimo: true, feriasProp: true, multa: null, saque: 'total', seguro: false },
-  'antecipada-empregador': { avisos: ['nenhum'], decimo: true, feriasProp: true, multa: 'multaSemJustaCausa', saque: 'total', seguro: true },
+  'antecipada-empregador': {
+    avisos: ['nenhum'],
+    decimo: true,
+    feriasProp: true,
+    multa: 'multaSemJustaCausa',
+    saque: 'total',
+    seguro: true,
+  },
 };
 
 export function avisosPermitidos(tipo) {
@@ -89,7 +117,8 @@ export function avosFerias(admissao, fim, t) {
 /** Dias de saldo de salário no mês da saída (mês comercial de 30 dias). */
 export function diasSaldo(admissao, saida) {
   const dia = ultimoDiaDoMes(saida) ? 30 : Math.min(30, saida.getUTCDate());
-  const mesmoMes = admissao.getUTCFullYear() === saida.getUTCFullYear() && admissao.getUTCMonth() === saida.getUTCMonth();
+  const mesmoMes =
+    admissao.getUTCFullYear() === saida.getUTCFullYear() && admissao.getUTCMonth() === saida.getUTCMonth();
   const inicio = mesmoMes ? Math.min(30, admissao.getUTCDate()) : 1;
   return Math.max(0, dia - inicio + 1);
 }
@@ -134,13 +163,21 @@ export function rescisao(e, t) {
   const alertas = [];
   const add = (lista, chave, rotulo, valor, detalhe, incide = {}) => {
     const v = arred(valor);
-    if (v > 0) lista.push({ chave, rotulo, valor: v, detalhe, inss: !!incide.inss, irrf: !!incide.irrf, fgts: !!incide.fgts });
+    if (v > 0)
+      lista.push({ chave, rotulo, valor: v, detalhe, inss: !!incide.inss, irrf: !!incide.irrf, fgts: !!incide.fgts });
     return v;
   };
 
   // saldo de salário
   const dSaldo = diasSaldo(adm, saida);
-  const saldo = add(verbas, 'saldo', 'Saldo de salário', dia * dSaldo, `${dSaldo} ${dSaldo === 1 ? 'dia trabalhado' : 'dias trabalhados'} no mês da saída`, { inss: true, irrf: true, fgts: true });
+  const saldo = add(
+    verbas,
+    'saldo',
+    'Saldo de salário',
+    dia * dSaldo,
+    `${dSaldo} ${dSaldo === 1 ? 'dia trabalhado' : 'dias trabalhados'} no mês da saída`,
+    { inss: true, irrf: true, fgts: true }
+  );
 
   // aviso prévio indenizado
   const avisoIndenizado = add(
@@ -148,8 +185,10 @@ export function rescisao(e, t) {
     'aviso',
     tipo === 'acordo' ? 'Aviso prévio indenizado (metade)' : 'Aviso prévio indenizado',
     dia * diasIndenizados,
-    tipo === 'acordo' ? `metade de ${diasAviso} dias = ${String(diasIndenizados).replace('.', ',')} dias` : `${diasAviso} dias`,
-    { fgts: true },
+    tipo === 'acordo'
+      ? `metade de ${diasAviso} dias = ${String(diasIndenizados).replace('.', ',')} dias`
+      : `${diasAviso} dias`,
+    { fgts: true }
   );
 
   // 13º proporcional
@@ -161,15 +200,38 @@ export function rescisao(e, t) {
     avos13 = avosDecimo(inicio13, saida, t);
     avos13Projecao = avosDecimo(inicio13, fimProjetado, t) - avos13;
   }
-  const decimo = add(verbas, 'decimo', '13º salário proporcional', (salario * avos13) / 12, `${avos13}/12`, { inss: true, irrf: true, fgts: true });
-  const decimoAviso = add(verbas, 'decimoAviso', '13º sobre o aviso indenizado', (salario * avos13Projecao) / 12, `${avos13Projecao}/12`, { inss: true, irrf: true, fgts: true });
+  const decimo = add(verbas, 'decimo', '13º salário proporcional', (salario * avos13) / 12, `${avos13}/12`, {
+    inss: true,
+    irrf: true,
+    fgts: true,
+  });
+  const decimoAviso = add(
+    verbas,
+    'decimoAviso',
+    '13º sobre o aviso indenizado',
+    (salario * avos13Projecao) / 12,
+    `${avos13Projecao}/12`,
+    { inss: true, irrf: true, fgts: true }
+  );
 
   // férias
   const simples = Math.max(0, Math.floor(naoNeg(e.feriasVencidasSimples)));
   const dobro = Math.max(0, Math.floor(naoNeg(e.feriasVencidasDobro)));
   const fatorTerco = 1 + 1 / tr.divisorTercoFerias;
-  add(verbas, 'feriasVencidas', 'Férias vencidas + 1/3', salario * simples * fatorTerco, `${simples} ${simples === 1 ? 'período' : 'períodos'} de 30 dias`);
-  add(verbas, 'feriasDobro', 'Férias vencidas em dobro + 1/3', salario * dobro * 2 * fatorTerco, `${dobro} ${dobro === 1 ? 'período' : 'períodos'} fora do prazo de concessão`);
+  add(
+    verbas,
+    'feriasVencidas',
+    'Férias vencidas + 1/3',
+    salario * simples * fatorTerco,
+    `${simples} ${simples === 1 ? 'período' : 'períodos'} de 30 dias`
+  );
+  add(
+    verbas,
+    'feriasDobro',
+    'Férias vencidas em dobro + 1/3',
+    salario * dobro * 2 * fatorTerco,
+    `${dobro} ${dobro === 1 ? 'período' : 'períodos'} fora do prazo de concessão`
+  );
   const fp = avosFerias(adm, saida, t);
   let avosFer = 0;
   let avosFerProjecao = 0;
@@ -183,13 +245,25 @@ export function rescisao(e, t) {
     }
   }
   add(verbas, 'feriasProp', 'Férias proporcionais + 1/3', ((salario * avosFer) / 12) * fatorTerco, `${avosFer}/12`);
-  add(verbas, 'feriasAviso', 'Férias sobre o aviso indenizado + 1/3', ((salario * avosFerProjecao) / 12) * fatorTerco, `${avosFerProjecao}/12`);
+  add(
+    verbas,
+    'feriasAviso',
+    'Férias sobre o aviso indenizado + 1/3',
+    ((salario * avosFerProjecao) / 12) * fatorTerco,
+    `${avosFerProjecao}/12`
+  );
 
   // contrato a prazo rompido antes pela empresa (art. 479 da CLT): metade do que faltava receber
   let indenizacao479 = 0;
   if (tipo === 'antecipada-empregador') {
     const restantes = Math.floor(naoNeg(e.diasRestantes));
-    indenizacao479 = add(verbas, 'art479', 'Indenização do art. 479 (metade dos dias que faltavam)', (dia * restantes) / 2, `${restantes} dias restantes`);
+    indenizacao479 = add(
+      verbas,
+      'art479',
+      'Indenização do art. 479 (metade dos dias que faltavam)',
+      (dia * restantes) / 2,
+      `${restantes} dias restantes`
+    );
   }
 
   // descontos
@@ -209,10 +283,11 @@ export function rescisao(e, t) {
       permitirSimplificado: regrasIr.simplificadoNo13 !== false,
       aplicarReducao: regrasIr.reducaoNo13 !== false,
     },
-    t,
+    t
   );
   add(descontos, 'ir13', 'IRRF sobre o 13º', ir13.valor, 'tributação exclusiva');
-  if (aviso === 'nao-cumprido') add(descontos, 'avisoDesconto', 'Aviso prévio não cumprido', salario, `${t.avisoPrevio.diasBase} dias de salário`);
+  if (aviso === 'nao-cumprido')
+    add(descontos, 'avisoDesconto', 'Aviso prévio não cumprido', salario, `${t.avisoPrevio.diasBase} dias de salário`);
   add(descontos, 'adiantamento13', 'Adiantamento de 13º já recebido', naoNeg(e.adiantamento13), 'informado por você');
 
   const totalVerbas = arred(verbas.reduce((s, v) => s + v.valor, 0));
@@ -222,8 +297,11 @@ export function rescisao(e, t) {
   // FGTS
   const baseFgtsRescisao = arred(saldo + avisoIndenizado + total13);
   const depositoRescisao = arred(baseFgtsRescisao * t.fgts.aliquota);
-  const informado = e.saldoFgts !== undefined && e.saldoFgts !== null && e.saldoFgts !== '' && Number.isFinite(Number(e.saldoFgts));
-  const saldoAnterior = informado ? arred(naoNeg(e.saldoFgts)) : arred(salario * t.fgts.aliquota * Math.max(0, mesesTrabalhados - dSaldo / 30) * (13 / 12));
+  const informado =
+    e.saldoFgts !== undefined && e.saldoFgts !== null && e.saldoFgts !== '' && Number.isFinite(Number(e.saldoFgts));
+  const saldoAnterior = informado
+    ? arred(naoNeg(e.saldoFgts))
+    : arred(salario * t.fgts.aliquota * Math.max(0, mesesTrabalhados - dSaldo / 30) * (13 / 12));
   const baseMulta = arred(saldoAnterior + depositoRescisao);
   const percentualMulta = regra.multa ? t.fgts[regra.multa] : 0;
   const multa = arred(baseMulta * percentualMulta);
@@ -244,10 +322,13 @@ export function rescisao(e, t) {
 
   if (fp.periodosCompletos > 0 && simples + dobro === 0) {
     alertas.push(
-      `Você completou ${fp.periodosCompletos} ${fp.periodosCompletos === 1 ? 'período' : 'períodos'} de férias no contrato. Se algum deles não foi tirado, informe em "Férias vencidas" para entrar na conta.`,
+      `Você completou ${fp.periodosCompletos} ${fp.periodosCompletos === 1 ? 'período' : 'períodos'} de férias no contrato. Se algum deles não foi tirado, informe em "Férias vencidas" para entrar na conta.`
     );
   }
-  if (aviso === 'trabalhado') alertas.push('No aviso trabalhado, a data de saída deve ser o último dia do aviso: os dias trabalhados nele já entram no saldo de salário.');
+  if (aviso === 'trabalhado')
+    alertas.push(
+      'No aviso trabalhado, a data de saída deve ser o último dia do aviso: os dias trabalhados nele já entram no saldo de salário.'
+    );
   if (tipo === 'acordo') alertas.push('No acordo você saca até 80% do FGTS e não tem direito ao seguro-desemprego.');
 
   return {
@@ -258,7 +339,13 @@ export function rescisao(e, t) {
     datas: { admissao: iso(adm), saida: iso(saida), projetada: iso(fimProjetado) },
     tempo: { anos, meses: mesesTrabalhados },
     avisoPrevio: { dias: diasAviso, diasIndenizados, diasProjecao },
-    avos: { decimo: avos13, decimoAviso: avos13Projecao, ferias: avosFer, feriasAviso: avosFerProjecao, periodosCompletos: fp.periodosCompletos },
+    avos: {
+      decimo: avos13,
+      decimoAviso: avos13Projecao,
+      ferias: avosFer,
+      feriasAviso: avosFerProjecao,
+      periodosCompletos: fp.periodosCompletos,
+    },
     diasSaldo: dSaldo,
     verbas,
     descontos,

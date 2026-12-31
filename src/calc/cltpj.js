@@ -7,11 +7,19 @@ export function simplesNacional(rbt12, anexo, t) {
   const tabela = t.simples['anexo' + anexo];
   if (!tabela) throw new Error('Anexo desconhecido: ' + anexo);
   const r = naoNeg(rbt12);
-  let indice = tabela.findIndex((f) => r <= f.ate);
+  let indice = tabela.findIndex(f => r <= f.ate);
   if (indice < 0) indice = tabela.length - 1;
   const f = tabela[indice];
   const efetiva = r > 0 ? Math.max(0, (r * f.aliquota - f.deduzir) / r) : tabela[0].aliquota;
-  return { anexo, rbt12: arred(r), faixa: indice + 1, aliquotaNominal: f.aliquota, deduzir: f.deduzir, aliquotaEfetiva: efetiva, foraDoLimite: r > t.simples.limiteAnual };
+  return {
+    anexo,
+    rbt12: arred(r),
+    faixa: indice + 1,
+    aliquotaNominal: f.aliquota,
+    deduzir: f.deduzir,
+    aliquotaEfetiva: efetiva,
+    foraDoLimite: r > t.simples.limiteAnual,
+  };
 }
 
 /** Contas do lado PJ (empresa de um sócio no Simples) para um pró-labore e um anexo definidos. */
@@ -73,15 +81,22 @@ export function ladoPj(e, t) {
   const rbt12 = faturamento * meses;
   const alternativas = [];
   if (e.atividade === 'anexo-iii') {
-    alternativas.push({ estrategia: 'anexo-iii', ...cenarioPj({ ...e, anexo: 'III', proLabore: informado ? e.proLabore : minimo }, t) });
+    alternativas.push({
+      estrategia: 'anexo-iii',
+      ...cenarioPj({ ...e, anexo: 'III', proLabore: informado ? e.proLabore : minimo }, t),
+    });
   } else if (informado) {
     const pl = Math.max(naoNeg(e.proLabore), minimo);
     const fr = rbt12 > 0 ? (pl * 12) / rbt12 : 0;
-    alternativas.push({ estrategia: 'informado', ...cenarioPj({ ...e, anexo: fr >= t.simples.fatorR ? 'III' : 'V', proLabore: pl }, t) });
+    alternativas.push({
+      estrategia: 'informado',
+      ...cenarioPj({ ...e, anexo: fr >= t.simples.fatorR ? 'III' : 'V', proLabore: pl }, t),
+    });
   } else {
     const plFatorR = Math.max(minimo, Math.ceil(((rbt12 * t.simples.fatorR) / 12) * 100 - 1e-6) / 100);
     alternativas.push({ estrategia: 'fator-r', ...cenarioPj({ ...e, anexo: 'III', proLabore: plFatorR }, t) });
-    if (plFatorR > minimo) alternativas.push({ estrategia: 'pro-labore-minimo', ...cenarioPj({ ...e, anexo: 'V', proLabore: minimo }, t) });
+    if (plFatorR > minimo)
+      alternativas.push({ estrategia: 'pro-labore-minimo', ...cenarioPj({ ...e, anexo: 'V', proLabore: minimo }, t) });
   }
   const melhor = alternativas.reduce((a, b) => (b.liquidoAnual > a.liquidoAnual ? b : a));
   return { melhor, alternativas, proLaboreAutomatico: !informado };
@@ -122,7 +137,7 @@ export function cltPj(e, t) {
   // faturamento que empata (bisseção) — só com pró-labore automático faz sentido variar o faturamento
   let lo = 0;
   let hi = Math.max(1000, clt.pacoteMensal * 4);
-  const liq = (f) => ladoPj({ ...paramsPj, faturamento: f }, t).melhor.liquidoAnual;
+  const liq = f => ladoPj({ ...paramsPj, faturamento: f }, t).melhor.liquidoAnual;
   let guarda = 0;
   while (liq(hi) < clt.pacoteAnual && guarda++ < 30) hi *= 2;
   for (let i = 0; i < 50; i++) {

@@ -4,7 +4,7 @@ import { arred, naoNeg } from './util.js';
 export function impostoPelaTabela(base, t) {
   const b = naoNeg(base);
   const faixas = t.irrf.faixas;
-  let indice = faixas.findIndex((f) => f.ate === null || b <= f.ate);
+  let indice = faixas.findIndex(f => f.ate === null || b <= f.ate);
   if (indice < 0) indice = faixas.length - 1;
   const f = faixas[indice];
   const valor = Math.max(0, arred(b * f.aliquota - f.deduzir));
@@ -15,7 +15,13 @@ export function impostoPelaTabela(base, t) {
     const limite = fx.ate === null ? Infinity : fx.ate;
     if (b > anterior) {
       const fatia = Math.min(b, limite) - anterior;
-      fatias.push({ de: anterior, ate: fx.ate, aliquota: fx.aliquota, fatia: arred(fatia), valor: arred(fatia * fx.aliquota) });
+      fatias.push({
+        de: anterior,
+        ate: fx.ate,
+        aliquota: fx.aliquota,
+        fatia: arred(fatia),
+        valor: arred(fatia * fx.aliquota),
+      });
     }
     anterior = limite;
   }
@@ -68,12 +74,21 @@ export function irrfMensal(entrada, t) {
 
   const metodo = usarSimplificado && simplificado.valor < legal.valor ? 'simplificado' : 'legal';
   const escolhido = metodo === 'simplificado' ? simplificado : legal;
-  const reducao = usarReducao ? reducaoMensal(rendimento, escolhido.valor, t) : { valor: 0, tipo: 'nenhuma', teorica: 0 };
+  const reducao = usarReducao
+    ? reducaoMensal(rendimento, escolhido.valor, t)
+    : { valor: 0, tipo: 'nenhuma', teorica: 0 };
   const valor = Math.max(0, arred(escolhido.valor - reducao.valor));
 
   return {
     rendimento: arred(rendimento),
-    deducoes: { inss: arred(inss), dependentes, valorDependentes, pensao: arred(pensao), outras: arred(outras), total: deducoesLegais },
+    deducoes: {
+      inss: arred(inss),
+      dependentes,
+      valorDependentes,
+      pensao: arred(pensao),
+      outras: arred(outras),
+      total: deducoesLegais,
+    },
     descontoSimplificado: t.irrf.descontoSimplificado,
     legal,
     simplificado,

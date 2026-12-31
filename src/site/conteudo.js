@@ -28,7 +28,8 @@ export function avalia(texto, contexto, origem = '') {
         return '';
       }
       const valor = new Function('ctx', `with (ctx) { return (${codigo}); }`)(contexto);
-      if (valor === undefined || valor === null || (typeof valor === 'number' && Number.isNaN(valor))) throw new Error('resultado vazio');
+      if (valor === undefined || valor === null || (typeof valor === 'number' && Number.isNaN(valor)))
+        throw new Error('resultado vazio');
       return String(valor);
     } catch (e) {
       throw new Error(`Erro na expressão {{${codigo.trim()}}} em ${origem}: ${e.message}`);
@@ -55,11 +56,11 @@ export function extraiFaq(html) {
   if (!sec) return [];
   const partes = sec[1].split(/<h3[^>]*>/).slice(1);
   return partes
-    .map((p) => {
+    .map(p => {
       const i = p.indexOf('</h3>');
       return { pergunta: semTags(p.slice(0, i)), resposta: semTags(p.slice(i + 5)) };
     })
-    .filter((x) => x.pergunta && x.resposta);
+    .filter(x => x.pergunta && x.resposta);
 }
 
 export function contaPalavras(html) {
@@ -70,7 +71,11 @@ export function contaPalavras(html) {
 /** Lê todos os arquivos .html de uma pasta de conteúdo. */
 export function lerPasta(pasta) {
   return readdirSync(pasta)
-    .filter((a) => a.endsWith('.html'))
+    .filter(a => a.endsWith('.html'))
     .sort()
-    .map((a) => ({ slug: a.replace(/\.html$/, ''), arquivo: join(pasta, a), ...lerConteudo(readFileSync(join(pasta, a), 'utf8')) }));
+    .map(a => ({
+      slug: a.replace(/\.html$/, ''),
+      arquivo: join(pasta, a),
+      ...lerConteudo(readFileSync(join(pasta, a), 'utf8')),
+    }));
 }

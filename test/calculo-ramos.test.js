@@ -20,8 +20,11 @@ import { rescisao, avosDecimo, avosFerias, avisosPermitidos } from '../src/calc/
 import { t26, t27 } from './_tabelas.js';
 
 /** Tabela com partes trocadas, para as regras que dependem do que a tabela do ano traz. */
-const com = (t, trocas) => ({ ...t, ...Object.fromEntries(Object.entries(trocas).map(([k, v]) => [k, { ...t[k], ...v }])) });
-const valor = (r, chave) => ([...r.verbas, ...r.descontos].find((v) => v.chave === chave) || { valor: 0 }).valor;
+const com = (t, trocas) => ({
+  ...t,
+  ...Object.fromEntries(Object.entries(trocas).map(([k, v]) => [k, { ...t[k], ...v }])),
+});
+const valor = (r, chave) => ([...r.verbas, ...r.descontos].find(v => v.chave === chave) || { valor: 0 }).valor;
 
 test('números: entrada inválida vira zero ou NaN, nunca um valor inventado', () => {
   assert.equal(arred(NaN), 0);
@@ -48,7 +51,7 @@ test('datas: vazias, inexistentes e já convertidas', () => {
   assert.equal(mesesCompletos(lerData('2026-07-01'), lerData('2026-01-01')), 0);
 });
 
-test('hoje: a data é a de Brasília, não a do servidor', (t) => {
+test('hoje: a data é a de Brasília, não a do servidor', t => {
   // 1h da manhã de 1º de janeiro em Londres ainda é 22h de 31 de dezembro em Brasília
   t.mock.timers.enable({ apis: ['Date'], now: new Date('2027-01-01T01:00:00Z') });
   assert.equal(hojeBrasil(), '2026-12-31');
@@ -56,7 +59,9 @@ test('hoje: a data é a de Brasília, não a do servidor', (t) => {
 });
 
 test('avisos de tabela provisória: seção sem nota e sem lista', () => {
-  assert.deepEqual(avisosProvisorios({ inss: { provisorio: true } }, ['inss', 'naoExiste']), [{ secao: 'inss', nota: '' }]);
+  assert.deepEqual(avisosProvisorios({ inss: { provisorio: true } }, ['inss', 'naoExiste']), [
+    { secao: 'inss', nota: '' },
+  ]);
   assert.deepEqual(avisosProvisorios(t27, undefined), []);
 });
 
@@ -75,7 +80,10 @@ test('INSS por conta própria: planos do facultativo, plano desconhecido e tabel
   assert.deepEqual([abaixo.valor, abaixo.observacao], [324.2, 'abaixo-do-minimo']);
   assert.throws(() => inssContribuinte(1000, 'outro', t26), /desconhecido: outro/);
   const ci = { ...t26.inss.contribuinteIndividual, codigos: undefined };
-  assert.equal(inssContribuinte(3000, 'individual-normal', com(t26, { inss: { contribuinteIndividual: ci } })).codigo, '');
+  assert.equal(
+    inssContribuinte(3000, 'individual-normal', com(t26, { inss: { contribuinteIndividual: ci } })).codigo,
+    ''
+  );
   assert.equal(inssEmpregado(0, t26).aliquotaEfetiva, 0);
 });
 
@@ -95,7 +103,7 @@ test('IR: dedução maior que a base zera o imposto; ano sem a lei de redução 
 });
 
 test('IR: tabela cuja última faixa tem limite usa essa faixa também acima dele', () => {
-  const faixas = t26.irrf.faixas.map((f) => ({ ...f, ate: f.ate ?? 9000 }));
+  const faixas = t26.irrf.faixas.map(f => ({ ...f, ate: f.ate ?? 9000 }));
   const r = impostoPelaTabela(10000, com(t26, { irrf: { faixas } }));
   assert.deepEqual([r.faixa, r.valor], [5, 1841.27]); // 10.000 × 27,5% − 908,73
 });
@@ -118,20 +126,33 @@ test('bruto a partir do líquido: com descontos altos, a busca passa do dobro do
 });
 
 test('13º e férias: regras do ano que não permitem simplificado nem redução', () => {
-  const t = com(t26, { irrf: { regras: { simplificadoNo13: false, reducaoNo13: false, simplificadoNasFerias: false, reducaoNasFerias: false } } });
+  const t = com(t26, {
+    irrf: {
+      regras: { simplificadoNo13: false, reducaoNo13: false, simplificadoNasFerias: false, reducaoNasFerias: false },
+    },
+  });
   // 13º de 5.000: base 5.000 − 501,51 = 4.498,49 × 22,5% − 675,49 = 336,67, sem redução
   assert.equal(decimoTerceiro({ salario: 5000 }, t).irrf.valor, 336.67);
   // férias de 3.000 + 1.000: base 4.000 − 368,60 = 3.631,40 × 15% − 394,16 = 150,55
   assert.equal(ferias({ salario: 3000 }, t).irrf.valor, 150.55);
   // rescisão com 13º de 5.000 (10/12 de 6.000): mesma conta, 336,67
-  const r = rescisao({ salario: 6000, admissao: '2025-01-01', saida: '2026-10-31', tipo: 'pedido-demissao', saldoFgts: 0 }, t);
+  const r = rescisao(
+    { salario: 6000, admissao: '2025-01-01', saida: '2026-10-31', tipo: 'pedido-demissao', saldoFgts: 0 },
+    t
+  );
   assert.equal(valor(r, 'decimo'), 5000);
   assert.equal(valor(r, 'ir13'), 336.67);
   // tabela sem a seção de regras: vale o padrão, com redução (5.000 fica isento)
   const semRegras = com(t26, { irrf: { regras: undefined } });
   assert.equal(decimoTerceiro({ salario: 5000 }, semRegras).irrf.valor, 0);
   assert.equal(ferias({ salario: 3000 }, semRegras).irrf.valor, 0);
-  assert.equal(rescisao({ salario: 6000, admissao: '2025-01-01', saida: '2026-10-31', tipo: 'pedido-demissao', saldoFgts: 0 }, semRegras).ir13.valor, 0);
+  assert.equal(
+    rescisao(
+      { salario: 6000, admissao: '2025-01-01', saida: '2026-10-31', tipo: 'pedido-demissao', saldoFgts: 0 },
+      semRegras
+    ).ir13.valor,
+    0
+  );
 });
 
 test('13º e férias: campo em branco vale o ano inteiro ou os 30 dias; zero dias não paga férias', () => {
@@ -164,7 +185,11 @@ test('valor da hora: sem jornada informada, usa a da tabela e 5 dias por semana'
   // 44 h × 5 = 220; 4.400 ÷ 220 = 20; 44 ÷ 5 = 8,8 h por dia = 176
   const r = valorHoraDia({ salario: 4400 }, t26);
   assert.deepEqual([r.divisor, r.valorHora, r.horasPorDia, r.valorDiaTrabalhado], [220, 20, 8.8, 176]);
-  assert.equal(valorHoraDia({ salario: 4400, horasSemana: 0.0001 }, t26).valorHora, 0, 'jornada que arredonda para zero não divide por zero');
+  assert.equal(
+    valorHoraDia({ salario: 4400, horasSemana: 0.0001 }, t26).valorHora,
+    0,
+    'jornada que arredonda para zero não divide por zero'
+  );
 });
 
 test('FGTS: taxa em branco, aprendiz e sem depósito de 13º e férias', () => {
@@ -175,7 +200,7 @@ test('FGTS: taxa em branco, aprendiz e sem depósito de 13º e férias', () => {
   const r = fgtsAcumulado({ salario: 1500, meses: 12, taxaAnual: 0, aprendiz: true, incluir13eFerias: false }, t26);
   assert.deepEqual([r.depositoMensal, r.extraAnual, r.saldo], [30, 0, 360]);
   // tabela em que a última faixa tem limite: acima dele vale a última (5% + 2.900)
-  const faixas = t26.fgts.saqueAniversario.map((f) => ({ ...f, ate: f.ate ?? 25000 }));
+  const faixas = t26.fgts.saqueAniversario.map(f => ({ ...f, ate: f.ate ?? 25000 }));
   assert.equal(saqueAniversario(30000, com(t26, { fgts: { saqueAniversario: faixas } })).valor, 4400);
 });
 
@@ -225,7 +250,10 @@ test('PJ sempre no Anexo III: pró-labore mínimo automático ou o informado', (
   const auto = ladoPj({ faturamento: 10000, atividade: 'anexo-iii' }, t26);
   assert.equal(auto.alternativas.length, 1);
   assert.equal(auto.proLaboreAutomatico, true);
-  assert.deepEqual([auto.melhor.estrategia, auto.melhor.dasMensal, auto.melhor.proLabore, auto.melhor.liquidoAnual], ['anexo-iii', 600, 1621, 110660.28]);
+  assert.deepEqual(
+    [auto.melhor.estrategia, auto.melhor.dasMensal, auto.melhor.proLabore, auto.melhor.liquidoAnual],
+    ['anexo-iii', 600, 1621, 110660.28]
+  );
   // informado de 3.000: INSS 330; ano: 12 × 2.670 + (120.000 − 7.200 − 36.000) = 108.840
   const inf = ladoPj({ faturamento: 10000, atividade: 'anexo-iii', proLabore: 3000 }, t26);
   assert.deepEqual([inf.proLaboreAutomatico, inf.melhor.proLabore, inf.melhor.liquidoAnual], [false, 3000, 108840]);
@@ -261,13 +289,19 @@ test('CLT x PJ: quem vence, empate e salário CLT zerado', () => {
   assert.equal(empate.diferencaAnual, 0);
   assert.equal(empate.vencedor, 'empate');
   // sem salário, o pacote é só de benefícios altos: a busca do ponto de equilíbrio continua e a razão fica zero
-  const semSalario = cltPj({ salario: 0, beneficios: 100, faturamento: 5000, atividade: 'fator-r', contador: 5000 }, t26);
+  const semSalario = cltPj(
+    { salario: 0, beneficios: 100, faturamento: 5000, atividade: 'fator-r', contador: 5000 },
+    t26
+  );
   assert.equal(semSalario.razaoEquivalente, 0);
   assert.ok(semSalario.faturamentoEquivalente > 5000, 'precisa cobrir os 5.000 do contador');
 });
 
 test('rescisão: tipo desconhecido vale sem justa causa; datas invertidas não geram avos', () => {
-  const r = rescisao({ salario: 3000, admissao: '2023-03-10', saida: '2026-09-25', tipo: 'x', aviso: 'x', saldoFgts: 10000 }, t26);
+  const r = rescisao(
+    { salario: 3000, admissao: '2023-03-10', saida: '2026-09-25', tipo: 'x', aviso: 'x', saldoFgts: 10000 },
+    t26
+  );
   assert.deepEqual([r.tipo, r.aviso, r.liquido], ['sem-justa-causa', 'indenizado', 11165.28]);
   assert.deepEqual(avisosPermitidos('x'), ['indenizado', 'trabalhado']);
   assert.equal(avosDecimo(lerData('2026-05-01'), lerData('2026-04-01'), t26), 0);
@@ -276,26 +310,58 @@ test('rescisão: tipo desconhecido vale sem justa causa; datas invertidas não g
 
 test('rescisão: um dia trabalhado, admissão no ano da saída e alerta de férias', () => {
   // 1 dia: 3.000 ÷ 30 = 100; INSS 7,5% = 7,50
-  const um = rescisao({ salario: 3000, admissao: '2026-05-10', saida: '2026-05-10', tipo: 'fim-contrato', saldoFgts: 0 }, t26);
+  const um = rescisao(
+    { salario: 3000, admissao: '2026-05-10', saida: '2026-05-10', tipo: 'fim-contrato', saldoFgts: 0 },
+    t26
+  );
   assert.equal(um.diasSaldo, 1);
   assert.deepEqual([valor(um, 'saldo'), um.liquido], [100, 92.5]);
-  const alerta = (admissao) => rescisao({ salario: 3000, admissao, saida: '2026-09-25', tipo: 'justa-causa' }, t26).alertas[0];
+  const alerta = admissao =>
+    rescisao({ salario: 3000, admissao, saida: '2026-09-25', tipo: 'justa-causa' }, t26).alertas[0];
   assert.match(alerta('2025-03-10'), /completou 1 período de férias/);
   assert.match(alerta('2023-03-10'), /completou 3 períodos de férias/);
 });
 
 test('rescisão: dois períodos vencidos simples e dois em dobro', () => {
   // simples: 2 × 3.000 × 4/3 = 8.000; dobro: 2 × 2 × 3.000 × 4/3 = 16.000
-  const r = rescisao({ salario: 3000, admissao: '2020-01-01', saida: '2026-09-25', tipo: 'justa-causa', feriasVencidasSimples: 2, feriasVencidasDobro: 2, saldoFgts: '' }, t26);
+  const r = rescisao(
+    {
+      salario: 3000,
+      admissao: '2020-01-01',
+      saida: '2026-09-25',
+      tipo: 'justa-causa',
+      feriasVencidasSimples: 2,
+      feriasVencidasDobro: 2,
+      saldoFgts: '',
+    },
+    t26
+  );
   assert.deepEqual([valor(r, 'feriasVencidas'), valor(r, 'feriasDobro')], [8000, 16000]);
   assert.equal(r.fgts.estimado, true);
-  assert.equal(rescisao({ salario: 3000, admissao: '2020-01-01', saida: '2026-09-25', tipo: 'justa-causa', saldoFgts: null }, t26).fgts.estimado, true);
+  assert.equal(
+    rescisao({ salario: 3000, admissao: '2020-01-01', saida: '2026-09-25', tipo: 'justa-causa', saldoFgts: null }, t26)
+      .fgts.estimado,
+    true
+  );
   assert.equal(iso(lerData('2026-09-25')), '2026-09-25');
 });
 
 test('rescisão de 2027 com a cópia congelada: mínimo de R$ 1.743', () => {
   // 30 dias de saldo = 1.743; INSS 7,5% = 130,73 (130,725); 13º 6/12 = 871,50, INSS 65,36 (65,3625)
-  const r = rescisao({ salario: 1743, admissao: '2026-07-01', saida: '2027-06-30', tipo: 'pedido-demissao', aviso: 'trabalhado', saldoFgts: 0 }, t27);
-  assert.deepEqual([valor(r, 'saldo'), valor(r, 'inssSaldo'), valor(r, 'decimo'), valor(r, 'inss13')], [1743, 130.73, 871.5, 65.36]);
+  const r = rescisao(
+    {
+      salario: 1743,
+      admissao: '2026-07-01',
+      saida: '2027-06-30',
+      tipo: 'pedido-demissao',
+      aviso: 'trabalhado',
+      saldoFgts: 0,
+    },
+    t27
+  );
+  assert.deepEqual(
+    [valor(r, 'saldo'), valor(r, 'inssSaldo'), valor(r, 'decimo'), valor(r, 'inss13')],
+    [1743, 130.73, 871.5, 65.36]
+  );
   assert.equal(r.liquido, 2418.41); // 2.614,50 − 196,09
 });

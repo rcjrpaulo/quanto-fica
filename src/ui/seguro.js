@@ -41,7 +41,7 @@ export function valorSeguro(campo, bruto) {
     case 'data':
       return s === '' || dataValida(s) ? s : undefined;
     case 'select':
-      return (campo.opcoes || []).some((o) => o.valor === s) ? s : undefined;
+      return (campo.opcoes || []).some(o => o.valor === s) ? s : undefined;
     default:
       return undefined;
   }
@@ -76,7 +76,7 @@ export function leSalvo(texto, def) {
     return Object.create(null);
   }
   if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return Object.create(null);
-  return valoresSeguros(def, (nome) => (temChave(obj, nome) ? obj[nome] : undefined));
+  return valoresSeguros(def, nome => (temChave(obj, nome) ? obj[nome] : undefined));
 }
 
 /** Lê os parâmetros do endereço (?bruto=5000&ano=2027) para uma calculadora. */
@@ -87,7 +87,7 @@ export function leEndereco(busca, def) {
   } catch (e) {
     return Object.create(null);
   }
-  return valoresSeguros(def, (nome) => (q.has(nome) ? q.get(nome) : undefined));
+  return valoresSeguros(def, nome => (q.has(nome) ? q.get(nome) : undefined));
 }
 
 /** Ano pedido no endereço: só vale se for um dos anos com tabela. Senão, devolve o padrão. */
@@ -125,5 +125,5 @@ export function idGa4Valido(id) {
 
 /** Chaves de localStorage que pertencem a este site (todas começam com o prefixo). */
 export function chavesDoSite(chaves, prefixo) {
-  return chaves.filter((k) => typeof k === 'string' && k.indexOf(prefixo) === 0);
+  return chaves.filter(k => typeof k === 'string' && k.indexOf(prefixo) === 0);
 }

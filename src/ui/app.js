@@ -11,7 +11,17 @@ import { hojeBrasil } from '../calc/datas.js';
 import { anoVigente } from '../calc/tabelas.js';
 import { CALCULADORAS, padraoDe, visivel, resultadoHtml } from './calculadoras.js';
 import { erro } from './render.js';
-import { leSalvo, leEndereco, anoSeguro, valorSeguro, leConsentimento, gravaConsentimento, idAdsenseValido, idGa4Valido, chavesDoSite } from './seguro.js';
+import {
+  leSalvo,
+  leEndereco,
+  anoSeguro,
+  valorSeguro,
+  leConsentimento,
+  gravaConsentimento,
+  idAdsenseValido,
+  idGa4Valido,
+  chavesDoSite,
+} from './seguro.js';
 
 /* global TABELAS */
 
@@ -53,7 +63,7 @@ function iniciaCalculadora(form) {
   const chave = PREFIXO + slug;
   const doEndereco = leEndereco(location.search, def);
   const salvo = leSalvo(busca(chave), def);
-  const ctrl = (nome) => form.elements[nome];
+  const ctrl = nome => form.elements[nome];
   const ctxPadrao = { t: TABELAS[anoPadrao], hoje, base, tabelas: TABELAS };
 
   if (selAno) selAno.value = anoSeguro(new URLSearchParams(location.search).get('ano'), TABELAS, anoPadrao);
@@ -84,16 +94,17 @@ function iniciaCalculadora(form) {
       const el = ctrl(c.nome);
       const caixa = el ? el.closest('[data-campo]') : null;
       if (caixa && c.mostrarSe) caixa.hidden = !visivel(c.mostrarSe, v);
-      if (el && c.tipo === 'select' && c.opcoes.some((o) => o.se)) {
+      if (el && c.tipo === 'select' && c.opcoes.some(o => o.se)) {
         let primeiraValida = null;
         for (const op of el.options) {
-          const d = c.opcoes.find((o) => o.valor === op.value);
+          const d = c.opcoes.find(o => o.valor === op.value);
           const ok = visivel(d && d.se, v);
           op.hidden = !ok;
           op.disabled = !ok;
           if (ok && primeiraValida === null) primeiraValida = op.value;
         }
-        if (el.selectedOptions[0] && el.selectedOptions[0].disabled && primeiraValida !== null) el.value = primeiraValida;
+        if (el.selectedOptions[0] && el.selectedOptions[0].disabled && primeiraValida !== null)
+          el.value = primeiraValida;
       }
     }
   };
@@ -117,9 +128,9 @@ function iniciaCalculadora(form) {
   };
 
   let espera;
-  form.addEventListener('input', (ev) => {
+  form.addEventListener('input', ev => {
     const alvo = ev.target;
-    const campo = alvo && alvo.name ? def.campos.find((c) => c.nome === alvo.name) : null;
+    const campo = alvo && alvo.name ? def.campos.find(c => c.nome === alvo.name) : null;
     if (campo) {
       const v = valorSeguro(campo, alvo.type === 'checkbox' ? alvo.checked : alvo.value);
       if (v === undefined) delete salvo[campo.nome];
@@ -130,14 +141,14 @@ function iniciaCalculadora(form) {
     espera = setTimeout(calcula, 120);
   });
   form.addEventListener('change', calcula);
-  form.addEventListener('submit', (ev) => {
+  form.addEventListener('submit', ev => {
     ev.preventDefault();
     clearTimeout(espera);
     calcula();
     if (window.matchMedia('(max-width: 859px)').matches) saida.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
   // formata campos de dinheiro ao sair deles
-  form.addEventListener('focusout', (ev) => {
+  form.addEventListener('focusout', ev => {
     const el = ev.target;
     if (el && el.dataset && el.dataset.tipo === 'dinheiro' && el.value.trim()) {
       const n = parseNumero(el.value);
@@ -158,11 +169,15 @@ function iniciaCalculadora(form) {
       }
       if (selAno) p.set('ano', anoSeguro(selAno.value, TABELAS, anoPadrao));
       const link = location.origin + location.pathname + '?' + p.toString();
-      const fim = (ok) => {
+      const fim = ok => {
         copiar.textContent = ok ? 'Link copiado ✓' : 'Copie: ' + link;
         setTimeout(() => (copiar.textContent = textoOriginal), 4000);
       };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(() => fim(true), () => fim(false));
+      if (navigator.clipboard && navigator.clipboard.writeText)
+        navigator.clipboard.writeText(link).then(
+          () => fim(true),
+          () => fim(false)
+        );
       else fim(false);
     });
   }
@@ -185,16 +200,21 @@ function iniciaBusca() {
   if (!campo) return;
   const itens = Array.from(document.querySelectorAll('[data-busca]'));
   const vazio = document.getElementById('busca-vazia');
-  const limpo = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const limpo = s =>
+    s
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
   campo.addEventListener('input', () => {
     const termos = limpo(campo.value.slice(0, 80)).split(/\s+/).filter(Boolean);
     let visiveis = 0;
     for (const el of itens) {
-      const ok = termos.every((x) => limpo(el.dataset.busca).includes(x));
+      const ok = termos.every(x => limpo(el.dataset.busca).includes(x));
       el.hidden = !ok;
       if (ok) visiveis++;
     }
-    for (const grupo of document.querySelectorAll('[data-grupo]')) grupo.hidden = !grupo.querySelector('[data-busca]:not([hidden])');
+    for (const grupo of document.querySelectorAll('[data-grupo]'))
+      grupo.hidden = !grupo.querySelector('[data-busca]:not([hidden])');
     if (vazio) vazio.hidden = visiveis > 0;
   });
 }
@@ -228,7 +248,12 @@ function ligaServicos(escolha) {
   window.gtag = function () {
     window.dataLayer.push(arguments);
   };
-  window.gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied' });
+  window.gtag('consent', 'default', {
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    analytics_storage: 'denied',
+  });
   window.gtag('consent', 'update', {
     ad_storage: querAds ? 'granted' : 'denied',
     ad_user_data: querAds ? 'granted' : 'denied',
@@ -242,7 +267,10 @@ function ligaServicos(escolha) {
   }
   if (querAds) {
     window.adsbygoogle = window.adsbygoogle || [];
-    carregaScript('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(cfg.ads), { crossorigin: 'anonymous' });
+    carregaScript(
+      'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(cfg.ads),
+      { crossorigin: 'anonymous' }
+    );
     document.querySelectorAll('ins.adsbygoogle').forEach(() => {
       try {
         window.adsbygoogle.push({});
@@ -255,7 +283,10 @@ function ligaServicos(escolha) {
 
 /** Apaga os cookies que os serviços do Google possam ter criado neste domínio (ao revogar ou apagar dados). */
 function apagaCookiesDeTerceiros() {
-  const nomes = document.cookie.split(';').map((c) => c.split('=')[0].trim()).filter((n) => /^(_ga|_gid|_gat|_gcl|__gads|__gpi|__eoi|FCNEC)/.test(n));
+  const nomes = document.cookie
+    .split(';')
+    .map(c => c.split('=')[0].trim())
+    .filter(n => /^(_ga|_gid|_gat|_gcl|__gads|__gpi|__eoi|FCNEC)/.test(n));
   for (const n of nomes) {
     document.cookie = n + '=; Max-Age=0; path=/';
     document.cookie = n + '=; Max-Age=0; path=/; domain=' + location.hostname;
@@ -269,7 +300,7 @@ function iniciaPrivacidade() {
   const formularios = Array.from(document.querySelectorAll('[data-privacidade]'));
   const atual = temServico ? leConsentimento(busca(CHAVE_PRIVACIDADE)) : null;
 
-  const marca = (escolha) => {
+  const marca = escolha => {
     for (const f of formularios) {
       if (f.elements.anuncios) f.elements.anuncios.checked = !!(escolha && escolha.anuncios);
       if (f.elements.estatisticas) f.elements.estatisticas.checked = !!(escolha && escolha.estatisticas);
@@ -294,12 +325,19 @@ function iniciaPrivacidade() {
   };
 
   for (const f of formularios) {
-    f.addEventListener('submit', (ev) => ev.preventDefault());
-    f.addEventListener('click', (ev) => {
+    f.addEventListener('submit', ev => ev.preventDefault());
+    f.addEventListener('click', ev => {
       const { acao } = ev.target.dataset;
       if (acao === 'recusar') decide({ anuncios: false, estatisticas: false }, f);
       else if (acao === 'aceitar') decide({ anuncios: !!cfg.ads, estatisticas: !!cfg.ga }, f);
-      else if (acao === 'salvar') decide({ anuncios: !!(f.elements.anuncios && f.elements.anuncios.checked), estatisticas: !!(f.elements.estatisticas && f.elements.estatisticas.checked) }, f);
+      else if (acao === 'salvar')
+        decide(
+          {
+            anuncios: !!(f.elements.anuncios && f.elements.anuncios.checked),
+            estatisticas: !!(f.elements.estatisticas && f.elements.estatisticas.checked),
+          },
+          f
+        );
     });
   }
 
@@ -327,7 +365,10 @@ function iniciaPrivacidade() {
       }
       apagaCookiesDeTerceiros();
       const aviso = document.querySelector('[data-apagar-status]');
-      if (aviso) aviso.textContent = apagados ? 'Pronto: os dados guardados por este site neste aparelho foram apagados.' : 'Não havia dados deste site guardados neste aparelho.';
+      if (aviso)
+        aviso.textContent = apagados
+          ? 'Pronto: os dados guardados por este site neste aparelho foram apagados.'
+          : 'Não havia dados deste site guardados neste aparelho.';
       marca(null);
       if (temServico && servicosLigados) location.reload();
       else if (temServico && faixa) faixa.hidden = false;

@@ -9,14 +9,21 @@ import * as render from '../src/ui/render.js';
 import { CALCULADORAS } from '../src/ui/calculadoras.js';
 import { criaSite, LOGO } from '../src/site/layout.js';
 import { lerPasta } from '../src/site/conteudo.js';
-import { paginaInicio, paginaIndiceCalculadoras, paginaCalculadora, paginasGuias, paginasInstitucionais, paginaTabelas } from '../src/site/paginas.js';
+import {
+  paginaInicio,
+  paginaIndiceCalculadoras,
+  paginaCalculadora,
+  paginasGuias,
+  paginasInstitucionais,
+  paginaTabelas,
+} from '../src/site/paginas.js';
 import { paginasProgramaticas, extrasCalculadora } from '../src/site/programaticas.js';
 import { validaConfig, arquivoHeaders, securityTxt } from '../src/site/seguranca.js';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = process.env.QF_DIST ? join(raiz, process.env.QF_DIST) : join(raiz, 'dist');
 if (!dist.startsWith(raiz + '/dist')) throw new Error('QF_DIST precisa ser uma pasta do projeto que comece com "dist"');
-const ler = (p) => readFileSync(join(raiz, p), 'utf8');
+const ler = p => readFileSync(join(raiz, p), 'utf8');
 
 // ----- configuração e tabelas -----
 // QF_CONFIG troca o arquivo de configuração (usado pelo e2e para testar o aviso de privacidade com IDs fictícios)
@@ -33,12 +40,28 @@ const ctx = { hoje, ano, t, tabelas, anos: calc.anosDisponiveis(tabelas), jornad
 
 // ----- JavaScript do navegador: junta os módulos num arquivo só -----
 const MODULOS = [
-  'calc/util.js', 'calc/datas.js', 'calc/tabelas.js', 'calc/inss.js', 'calc/irrf.js', 'calc/salario.js', 'calc/decimo.js', 'calc/ferias.js',
-  'calc/rescisao.js', 'calc/jornada.js', 'calc/fgts.js', 'calc/seguro.js', 'calc/mei.js', 'calc/financas.js', 'calc/cltpj.js',
-  'ui/render.js', 'ui/seguro.js', 'ui/calculadoras.js', 'ui/app.js',
+  'calc/util.js',
+  'calc/datas.js',
+  'calc/tabelas.js',
+  'calc/inss.js',
+  'calc/irrf.js',
+  'calc/salario.js',
+  'calc/decimo.js',
+  'calc/ferias.js',
+  'calc/rescisao.js',
+  'calc/jornada.js',
+  'calc/fgts.js',
+  'calc/seguro.js',
+  'calc/mei.js',
+  'calc/financas.js',
+  'calc/cltpj.js',
+  'ui/render.js',
+  'ui/seguro.js',
+  'ui/calculadoras.js',
+  'ui/app.js',
 ];
 
-export function empacota(modulos = MODULOS, leModulo = (m) => ler('src/' + m)) {
+export function empacota(modulos = MODULOS, leModulo = m => ler('src/' + m)) {
   const nomes = new Map();
   let saida = `/* ${cfg.nome} — gerado por scripts/build.js; não edite. */\n(function(){"use strict";\nconst TABELAS=${JSON.stringify(tabelas)};\n`;
   for (const m of modulos) {
@@ -51,7 +74,11 @@ export function empacota(modulos = MODULOS, leModulo = (m) => ler('src/' + m)) {
       if (nomes.has(x[1])) throw new Error(`Nome repetido no pacote: "${x[1]}" em ${m} e ${nomes.get(x[1])}`);
       nomes.set(x[1], m);
     }
-    codigo = codigo.replace(/\/\*\*[\s\S]*?\*\/\n?/g, '').replace(/^\s*\/\/.*\n/gm, '').replace(/^[ \t]+/gm, '').replace(/\n{2,}/g, '\n');
+    codigo = codigo
+      .replace(/\/\*\*[\s\S]*?\*\/\n?/g, '')
+      .replace(/^\s*\/\/.*\n/gm, '')
+      .replace(/^[ \t]+/gm, '')
+      .replace(/\n{2,}/g, '\n');
     saida += `// ${m}\n${codigo}\n`;
   }
   return saida + '})();\n';
@@ -59,7 +86,8 @@ export function empacota(modulos = MODULOS, leModulo = (m) => ler('src/' + m)) {
 
 /** Toda calculadora precisa do seu texto em conteudo/calculadoras. */
 export function confereConteudos(conteudos) {
-  for (const slug of Object.keys(CALCULADORAS)) if (!conteudos[slug]) throw new Error(`Falta o arquivo conteudo/calculadoras/${slug}.html`);
+  for (const slug of Object.keys(CALCULADORAS))
+    if (!conteudos[slug]) throw new Error(`Falta o arquivo conteudo/calculadoras/${slug}.html`);
 }
 
 /** Duas páginas não podem disputar o mesmo endereço. */
@@ -75,16 +103,23 @@ export function confereCaminhos(paginas) {
 export function copiaImagens(pasta, destino) {
   if (existsSync(pasta)) for (const arq of readdirSync(pasta)) copyFileSync(join(pasta, arq), join(destino, arq));
   return ['og.png', 'favicon.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png']
-    .filter((arq) => !existsSync(join(destino, arq)))
-    .map((arq) => `AVISO: falta src/assets/${arq} (rode "npm run og" para gerar).`);
+    .filter(arq => !existsSync(join(destino, arq)))
+    .map(arq => `AVISO: falta src/assets/${arq} (rode "npm run og" para gerar).`);
 }
 
 export function avisosDeTextoCurto(paginas) {
-  const magras = paginas.filter((p) => p.palavras !== undefined && p.palavras < 250);
-  return magras.length ? [`AVISO: ${magras.length} página(s) com menos de 250 palavras de texto: ${magras.slice(0, 5).map((p) => p.caminho).join(', ')}`] : [];
+  const magras = paginas.filter(p => p.palavras !== undefined && p.palavras < 250);
+  return magras.length
+    ? [
+        `AVISO: ${magras.length} página(s) com menos de 250 palavras de texto: ${magras
+          .slice(0, 5)
+          .map(p => p.caminho)
+          .join(', ')}`,
+      ]
+    : [];
 }
 
-const hash = (s) => createHash('sha256').update(s).digest('hex').slice(0, 10);
+const hash = s => createHash('sha256').update(s).digest('hex').slice(0, 10);
 
 function principal() {
   const inicio = Date.now();
@@ -92,7 +127,9 @@ function principal() {
   mkdirSync(join(dist, 'assets'), { recursive: true });
 
   const js = empacota();
-  const css = ler('src/css/site.css').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n\s*\n/g, '\n');
+  const css = ler('src/css/site.css')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\n\s*\n/g, '\n');
   writeFileSync(join(dist, 'assets/app.js'), js);
   writeFileSync(join(dist, 'assets/site.css'), css);
 
@@ -102,7 +139,7 @@ function principal() {
     ...calc,
     ...render,
     t,
-    T: (a) => tabelas[a],
+    T: a => tabelas[a],
     ano,
     hoje,
     anos: ctx.anos,
@@ -110,12 +147,12 @@ function principal() {
     cfg,
     site,
     v: {},
-    link: (p) => site.url(p),
+    link: p => site.url(p),
   });
 
   const guiasCrus = lerPasta(join(raiz, 'conteudo/guias'));
   const { paginas: pgGuias, prontos: guias } = paginasGuias(site, guiasCrus);
-  const conteudos = Object.fromEntries(lerPasta(join(raiz, 'conteudo/calculadoras')).map((c) => [c.slug, c]));
+  const conteudos = Object.fromEntries(lerPasta(join(raiz, 'conteudo/calculadoras')).map(c => [c.slug, c]));
 
   const paginas = [];
   paginas.push(paginaInicio(site, guias));
@@ -146,14 +183,14 @@ function principal() {
       descricao: 'Esta página não existe ou mudou de endereço.',
       noindex: true,
       corpo: `<div class="abre"><h1>Essa conta não fechou</h1><p class="lide">A página que você procurou não existe ou mudou de endereço. Tente uma destas:</p></div><ul class="etiquetas"><li><a href="${site.url('/')}">Início</a></li><li><a href="${site.url('/salario-liquido/')}">Salário líquido</a></li><li><a href="${site.url('/rescisao/')}">Rescisão</a></li><li><a href="${site.url('/calculadoras/')}">Todas as calculadoras</a></li><li><a href="${site.url('/guias/')}">Guias</a></li></ul>`,
-    }),
+    })
   );
 
   // sitemap, robots, manifesto, ícones
-  const indexaveis = paginas.filter((p) => !p.foraDoSitemap);
+  const indexaveis = paginas.filter(p => !p.foraDoSitemap);
   writeFileSync(
     join(dist, 'sitemap.xml'),
-    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexaveis.map((p) => `<url><loc>${site.abs(p.caminho)}</loc><lastmod>${hoje}</lastmod></url>`).join('\n')}\n</urlset>\n`,
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexaveis.map(p => `<url><loc>${site.abs(p.caminho)}</loc><lastmod>${hoje}</lastmod></url>`).join('\n')}\n</urlset>\n`
   );
   writeFileSync(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${site.abs('/sitemap.xml')}\n`);
   writeFileSync(
@@ -176,10 +213,16 @@ function principal() {
         ],
       },
       null,
-      2,
-    ),
+      2
+    )
   );
-  writeFileSync(join(dist, 'favicon.svg'), LOGO.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replace(' aria-hidden="true" focusable="false"', ''));
+  writeFileSync(
+    join(dist, 'favicon.svg'),
+    LOGO.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replace(
+      ' aria-hidden="true" focusable="false"',
+      ''
+    )
+  );
   for (const aviso of copiaImagens(join(raiz, 'src/assets'), dist)) console.warn(aviso);
   writeFileSync(join(dist, '.nojekyll'), '');
   // segurança: cabeçalhos para hospedagens que aceitam _headers e canal para avisos de falha
@@ -190,13 +233,17 @@ function principal() {
     writeFileSync(join(dist, '.well-known/security.txt'), sec);
   }
 
-  const stubs = paginas.filter((p) => p.redireciona).length;
+  const stubs = paginas.filter(p => p.redireciona).length;
   console.log(`Data usada: ${hoje} · tabela vigente: ${ano}${t.provisorio ? ' (parte provisória)' : ''}`);
-  console.log(`${paginas.length - stubs} páginas de conteúdo + ${stubs} redirecionamentos + 404 em ${Date.now() - inicio} ms`);
-  console.log(`No sitemap: ${indexaveis.length} · app.js ${(js.length / 1024).toFixed(1)} KB · site.css ${(css.length / 1024).toFixed(1)} KB`);
+  console.log(
+    `${paginas.length - stubs} páginas de conteúdo + ${stubs} redirecionamentos + 404 em ${Date.now() - inicio} ms`
+  );
+  console.log(
+    `No sitemap: ${indexaveis.length} · app.js ${(js.length / 1024).toFixed(1)} KB · site.css ${(css.length / 1024).toFixed(1)} KB`
+  );
   if (avisosConfig.length) {
     const linha = '!'.repeat(78);
-    console.warn(`\n${linha}\n${avisosConfig.map((a) => 'ATENÇÃO (LGPD): ' + a).join('\n')}\n${linha}\n`);
+    console.warn(`\n${linha}\n${avisosConfig.map(a => 'ATENÇÃO (LGPD): ' + a).join('\n')}\n${linha}\n`);
   }
   for (const aviso of avisosDeTextoCurto(paginas)) console.warn(aviso);
 }

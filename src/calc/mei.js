@@ -23,7 +23,20 @@ export function dasMei(e, t) {
   const totalComCbsIbs = arred(total + cbsIbs);
   const mesesComNovo = novo ? 13 - mesInicio : 0;
   const anual = arred(total * (12 - mesesComNovo) + totalComCbsIbs * mesesComNovo);
-  return { ano: t.ano, atividade, caminhoneiro, aliquotaInss: aliquota, inss, icms, iss, total, cbsIbs, mesInicioCbsIbs: mesInicio, totalComCbsIbs, anual };
+  return {
+    ano: t.ano,
+    atividade,
+    caminhoneiro,
+    aliquotaInss: aliquota,
+    inss,
+    icms,
+    iss,
+    total,
+    cbsIbs,
+    mesInicioCbsIbs: mesInicio,
+    totalComCbsIbs,
+    anual,
+  };
 }
 
 /**

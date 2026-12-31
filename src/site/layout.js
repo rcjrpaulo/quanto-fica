@@ -11,8 +11,8 @@ export const AVISO_ESTIMATIVA =
 
 export function criaSite(cfg, ctx, recursos) {
   const base = cfg.basePath || '';
-  const url = (p) => base + p;
-  const abs = (p) => cfg.baseUrl.replace(/\/$/, '') + p;
+  const url = p => base + p;
+  const abs = p => cfg.baseUrl.replace(/\/$/, '') + p;
   const temAds = !!cfg.adsenseClient;
   const temGa = !!cfg.ga4Id;
   const csp = montaCsp(cfg);
@@ -41,12 +41,14 @@ export function criaSite(cfg, ctx, recursos) {
   }
 
   function afiliados(slugPagina) {
-    const itens = Object.values(cfg.afiliados || {}).filter((a) => a && urlHttps(a.url) && (!a.paginas || a.paginas.includes(slugPagina)));
+    const itens = Object.values(cfg.afiliados || {}).filter(
+      a => a && urlHttps(a.url) && (!a.paginas || a.paginas.includes(slugPagina))
+    );
     if (!itens.length) return '';
     return itens
       .map(
-        (a) =>
-          `<aside class="afiliado"><span class="rotulo-afiliado">link de afiliado</span><a href="${esc(a.url)}" rel="sponsored nofollow noopener noreferrer" target="_blank">${esc(a.rotulo || a.url)}</a>${a.descricao ? ` — ${esc(a.descricao)}` : ''} <small>Se você contratar por este link, o ${esc(cfg.nome)} pode receber uma comissão, sem custo extra para você.</small></aside>`,
+        a =>
+          `<aside class="afiliado"><span class="rotulo-afiliado">link de afiliado</span><a href="${esc(a.url)}" rel="sponsored nofollow noopener noreferrer" target="_blank">${esc(a.rotulo || a.url)}</a>${a.descricao ? ` — ${esc(a.descricao)}` : ''} <small>Se você contratar por este link, o ${esc(cfg.nome)} pode receber uma comissão, sem custo extra para você.</small></aside>`
       )
       .join('');
   }
@@ -63,7 +65,12 @@ export function criaSite(cfg, ctx, recursos) {
     return {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
-      itemListElement: itens.map(([p, n], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: abs(i === itens.length - 1 ? caminho : p) })),
+      itemListElement: itens.map(([p, n], i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: n,
+        item: abs(i === itens.length - 1 ? caminho : p),
+      })),
     };
   }
 
@@ -92,8 +99,12 @@ export function criaSite(cfg, ctx, recursos) {
   /** Opções de privacidade (uma caixa por serviço configurado, nenhuma pré-marcada) e os três botões. */
   function opcoesPrivacidade(id) {
     const caixas = [
-      temAds ? `<label class="marcar"><input type="checkbox" name="anuncios"> <span><strong>Anúncios</strong> (Google AdSense): permite que o Google use cookies para exibir e medir anúncios, inclusive personalizados.</span></label>` : '',
-      temGa ? `<label class="marcar"><input type="checkbox" name="estatisticas"> <span><strong>Estatísticas</strong> (Google Analytics): permite contar visitas e saber quais páginas são mais usadas.</span></label>` : '',
+      temAds
+        ? `<label class="marcar"><input type="checkbox" name="anuncios"> <span><strong>Anúncios</strong> (Google AdSense): permite que o Google use cookies para exibir e medir anúncios, inclusive personalizados.</span></label>`
+        : '',
+      temGa
+        ? `<label class="marcar"><input type="checkbox" name="estatisticas"> <span><strong>Estatísticas</strong> (Google Analytics): permite contar visitas e saber quais páginas são mais usadas.</span></label>`
+        : '',
     ].join('');
     return `<form class="privacidade-form" data-privacidade aria-labelledby="${id}">${caixas}<div class="acoes"><button type="button" class="botao igual" data-acao="recusar">Recusar tudo</button><button type="button" class="botao igual" data-acao="salvar">Salvar minha escolha</button><button type="button" class="botao igual" data-acao="aceitar">Aceitar tudo</button></div><p class="nota" data-privacidade-status role="status"></p></form>`;
   }
@@ -101,7 +112,9 @@ export function criaSite(cfg, ctx, recursos) {
   /** Aviso de privacidade: só existe quando há anúncios ou estatísticas configurados. Nada carrega antes da escolha. */
   function consentimento() {
     if (!temAds && !temGa) return '';
-    const oQue = [temAds ? 'anúncios do Google AdSense' : '', temGa ? 'estatísticas de visita (Google Analytics)' : ''].filter(Boolean).join(' e ');
+    const oQue = [temAds ? 'anúncios do Google AdSense' : '', temGa ? 'estatísticas de visita (Google Analytics)' : '']
+      .filter(Boolean)
+      .join(' e ');
     return `<section id="consentimento" role="region" aria-labelledby="consentimento-titulo" hidden><h2 id="consentimento-titulo">Sua privacidade</h2><p>Este site pode usar ${oQue}. Eles só são ligados se você aceitar, e você pode mudar de ideia quando quiser em "Preferências de privacidade", no rodapé. As contas que você faz não saem do seu aparelho em nenhum caso. <a href="${url('/privacidade/')}">Política de privacidade</a>.</p>${opcoesPrivacidade('consentimento-titulo')}</section>`;
   }
 
@@ -156,7 +169,7 @@ ${o.noindex ? '<meta name="robots" content="noindex, follow">\n' : ''}<meta prop
 <meta name="theme-color" content="#0f1512" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="${url('/assets/site.css')}?v=${recursos.css}">
 <script defer src="${url('/assets/app.js')}?v=${recursos.js}"></script>
-${lds.map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`).join('\n')}
+${lds.map(j => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`).join('\n')}
 </head>
 <body>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
@@ -175,14 +188,32 @@ ${consentimento()}
 `;
   }
 
-  return { cfg, ctx, base, url, abs, pagina, anuncio, apoie, afiliados, preferencias, metasSeguranca, csp, temAds, temGa };
+  return {
+    cfg,
+    ctx,
+    base,
+    url,
+    abs,
+    pagina,
+    anuncio,
+    apoie,
+    afiliados,
+    preferencias,
+    metasSeguranca,
+    csp,
+    temAds,
+    temGa,
+  };
 }
 
 /** Cartões de links para calculadoras. */
 export function cartoesCalculadoras(site, slugs, classe = '') {
   return `<ul class="grade">${slugs
-    .filter((s) => CALCULADORAS[s])
-    .map((s) => `<li><a class="cartao ${classe}" href="${site.url('/' + s + '/')}"><strong>${esc(CALCULADORAS[s].nome)}</strong><span>${esc(CALCULADORAS[s].curto)}</span></a></li>`)
+    .filter(s => CALCULADORAS[s])
+    .map(
+      s =>
+        `<li><a class="cartao ${classe}" href="${site.url('/' + s + '/')}"><strong>${esc(CALCULADORAS[s].nome)}</strong><span>${esc(CALCULADORAS[s].curto)}</span></a></li>`
+    )
     .join('')}</ul>`;
 }
 
@@ -191,13 +222,17 @@ export function faqLd(faq) {
   return {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.pergunta, acceptedAnswer: { '@type': 'Answer', text: f.resposta } })),
+    mainEntity: faq.map(f => ({
+      '@type': 'Question',
+      name: f.pergunta,
+      acceptedAnswer: { '@type': 'Answer', text: f.resposta },
+    })),
   };
 }
 
 export function faqHtml(faq, titulo = 'Perguntas frequentes') {
   if (!faq || !faq.length) return '';
-  return `<section class="faq"><h2>${titulo}</h2>${faq.map((f) => `<h3>${f.pergunta}</h3><p>${f.resposta}</p>`).join('')}</section>`;
+  return `<section class="faq"><h2>${titulo}</h2>${faq.map(f => `<h3>${f.pergunta}</h3><p>${f.resposta}</p>`).join('')}</section>`;
 }
 
 /** Linha de fontes oficiais usadas por uma página. */
@@ -210,7 +245,8 @@ export function fontesHtml(t, secoes) {
     for (const f of [sec.fonte, sec.fonteReducao].filter(Boolean)) {
       if (vistos.has(f.url + f.nome)) continue;
       vistos.add(f.url + f.nome);
-      if (!urlHttps(f.url)) throw new Error(`Fonte com endereço que não é https em data/tabelas/${t.ano}.json: ${f.url}`);
+      if (!urlHttps(f.url))
+        throw new Error(`Fonte com endereço que não é https em data/tabelas/${t.ano}.json: ${f.url}`);
       itens.push(`<a href="${esc(f.url)}" rel="noopener noreferrer">${esc(f.nome)}</a>`);
     }
   }

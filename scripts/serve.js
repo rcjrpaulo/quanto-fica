@@ -51,14 +51,20 @@ export function servidor({ pasta, basePath = '', porta = 8101 }) {
         const nao = await readFile(join(base, '404.html')).catch(() => 'Página não encontrada');
         return responde(404, nao, TIPOS['.html']);
       }
-      responde(200, req.method === 'HEAD' ? '' : await readFile(arquivo), TIPOS[extname(arquivo)] || 'application/octet-stream');
+      responde(
+        200,
+        req.method === 'HEAD' ? '' : await readFile(arquivo),
+        TIPOS[extname(arquivo)] || 'application/octet-stream'
+      );
     } catch (e) {
       responde(400, 'Requisição inválida');
     }
   });
   return new Promise((ok, falha) => {
     srv.once('error', falha);
-    srv.listen(porta, '127.0.0.1', () => ok({ url: `http://localhost:${porta}${basePath}`, fecha: () => new Promise((r) => srv.close(r)) }));
+    srv.listen(porta, '127.0.0.1', () =>
+      ok({ url: `http://localhost:${porta}${basePath}`, fecha: () => new Promise(r => srv.close(r)) })
+    );
   });
 }
 

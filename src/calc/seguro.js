@@ -43,7 +43,7 @@ export function parcelasSeguro(meses, solicitacao, t) {
  * salarios: últimos salários antes da dispensa (até 3); usa a média dos informados.
  */
 export function seguroDesemprego(e, t) {
-  const salarios = (e.salarios || []).map(naoNeg).filter((v) => v > 0);
+  const salarios = (e.salarios || []).map(naoNeg).filter(v => v > 0);
   const media = salarios.length ? salarios.reduce((s, v) => s + v, 0) / salarios.length : 0;
   const solicitacao = Math.min(3, Math.max(1, Math.floor(naoNeg(e.solicitacao)) || 1));
   const p = parcelasSeguro(e.meses, solicitacao, t);

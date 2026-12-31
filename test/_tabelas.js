@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
 
-const leJson = (url) => JSON.parse(readFileSync(url, 'utf8'));
+const leJson = url => JSON.parse(readFileSync(url, 'utf8'));
 const pasta = new URL('../data/tabelas/', import.meta.url);
 
 /** Tabelas reais do site. Use só para conferir estrutura e coerência, nunca um valor provisório. */
