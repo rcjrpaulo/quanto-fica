@@ -58,7 +58,12 @@ export default defineConfig([
     },
   },
 
-  { name: 'projeto/testes', files: ['test/**'], rules: { 'max-lines': 'off', 'max-lines-per-function': 'off' } },
+  // Teste é tabela de casos e laços aninhados: o que importa é cobrir tudo, não o tamanho.
+  {
+    name: 'projeto/testes',
+    files: ['test/**'],
+    rules: { 'max-lines': 'off', 'max-lines-per-function': 'off', 'max-depth': 'off', complexity: 'off' },
+  },
   // Abrem o Chrome: parte do código roda dentro da página (aba.evaluate).
   {
     name: 'projeto/dentro-do-chrome',
