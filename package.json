@@ -5,7 +5,7 @@
   "description": "Quanto Fica — calculadoras trabalhistas e financeiras com a conta explicada passo a passo",
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.22.1"
   },
   "scripts": {
     "build": "node scripts/build.js",
