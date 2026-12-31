@@ -44,11 +44,15 @@ export function juntaModulos({ nome, tabelas, modulos, leModulo }) {
   const nomes = new Map();
   let saida = `/* ${nome} — gerado por scripts/build.js; não edite. */\n(function(){"use strict";\nconst TABELAS=${JSON.stringify(tabelas)};\n`;
   for (const m of modulos) {
-    let codigo = leModulo(m);
+    const original = leModulo(m);
+    let codigo = original;
     codigo = codigo.replace(/^import\s[\s\S]*?from\s+['"][^'"]+['"];?[ \t]*$/gm, '');
     codigo = codigo.replace(/^export\s+\{[^}]*\};?[ \t]*$/gm, '');
     codigo = codigo.replace(/^export\s+(?=(async\s+)?(function|const|let|class)\s)/gm, '');
     if (/^(import|export)\s/m.test(codigo)) throw new Error(`Sobrou import/export em ${m}`);
+    // apelido (a as b) e import sem chaves sumiriam em silêncio na limpeza acima e só quebrariam no navegador
+    if (/^import\s+(?!\{)|^import\s+\{[^}]*\sas\s/m.test(original))
+      throw new Error(`Import não aceito no pacote em ${m}`);
     for (const x of codigo.matchAll(/^(?:async\s+)?(?:function\*?|const|let|class)\s+([A-Za-z_$][\w$]*)/gm)) {
       if (nomes.has(x[1])) throw new Error(`Nome repetido no pacote: "${x[1]}" em ${m} e ${nomes.get(x[1])}`);
       nomes.set(x[1], m);

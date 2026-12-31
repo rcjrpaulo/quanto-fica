@@ -243,3 +243,16 @@ test('visão anual do CLT', () => {
   assert.equal(a.brutoAnual, 40000);
   assert.equal(a.fgtsAnual, 3200);
 });
+
+test('INSS do empregado: acima do teto, a base e a soma das fatias param no teto', () => {
+  const r = inssEmpregado(20000, t26);
+  assert.equal(r.base, 20000);
+  assert.equal(r.baseCalculo, 8475.55);
+  assert.equal(r.acimaDoTeto, true);
+  assert.equal(
+    r.faixas.reduce((s, f) => s + f.fatia, 0),
+    8475.55
+  );
+  assert.equal(r.valor, inssEmpregado(8475.55, t26).valor);
+  assert.equal(inssEmpregado(8475.55, t26).acimaDoTeto, false);
+});

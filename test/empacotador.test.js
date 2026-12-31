@@ -45,6 +45,14 @@ test('empacotador: a lista tem todos os módulos que o app.js alcança, cada um 
     for (const d of dependencias(m)) assert.ok(MODULOS.indexOf(d) < MODULOS.indexOf(m), `${d} vem antes de ${m}`);
 });
 
+test('empacotador: recusa os imports que quebrariam só no navegador', () => {
+  const junta = codigo => () => empacota(['x.js'], () => codigo);
+  assert.throws(junta("import { a as b } from './a.js';\nb();\n"), /Import não aceito no pacote em x\.js/);
+  assert.throws(junta("import './efeito.js';\nimport { a } from './a.js';\n"), /Import não aceito/);
+  assert.throws(junta("import * as tudo from './a.js';\n"), /Import não aceito/);
+  assert.doesNotThrow(junta("import {\n  a,\n  b,\n} from './a.js';\na(b);\n"));
+});
+
 test('empacotador: o arquivo juntado roda numa página e calcula igual ao módulo', () => {
   const hoje = hojeBrasil();
   const t = tabelas[anoVigente(tabelas, hoje)];

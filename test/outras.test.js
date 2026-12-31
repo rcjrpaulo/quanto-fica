@@ -84,6 +84,11 @@ test('seguro-desemprego 2026: valor da parcela nos limites de faixa', () => {
   assert.equal(parcelaSeguro(3703.99, t26).calculado, 2518.65);
   assert.equal(parcelaSeguro(3704, t26).faixa, 3);
   assert.equal(parcelaSeguro(9000, t26).calculado, 2518.65);
+  // o limite pertence à faixa de baixo; um centavo a mais já muda de faixa
+  assert.deepEqual(
+    [2222.17, 2222.18, 3703.99].map(m => parcelaSeguro(m, t26).faixa),
+    [1, 2, 2]
+  );
   assert.equal(parcelaSeguro(9000, t26).valor, 2519);
   assert.equal(parcelaSeguro(1000, t27).valor, 1743);
 });
