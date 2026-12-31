@@ -12,35 +12,45 @@ export function urlHttps(u) {
   let x;
   try {
     x = new URL(u);
-  } catch (e) {
+  } catch {
     return false;
   }
   return x.protocol === 'https:' && !x.username && !x.password;
 }
 
-/** Confere site.config.json. Lança erro com a lista do que está errado; devolve avisos (não impedem o build). */
-export function validaConfig(cfg) {
+const texto = v => typeof v === 'string';
+
+/** Campos simples: [o valor está certo?, mensagem de erro]. Os opcionais só são conferidos quando preenchidos. */
+function errosDosCampos(cfg) {
+  const baseUrlOk = texto(cfg.baseUrl) && RE_BASE_URL.test(cfg.baseUrl);
+  const caminhosIguais = () => new URL(cfg.baseUrl).pathname.replace(/\/$/, '') === cfg.basePath;
+  const regras = [
+    [texto(cfg.nome) && cfg.nome.trim() && !/[<>]/.test(cfg.nome), 'nome: texto obrigatório, sem < ou >'],
+    [baseUrlOk, 'baseUrl: precisa começar com https:// e ter só letras minúsculas, números, ponto, hífen e barras'],
+    [texto(cfg.basePath) && RE_BASE_PATH.test(cfg.basePath), 'basePath: vazio ou no formato /pasta'],
+    [!baseUrlOk || !texto(cfg.basePath) || caminhosIguais(), 'basePath precisa ser igual ao caminho de baseUrl'],
+    [
+      !cfg.emailContato || (texto(cfg.emailContato) && RE_EMAIL.test(cfg.emailContato)),
+      'emailContato: e-mail inválido',
+    ],
+    [
+      !cfg.adsenseClient || idAdsenseValido(cfg.adsenseClient),
+      'adsenseClient: formato esperado ca-pub-0000000000000000',
+    ],
+    [!cfg.ga4Id || idGa4Valido(cfg.ga4Id), 'ga4Id: formato esperado G-XXXXXXXXXX'],
+    [!cfg.pixChave || pixValido(cfg.pixChave), 'pixChave: texto de até 140 caracteres'],
+  ];
+  return regras.filter(([certo]) => !certo).map(([, mensagem]) => mensagem);
+}
+
+function pixValido(chave) {
+  // eslint-disable-next-line no-control-regex -- recusar caractere de controle é o objetivo
+  return texto(chave) && chave.length <= 140 && !/[\u0000-\u001f<>]/.test(chave);
+}
+
+/** Listas de blocos de anúncio e de afiliados, conferidas item a item. */
+function errosDasListas(cfg) {
   const erros = [];
-  const avisos = [];
-  const texto = v => typeof v === 'string';
-  if (!texto(cfg.nome) || !cfg.nome.trim() || /[<>]/.test(cfg.nome)) erros.push('nome: texto obrigatório, sem < ou >');
-  if (!texto(cfg.baseUrl) || !RE_BASE_URL.test(cfg.baseUrl))
-    erros.push('baseUrl: precisa começar com https:// e ter só letras minúsculas, números, ponto, hífen e barras');
-  if (!texto(cfg.basePath) || !RE_BASE_PATH.test(cfg.basePath)) erros.push('basePath: vazio ou no formato /pasta');
-  if (
-    texto(cfg.baseUrl) &&
-    texto(cfg.basePath) &&
-    RE_BASE_URL.test(cfg.baseUrl) &&
-    new URL(cfg.baseUrl).pathname.replace(/\/$/, '') !== cfg.basePath
-  )
-    erros.push('basePath precisa ser igual ao caminho de baseUrl');
-  if (cfg.emailContato && (!texto(cfg.emailContato) || !RE_EMAIL.test(cfg.emailContato)))
-    erros.push('emailContato: e-mail inválido');
-  if (cfg.adsenseClient && !idAdsenseValido(cfg.adsenseClient))
-    erros.push('adsenseClient: formato esperado ca-pub-0000000000000000');
-  if (cfg.ga4Id && !idGa4Valido(cfg.ga4Id)) erros.push('ga4Id: formato esperado G-XXXXXXXXXX');
-  if (cfg.pixChave && (!texto(cfg.pixChave) || cfg.pixChave.length > 140 || /[\u0000-\u001f<>]/.test(cfg.pixChave)))
-    erros.push('pixChave: texto de até 140 caracteres');
   for (const [k, v] of Object.entries(cfg.adsenseSlots || {}))
     if (!/^\d{4,20}$/.test(String(v))) erros.push(`adsenseSlots.${k}: só números`);
   for (const [k, a] of Object.entries(cfg.afiliados || {})) {
@@ -48,7 +58,14 @@ export function validaConfig(cfg) {
       erros.push(`afiliados.${k}: precisa ser um objeto { rotulo, url, descricao, paginas }`);
     else if (!urlHttps(a.url)) erros.push(`afiliados.${k}.url: só endereço https://`);
   }
+  return erros;
+}
+
+/** Confere site.config.json. Lança erro com a lista do que está errado; devolve avisos (não impedem o build). */
+export function validaConfig(cfg) {
+  const erros = [...errosDosCampos(cfg), ...errosDasListas(cfg)];
   if (erros.length) throw new Error('site.config.json inválido:\n - ' + erros.join('\n - '));
+  const avisos = [];
   if (!cfg.emailContato) {
     avisos.push(
       'emailContato está vazio. A Política de Privacidade fica sem canal de contato do controlador (LGPD, art. 41) e o security.txt não é gerado.'

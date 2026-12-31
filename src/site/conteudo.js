@@ -24,15 +24,17 @@ export function avalia(texto, contexto, origem = '') {
   return texto.replace(/\{\{(!?)([\s\S]*?)\}\}/g, (_, exec, codigo) => {
     try {
       if (exec) {
+        // eslint-disable-next-line no-new-func -- só no build, com texto do próprio repositório
         new Function('ctx', `with (ctx) { ${codigo} }`)(contexto);
         return '';
       }
+      // eslint-disable-next-line no-new-func -- idem
       const valor = new Function('ctx', `with (ctx) { return (${codigo}); }`)(contexto);
       if (valor === undefined || valor === null || (typeof valor === 'number' && Number.isNaN(valor)))
         throw new Error('resultado vazio');
       return String(valor);
     } catch (e) {
-      throw new Error(`Erro na expressão {{${codigo.trim()}}} em ${origem}: ${e.message}`);
+      throw new Error(`Erro na expressão {{${codigo.trim()}}} em ${origem}: ${e.message}`, { cause: e });
     }
   });
 }
