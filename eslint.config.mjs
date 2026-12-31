@@ -1,3 +1,4 @@
+import { defineConfig, globalIgnores } from 'eslint/config';
 import js from '@eslint/js';
 import prettier from 'eslint-config-prettier/flat';
 import globals from 'globals';
@@ -7,10 +8,11 @@ const semImportar = (padroes, motivo) => ({
   'no-restricted-imports': ['error', { patterns: [{ group: padroes, message: motivo }] }],
 });
 
-export default [
-  { ignores: ['**/dist*/**', '**/coverage/**', '**/node_modules/**'] },
+export default defineConfig([
+  globalIgnores(['**/dist*/**', '**/coverage/**']),
   js.configs.recommended,
   {
+    name: 'projeto/base',
     languageOptions: { ecmaVersion: 'latest', sourceType: 'module' },
     linterOptions: { reportUnusedDisableDirectives: 'error' },
     rules: {
@@ -29,10 +31,15 @@ export default [
   },
 
   // Rodam no Node: geração do site, scripts e testes.
-  { files: ['scripts/**', 'src/site/**', 'test/**', '*.mjs'], languageOptions: { globals: globals.node } },
+  {
+    name: 'projeto/node',
+    files: ['scripts/**', 'src/site/**', 'test/**', '*.mjs'],
+    languageOptions: { globals: globals.node },
+  },
 
   // Contas puras: rodam no build, nos testes e no navegador. Por isso não têm global de Node nem de navegador.
   {
+    name: 'projeto/contas',
     files: ['src/calc/**'],
     rules: {
       'no-console': 'error',
@@ -42,6 +49,7 @@ export default [
 
   // Vai para o navegador.
   {
+    name: 'projeto/navegador',
     files: ['src/ui/**'],
     languageOptions: { globals: globals.browser },
     rules: {
@@ -50,8 +58,12 @@ export default [
     },
   },
 
-  { files: ['test/**'], rules: { 'max-lines': 'off', 'max-lines-per-function': 'off' } },
+  { name: 'projeto/testes', files: ['test/**'], rules: { 'max-lines': 'off', 'max-lines-per-function': 'off' } },
   // Abrem o Chrome: parte do código roda dentro da página (aba.evaluate).
-  { files: ['scripts/e2e.js', 'scripts/og.js', 'test/_dom.js'], languageOptions: { globals: globals.browser } },
+  {
+    name: 'projeto/dentro-do-chrome',
+    files: ['scripts/e2e/**', 'scripts/og.js', 'test/_dom.js'],
+    languageOptions: { globals: globals.browser },
+  },
   prettier,
-];
+]);

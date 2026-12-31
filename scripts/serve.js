@@ -19,45 +19,48 @@ const TIPOS = {
   '.txt': 'text/plain; charset=utf-8',
 };
 
+const informacao = caminho => stat(caminho).catch(() => null);
+
+/** Decide a resposta para um caminho: { codigo, corpo, tipo } ou { para } quando é redirecionamento. */
+async function resolve(url, base, basePath) {
+  let caminho = decodeURIComponent(new URL(url, 'http://localhost').pathname);
+  if (basePath && caminho === basePath) return { para: basePath + '/' };
+  if (basePath && !caminho.startsWith(basePath + '/')) return { codigo: 404, corpo: 'Fora do basePath ' + basePath };
+  caminho = caminho.slice(basePath.length);
+  let arquivo = normalize(join(base, caminho));
+  if (arquivo !== base && !arquivo.startsWith(base + sep)) return { codigo: 403, corpo: 'Proibido' }; // nada de ../
+  let info = await informacao(arquivo);
+  if (info && info.isDirectory()) {
+    if (!caminho.endsWith('/')) return { para: basePath + caminho + '/' };
+    arquivo = join(arquivo, 'index.html');
+    info = await informacao(arquivo);
+  }
+  if (!info || !info.isFile()) {
+    const corpo = await readFile(join(base, '404.html')).catch(() => 'Página não encontrada');
+    return { codigo: 404, corpo, tipo: TIPOS['.html'] };
+  }
+  return { codigo: 200, corpo: await readFile(arquivo), tipo: TIPOS[extname(arquivo)] || 'application/octet-stream' };
+}
+
 /** Sobe o servidor e devolve { url, fecha() }. */
 export function servidor({ pasta, basePath = '', porta = 8101 }) {
   const base = normalize(pasta);
   const srv = createServer(async (req, res) => {
-    const responde = (codigo, corpo, tipo = 'text/plain; charset=utf-8') => {
+    const responde = ({ codigo, corpo, tipo = 'text/plain; charset=utf-8' }) => {
       res.writeHead(codigo, { 'Content-Type': tipo, 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store' });
-      res.end(corpo);
+      res.end(req.method === 'HEAD' && codigo === 200 ? '' : corpo);
     };
     try {
-      if (req.method !== 'GET' && req.method !== 'HEAD') return responde(405, 'Método não permitido');
-      let caminho = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
-      if (basePath && caminho === basePath) {
-        res.writeHead(301, { Location: basePath + '/' });
+      if (req.method !== 'GET' && req.method !== 'HEAD')
+        return responde({ codigo: 405, corpo: 'Método não permitido' });
+      const r = await resolve(req.url, base, basePath);
+      if (r.para) {
+        res.writeHead(301, { Location: r.para });
         return res.end();
       }
-      if (basePath && !caminho.startsWith(basePath + '/')) return responde(404, 'Fora do basePath ' + basePath);
-      caminho = caminho.slice(basePath.length);
-      let arquivo = normalize(join(base, caminho));
-      if (arquivo !== base && !arquivo.startsWith(base + sep)) return responde(403, 'Proibido'); // nada de ../
-      let info = await stat(arquivo).catch(() => null);
-      if (info && info.isDirectory()) {
-        if (!caminho.endsWith('/')) {
-          res.writeHead(301, { Location: basePath + caminho + '/' });
-          return res.end();
-        }
-        arquivo = join(arquivo, 'index.html');
-        info = await stat(arquivo).catch(() => null);
-      }
-      if (!info || !info.isFile()) {
-        const nao = await readFile(join(base, '404.html')).catch(() => 'Página não encontrada');
-        return responde(404, nao, TIPOS['.html']);
-      }
-      responde(
-        200,
-        req.method === 'HEAD' ? '' : await readFile(arquivo),
-        TIPOS[extname(arquivo)] || 'application/octet-stream'
-      );
-    } catch (e) {
-      responde(400, 'Requisição inválida');
+      responde(r);
+    } catch {
+      responde({ codigo: 400, corpo: 'Requisição inválida' });
     }
   });
   return new Promise((ok, falha) => {

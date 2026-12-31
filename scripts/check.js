@@ -85,7 +85,7 @@ for (const arq of htmls) {
   for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
     try {
       JSON.parse(m[1]);
-    } catch (e) {
+    } catch {
       erro(arq, 'JSON-LD inválido');
     }
   }
