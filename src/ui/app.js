@@ -281,10 +281,10 @@ function iniciaPrivacidade() {
     guarda(CHAVE_PRIVACIDADE, gravaConsentimento(escolha));
     marca(escolha);
     if (faixa) faixa.hidden = true;
-    const aviso = form ? form.querySelector('[data-privacidade-status]') : null;
+    const aviso = form.querySelector('[data-privacidade-status]');
     if (aviso) aviso.textContent = 'Escolha guardada neste aparelho.';
     const revogou = antes && ((antes.anuncios && !escolha.anuncios) || (antes.estatisticas && !escolha.estatisticas));
-    if (revogou || (servicosLigados && antes)) {
+    if (revogou || servicosLigados) {
       // não dá para "descarregar" um script: apaga os cookies e recarrega a página sem ele
       apagaCookiesDeTerceiros();
       location.reload();
@@ -296,7 +296,7 @@ function iniciaPrivacidade() {
   for (const f of formularios) {
     f.addEventListener('submit', (ev) => ev.preventDefault());
     f.addEventListener('click', (ev) => {
-      const acao = ev.target && ev.target.dataset ? ev.target.dataset.acao : undefined;
+      const { acao } = ev.target.dataset;
       if (acao === 'recusar') decide({ anuncios: false, estatisticas: false }, f);
       else if (acao === 'aceitar') decide({ anuncios: !!cfg.ads, estatisticas: !!cfg.ga }, f);
       else if (acao === 'salvar') decide({ anuncios: !!(f.elements.anuncios && f.elements.anuncios.checked), estatisticas: !!(f.elements.estatisticas && f.elements.estatisticas.checked) }, f);

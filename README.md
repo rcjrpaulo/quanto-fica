@@ -32,8 +32,9 @@ Hoje são 538 páginas de conteúdo, mais os redirecionamentos dos endereços co
 Precisa de Node 22 ou mais novo.
 
 ```bash
-npm ci            # instala a única dependência (puppeteer-core, só para testes e imagens)
+npm ci            # instala as dependências de desenvolvimento (testes, cobertura e imagens)
 npm test          # testes unitários (contas feitas à mão, limites de faixa, segurança)
+npm run coverage  # os mesmos testes, medindo a cobertura: falha abaixo de 99%
 npm run build     # gera o site em dist/
 npm run check     # confere links, SEO, CSP e que nada aponta para terceiros
 npm run serve     # abre em http://localhost:8101/quanto-fica/
@@ -120,7 +121,7 @@ Em janeiro, quando saírem a portaria do INSS e a tabela do seguro-desemprego:
 2. Atualize `inss.faixas` e `inss.teto` (portaria interministerial MPS/MF), `seguroDesemprego` (Ministério do Trabalho), `salarioFamilia` e, se mudar, `irrf` e `mei`.
 3. Em cada seção atualizada, troque `"provisorio": true` por `false`, apague a `notaProvisorio` e ajuste a `fonte` (nome e URL oficial). Quando nenhuma seção for provisória, troque também o `provisorio` do topo.
 4. Atualize `conferidoEm`.
-5. Rode `npm test && npm run build && npm run check`. Se algum teste de 2027 falhar, é porque o número esperado veio da tabela provisória: refaça a conta à mão e ajuste o valor esperado no teste.
+5. Rode `npm test && npm run build && npm run check`. As contas de 2027 dos testes usam uma cópia congelada da tabela provisória (`test/fixtures/tabela-2027-provisoria.json`), então atualizar `data/tabelas/2027.json` não quebra teste; o que é conferido na tabela nova é a coerência entre as faixas.
 
 Para abrir um ano novo, copie o arquivo do ano anterior para `data/tabelas/<ano novo>.json`, mude `ano`, marque como provisório o que ainda não saiu e atualize o salário mínimo. O site passa a usar a tabela do ano corrente sozinho (pela data do build, que roda todo dia) e o visitante pode trocar o ano em qualquer calculadora.
 

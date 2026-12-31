@@ -128,7 +128,7 @@ export function blocoIrrf(ir, t, o = {}) {
     } else if (ir.reducao.tipo === 'parcial') {
       h += `<p class="conta"><span>Redução: ${brl(r.constante)} − (${num(r.coeficiente, 6)} × ${brl(ir.rendimento)})</span> <b>= ${brl(ir.reducao.teorica)}</b></p>`;
       h += nota(`<strong>Redução parcial da Lei 15.270/2025:</strong> rendimento entre ${brl(r.limiteIsencao)} e ${brl(r.limiteParcial)} tem um abatimento que vai diminuindo até zerar. Imposto final: ${brl(ir.impostoAntesDaReducao)} − ${brl(ir.reducao.valor)} = <strong>${brl(ir.valor)}</strong>.`, 'destaque');
-    } else if (o.semReducao) {
+    } else if (ir.rendimento <= r.limiteParcial) {
       h += nota('Neste cálculo a redução da Lei 15.270/2025 não foi aplicada.');
     } else {
       h += nota(`Rendimento acima de ${brl(r.limiteParcial)} não tem a redução da Lei 15.270/2025: vale o imposto cheio da tabela.`);

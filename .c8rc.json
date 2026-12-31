@@ -1,0 +1,7 @@
+{
+  "//": "Medimos tudo o que vai para o navegador (src/) e o que gera e confere o site (scripts/), inclusive arquivo que nenhum teste carrega. Fora da conta: e2e.js (é o próprio teste de ponta a ponta), serve.js (servidor local de desenvolvimento), og.js e _chrome.js (imagens, dependem do Chrome instalado).",
+  "all": true,
+  "include": ["src/**/*.js", "scripts/**/*.js"],
+  "exclude": ["scripts/e2e.js", "scripts/serve.js", "scripts/og.js", "scripts/_chrome.js"],
+  "reporter": ["text", "html"]
+}

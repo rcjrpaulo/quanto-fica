@@ -9,12 +9,6 @@ export function arred(x, casas = 2) {
   return r === 0 ? 0 : sinal * r;
 }
 
-/** Trunca em N casas (usado onde a regra oficial despreza frações). */
-export function trunca(x, casas = 2) {
-  const f = 10 ** casas;
-  return Math.floor(Number((x * f).toFixed(6))) / f;
-}
-
 function milhar(inteiro) {
   return String(inteiro).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 }

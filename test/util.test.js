@@ -65,8 +65,8 @@ test('jornada e divisor mudam em 16/12 (EC 141/2026)', () => {
   assert.equal(jornadaVigente(t27, '2027-12-16').divisorMensal, 200);
 });
 
-test('tabelas: consistência interna dos dois anos', () => {
-  for (const t of [t26, t27]) {
+test('tabelas: consistência interna de todos os anos publicados no site', () => {
+  for (const t of Object.values(tabelas)) {
     assert.equal(t.inss.faixas[0].ate, t.salarioMinimo.mensal, 'primeira faixa do INSS = salário mínimo');
     assert.equal(t.inss.faixas.at(-1).ate, t.inss.teto, 'última faixa do INSS = teto');
     assert.equal(t.seguroDesemprego.minimo, t.salarioMinimo.mensal);

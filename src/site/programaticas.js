@@ -16,7 +16,7 @@ export const VALORES_SALARIO = [...faixa(1800, 15000, 100), ...faixa(15500, 3000
 export const VALORES_500 = faixa(2000, 30000, 500);
 export const GRADE_RESCISAO = { salarios: [2000, 2500, 3000, 3500, 4000, 5000, 6000, 8000, 10000], anos: [1, 2, 3, 5, 10] };
 
-const junta = (itens) => (itens.length <= 1 ? itens.join('') : itens.slice(0, -1).join('; ') + '; e ' + itens[itens.length - 1]);
+const junta = (itens) => itens.slice(0, -1).join('; ') + '; e ' + itens[itens.length - 1];
 const entradas = (valores, t) => [{ slug: 'salario-minimo', valor: t.salarioMinimo.mensal, minimo: true }, ...valores.map((v) => ({ slug: String(v), valor: v, minimo: false }))];
 const rot = (e) => (e.minimo ? 'um salário mínimo' : brlCurto(e.valor));
 const rotCurto = (e) => (e.minimo ? `salário mínimo (${brl(e.valor)})` : brlCurto(e.valor));
@@ -38,7 +38,7 @@ ${o.corpo}
 <p class="estimativa">${AVISO_ESTIMATIVA}</p>
 ${site.anuncio('programatica')}
 ${faqHtml(o.faq)}
-${o.relacionadas ? `<section class="secao"><h2>Faça a conta com os seus dados</h2>${cartoesCalculadoras(site, o.relacionadas)}</section>` : ''}
+<section class="secao"><h2>Faça a conta com os seus dados</h2>${cartoesCalculadoras(site, o.relacionadas)}</section>
 ${fontesHtml(o.t, o.fontes || ['salarioMinimo', 'inss', 'irrf'])}`;
   return {
     caminho: o.caminho,
@@ -268,7 +268,7 @@ function paginaDecimo(site, e, i, lista, t) {
   const faq = [
     { pergunta: `Qual o valor do 13º de quem ganha ${v} em ${t.ano}?`, resposta: `Trabalhando o ano inteiro, o 13º bruto é de ${brl(r.bruto)} e o líquido de ${brl(r.liquido)}: ${brl(r.primeira)} na 1ª parcela e ${brl(r.segunda)} na 2ª, já com os descontos de INSS (${brl(r.inss.valor)})${r.irrf.valor > 0 ? ` e IR (${brl(r.irrf.valor)})` : ''}.` },
     { pergunta: `Quando o 13º é pago?`, resposta: `A 1ª parcela deve ser paga entre 1º de fevereiro e 30 de novembro; a 2ª, até 20 de dezembro. Quem pede em janeiro pode receber a 1ª parcela junto com as férias.` },
-    { pergunta: `Por que a 2ª parcela de quem ganha ${v} é ${r.segunda < r.primeira ? 'menor' : 'igual'} à primeira?`, resposta: r.segunda < r.primeira ? `Porque todos os descontos caem na 2ª parcela. A 1ª é metade do bruto (${brl(r.primeira)}), sem desconto; na 2ª saem o INSS de ${brl(r.inss.valor)}${r.irrf.valor > 0 ? ` e o IR de ${brl(r.irrf.valor)}` : ''}, calculados sobre o 13º inteiro.` : `Neste valor as duas parcelas ficam iguais porque não há desconto.` },
+    { pergunta: `Por que a 2ª parcela de quem ganha ${v} é menor à primeira?`, resposta: `Porque todos os descontos caem na 2ª parcela. A 1ª é metade do bruto (${brl(r.primeira)}), sem desconto; na 2ª saem o INSS de ${brl(r.inss.valor)}${r.irrf.valor > 0 ? ` e o IR de ${brl(r.irrf.valor)}` : ''}, calculados sobre o 13º inteiro.` },
     { pergunta: `Trabalhei só parte do ano. Quanto recebo?`, resposta: `O 13º é proporcional: 1/12 do salário para cada mês em que você trabalhou 15 dias ou mais. Com 6 meses, por exemplo, o bruto é de ${brl(decimoTerceiro({ salario: e.valor, meses: 6 }, t).bruto)}.` },
   ];
   const corpo = `<section class="resultado" aria-label="Conta completa">${mostraDecimo(r, t)}</section>
@@ -343,7 +343,7 @@ ${recibo('20 dias de descanso + 10 dias vendidos', [
   ['Imposto de Renda', brl(venda.irrf.valor), { tipo: 'menos' }],
   ['Líquido a receber', brl(venda.liquido), { tipo: 'total' }],
 ])}
-<p>O recibo fica ${brl(Math.abs(difVenda))} ${difVenda >= 0 ? 'maior' : 'menor'} que o das férias de 30 dias, porque os descontos incidem só sobre os 20 dias de descanso. E os 10 dias vendidos são trabalhados e pagos normalmente no salário do mês.</p></section>
+<p>O recibo fica ${brl(difVenda)} maior que o das férias de 30 dias, porque os descontos incidem só sobre os 20 dias de descanso. E os 10 dias vendidos são trabalhados e pagos normalmente no salário do mês.</p></section>
 <section class="secao prosa"><h2>Férias em períodos menores</h2>
 <p>As férias podem ser divididas em até três períodos, se você concordar: um deles com pelo menos 14 dias e os outros com no mínimo 5 dias cada. Valor de cada período para salário de ${brl(e.valor)}:</p>
 ${tabela(['Período', 'Férias', '1/3', 'INSS', 'IR', 'Líquido'], porDias, { rotulo: 'Férias por número de dias' })}

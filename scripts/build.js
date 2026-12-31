@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import * as calc from '../src/calc/index.js';
 import * as render from '../src/ui/render.js';
-import { CALCULADORAS, resultadoHtml, valoresPadrao, lerValores } from '../src/ui/calculadoras.js';
+import { CALCULADORAS } from '../src/ui/calculadoras.js';
 import { criaSite, LOGO } from '../src/site/layout.js';
 import { lerPasta } from '../src/site/conteudo.js';
 import { paginaInicio, paginaIndiceCalculadoras, paginaCalculadora, paginasGuias, paginasInstitucionais, paginaTabelas } from '../src/site/paginas.js';
@@ -38,11 +38,11 @@ const MODULOS = [
   'ui/render.js', 'ui/seguro.js', 'ui/calculadoras.js', 'ui/app.js',
 ];
 
-export function empacota() {
+export function empacota(modulos = MODULOS, leModulo = (m) => ler('src/' + m)) {
   const nomes = new Map();
   let saida = `/* ${cfg.nome} — gerado por scripts/build.js; não edite. */\n(function(){"use strict";\nconst TABELAS=${JSON.stringify(tabelas)};\n`;
-  for (const m of MODULOS) {
-    let codigo = ler('src/' + m);
+  for (const m of modulos) {
+    let codigo = leModulo(m);
     codigo = codigo.replace(/^import\s[\s\S]*?from\s+['"][^'"]+['"];?[ \t]*$/gm, '');
     codigo = codigo.replace(/^export\s+\{[^}]*\};?[ \t]*$/gm, '');
     codigo = codigo.replace(/^export\s+(?=(async\s+)?(function|const|let|class)\s)/gm, '');
@@ -55,6 +55,33 @@ export function empacota() {
     saida += `// ${m}\n${codigo}\n`;
   }
   return saida + '})();\n';
+}
+
+/** Toda calculadora precisa do seu texto em conteudo/calculadoras. */
+export function confereConteudos(conteudos) {
+  for (const slug of Object.keys(CALCULADORAS)) if (!conteudos[slug]) throw new Error(`Falta o arquivo conteudo/calculadoras/${slug}.html`);
+}
+
+/** Duas páginas não podem disputar o mesmo endereço. */
+export function confereCaminhos(paginas) {
+  const vistos = new Set();
+  for (const p of paginas) {
+    if (vistos.has(p.caminho)) throw new Error('Caminho repetido: ' + p.caminho);
+    vistos.add(p.caminho);
+  }
+}
+
+/** Copia as imagens prontas e devolve um aviso para cada imagem obrigatória que faltar. */
+export function copiaImagens(pasta, destino) {
+  if (existsSync(pasta)) for (const arq of readdirSync(pasta)) copyFileSync(join(pasta, arq), join(destino, arq));
+  return ['og.png', 'favicon.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png']
+    .filter((arq) => !existsSync(join(destino, arq)))
+    .map((arq) => `AVISO: falta src/assets/${arq} (rode "npm run og" para gerar).`);
+}
+
+export function avisosDeTextoCurto(paginas) {
+  const magras = paginas.filter((p) => p.palavras !== undefined && p.palavras < 250);
+  return magras.length ? [`AVISO: ${magras.length} página(s) com menos de 250 palavras de texto: ${magras.slice(0, 5).map((p) => p.caminho).join(', ')}`] : [];
 }
 
 const hash = (s) => createHash('sha256').update(s).digest('hex').slice(0, 10);
@@ -70,10 +97,6 @@ function principal() {
   writeFileSync(join(dist, 'assets/site.css'), css);
 
   const site = criaSite(cfg, ctx, { js: hash(js), css: hash(css) });
-  const padrao = (slug, extra = {}, anoTabela = ano) => {
-    const tb = tabelas[anoTabela];
-    return { ...valoresPadrao(CALCULADORAS[slug], { t: tb, hoje, base: site.base, tabelas }), ...extra };
-  };
   // contexto disponível nas expressões {{ }} dos arquivos de conteúdo
   site.contexto = () => ({
     ...calc,
@@ -88,13 +111,6 @@ function principal() {
     site,
     v: {},
     link: (p) => site.url(p),
-    /** Resultado completo de uma calculadora, em HTML, com os valores informados (texto, como no formulário). */
-    exemplo: (slug, cru = {}, anoTabela = ano) => `<div class="resultado">${resultadoHtml(slug, padrao(slug, cru, anoTabela), tabelas[anoTabela], { t: tabelas[anoTabela], hoje, base: site.base, tabelas })}</div>`,
-    /** Resultado bruto (objeto) de uma calculadora, para citar números no texto. */
-    conta: (slug, cru = {}, anoTabela = ano) => {
-      const def = CALCULADORAS[slug];
-      return def.calcular(lerValores(def, padrao(slug, cru, anoTabela)), tabelas[anoTabela], { t: tabelas[anoTabela], hoje });
-    },
   });
 
   const guiasCrus = lerPasta(join(raiz, 'conteudo/guias'));
@@ -104,8 +120,8 @@ function principal() {
   const paginas = [];
   paginas.push(paginaInicio(site, guias));
   paginas.push(paginaIndiceCalculadoras(site));
+  confereConteudos(conteudos);
   for (const slug of Object.keys(CALCULADORAS)) {
-    if (!conteudos[slug]) throw new Error(`Falta o arquivo conteudo/calculadoras/${slug}.html`);
     paginas.push(paginaCalculadora(site, slug, conteudos[slug], extrasCalculadora(site, slug), guias));
   }
   paginas.push(...pgGuias);
@@ -114,10 +130,8 @@ function principal() {
   paginas.push(...paginasProgramaticas(site));
 
   // grava as páginas
-  const vistos = new Set();
+  confereCaminhos(paginas);
   for (const p of paginas) {
-    if (vistos.has(p.caminho)) throw new Error('Caminho repetido: ' + p.caminho);
-    vistos.add(p.caminho);
     const pasta = join(dist, p.caminho);
     mkdirSync(pasta, { recursive: true });
     writeFileSync(join(pasta, 'index.html'), p.html);
@@ -166,11 +180,7 @@ function principal() {
     ),
   );
   writeFileSync(join(dist, 'favicon.svg'), LOGO.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replace(' aria-hidden="true" focusable="false"', ''));
-  const pastaImg = join(raiz, 'src/assets');
-  if (existsSync(pastaImg)) for (const arq of readdirSync(pastaImg)) copyFileSync(join(pastaImg, arq), join(dist, arq));
-  for (const obrigatorio of ['og.png', 'favicon.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png']) {
-    if (!existsSync(join(dist, obrigatorio))) console.warn(`AVISO: falta src/assets/${obrigatorio} (rode "npm run og" para gerar).`);
-  }
+  for (const aviso of copiaImagens(join(raiz, 'src/assets'), dist)) console.warn(aviso);
   writeFileSync(join(dist, '.nojekyll'), '');
   // segurança: cabeçalhos para hospedagens que aceitam _headers e canal para avisos de falha
   writeFileSync(join(dist, '_headers'), arquivoHeaders(cfg));
@@ -181,7 +191,6 @@ function principal() {
   }
 
   const stubs = paginas.filter((p) => p.redireciona).length;
-  const magras = paginas.filter((p) => p.palavras !== undefined && p.palavras < 250);
   console.log(`Data usada: ${hoje} · tabela vigente: ${ano}${t.provisorio ? ' (parte provisória)' : ''}`);
   console.log(`${paginas.length - stubs} páginas de conteúdo + ${stubs} redirecionamentos + 404 em ${Date.now() - inicio} ms`);
   console.log(`No sitemap: ${indexaveis.length} · app.js ${(js.length / 1024).toFixed(1)} KB · site.css ${(css.length / 1024).toFixed(1)} KB`);
@@ -189,7 +198,7 @@ function principal() {
     const linha = '!'.repeat(78);
     console.warn(`\n${linha}\n${avisosConfig.map((a) => 'ATENÇÃO (LGPD): ' + a).join('\n')}\n${linha}\n`);
   }
-  if (magras.length) console.warn(`AVISO: ${magras.length} página(s) com menos de 250 palavras de texto: ${magras.slice(0, 5).map((p) => p.caminho).join(', ')}`);
+  for (const aviso of avisosDeTextoCurto(paginas)) console.warn(aviso);
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) principal();

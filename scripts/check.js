@@ -29,7 +29,7 @@ function lista(pasta) {
 const arquivos = lista(dist);
 const htmls = arquivos.filter((a) => a.endsWith('.html'));
 const erros = [];
-const erro = (arq, msg) => erros.push(`${arq.replace(dist, '') || '/'}: ${msg}`);
+const erro = (arq, msg) => erros.push(`${arq.replace(dist, '')}: ${msg}`);
 const ids = new Map(); // arquivo -> Set de ids (para conferir âncoras)
 const idsDe = (arq) => {
   if (!ids.has(arq)) ids.set(arq, new Set([...readFileSync(arq, 'utf8').matchAll(/\sid="([^"]+)"/g)].map((m) => m[1])));

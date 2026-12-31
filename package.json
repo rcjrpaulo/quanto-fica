@@ -9,13 +9,16 @@
   },
   "scripts": {
     "build": "node scripts/build.js",
-    "test": "node --test \"test/*.test.js\"",
+    "test": "node --test --test-concurrency=3 \"test/*.test.js\"",
+    "coverage": "c8 --check-coverage --lines 99 --statements 99 --functions 99 --branches 99 npm test",
     "check": "node scripts/check.js",
     "serve": "node scripts/serve.js",
     "e2e": "node scripts/e2e.js",
     "og": "node scripts/og.js"
   },
   "devDependencies": {
+    "c8": "12.0.0",
+    "jsdom": "31.3.0",
     "puppeteer-core": "26.3.0"
   }
 }
