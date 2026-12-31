@@ -1,0 +1,11 @@
+# Conteúdo e dados: quem escreve decide a quebra de linha, e o build lê esses arquivos
+conteudo/
+data/
+test/fixtures/
+*.md
+*.html
+
+# Gerados
+dist*/
+coverage/
+package-lock.json
