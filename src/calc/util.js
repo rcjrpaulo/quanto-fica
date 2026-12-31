@@ -36,7 +36,7 @@ export function brlCurto(x) {
 export function pct(x, casas) {
   const v = (Number(x) || 0) * 100;
   if (casas !== undefined) return num(v, casas) + '%';
-  let s = arred(v, 4).toFixed(4).replace(/0+$/, '').replace(/\.$/, '');
+  const s = arred(v, 4).toFixed(4).replace(/0+$/, '').replace(/\.$/, '');
   return s.replace('.', ',') + '%';
 }
 

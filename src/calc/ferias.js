@@ -17,7 +17,7 @@ export function ferias(e, t) {
   let dias = e.dias === undefined || e.dias === null || e.dias === '' ? tr.diasFerias : Math.floor(naoNeg(e.dias));
   dias = Math.min(tr.diasFerias, Math.max(0, dias));
   const maxAbono = Math.floor(tr.diasFerias / tr.divisorAbonoFerias);
-  let abonoDias = Math.min(maxAbono, Math.max(0, Math.floor(naoNeg(e.abonoDias))));
+  const abonoDias = Math.min(maxAbono, Math.max(0, Math.floor(naoNeg(e.abonoDias))));
   if (dias + abonoDias > tr.diasFerias) dias = tr.diasFerias - abonoDias;
   const pensao = naoNeg(e.pensao);
 
