@@ -1,10 +1,22 @@
 # Quanto Fica
 
+**Acesse o site: [rcjrpaulo.github.io/quanto-fica](https://rcjrpaulo.github.io/quanto-fica/)**
+
 Site de calculadoras trabalhistas e financeiras para o Brasil: salário líquido, rescisão, férias, 13º, hora extra, FGTS, seguro-desemprego, INSS, Imposto de Renda na fonte, CLT x PJ, MEI, juros compostos, financiamento (Price x SAC), reajuste e valor da hora.
 
 O que ele tem de diferente: a conta aparece passo a passo (cada faixa do INSS e do IR), usa a tabela do ano certo, cita a fonte oficial, não pede cadastro e não envia nada do que você digita para lugar nenhum.
 
 É um site 100% estático. Não tem servidor, banco de dados nem login.
+
+## Exemplos
+
+Toque em um print para abrir a página no site.
+
+[![Página inicial](docs/prints/inicio.png)](https://rcjrpaulo.github.io/quanto-fica/)
+
+| [Salário líquido, com a conta](https://rcjrpaulo.github.io/quanto-fica/salario-liquido/) | [Rescisão](https://rcjrpaulo.github.io/quanto-fica/rescisao/) | [Guia: como ler o holerite](https://rcjrpaulo.github.io/quanto-fica/guias/como-ler-o-holerite/) |
+| :---: | :---: | :---: |
+| <a href="https://rcjrpaulo.github.io/quanto-fica/salario-liquido/"><img src="docs/prints/salario-liquido.png" alt="Salário líquido, com a conta" height="360"></a> | <a href="https://rcjrpaulo.github.io/quanto-fica/rescisao/"><img src="docs/prints/rescisao.png" alt="Rescisão" height="360"></a> | <a href="https://rcjrpaulo.github.io/quanto-fica/guias/como-ler-o-holerite/"><img src="docs/prints/guia.png" alt="Guia: como ler o holerite" height="360"></a> |
 
 ## O que o build gera
 
