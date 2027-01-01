@@ -167,6 +167,8 @@ test('public parameters: every field and option has its own and goes there and b
   }
   assert.equal(toParam({ type: 'select', options: [] }, 'x'), 'x');
   assert.equal(fromParam({ type: 'select' }, 'x'), undefined);
+  assert.equal(fromParam({ type: 'select', options: [{ value: '1' }] }, 1), '1', 'a number is read as text');
+  assert.equal(fromParam({ type: 'select' }, null), null, 'nothing to convert');
 });
 
 test('public parameters: the names used by links already shared do not change', () => {
