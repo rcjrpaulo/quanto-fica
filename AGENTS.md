@@ -15,7 +15,7 @@ device are the worst possible defects.
 | `docs/agents/testing.md` | Before writing or changing a test |
 | `docs/agents/content.md` | Before touching `content/` or `data/tables/` |
 | `docs/agents/skills/*.md` | Procedures to plan, implement, review, test and simplify (`/plan`, `/implement`…) |
-| `README.md` | Site configuration, publishing and the January update of the tables |
+| `README.md` | Site configuration, publishing and the January update of the tables (in Portuguese) |
 | `NOTES.md` | Official sources of each rule, decisions and what is still provisional |
 
 ## Absolute restrictions
@@ -35,10 +35,10 @@ device are the worst possible defects.
 
 ## Language
 
-Code, comments, tests, docs and commits in English. Everything the visitor reads is in Portuguese: texts, labels,
-messages, `aria-label`, titles, notes and source names in `data/tables/`. Addresses, anchors, link parameters and the
-file names in `content/` (they become the address) stay in Portuguese too. Labor terms without an English equivalent
-keep their name (INSS, FGTS, MEI, pró-labore).
+Code, comments, tests, docs and commits in English. The exception is `README.md`, in Portuguese because the project has a
+Portuguese name. Everything the visitor reads is in Portuguese: texts, labels, messages, `aria-label`, titles, notes and
+source names in `data/tables/`. Addresses, anchors, link parameters and the file names in `content/` (they become the
+address) stay in Portuguese too. Labor terms without an English equivalent keep their name (INSS, FGTS, MEI, pró-labore).
 
 ## Stack
 
