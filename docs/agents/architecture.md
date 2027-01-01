@@ -1,65 +1,68 @@
-# Arquitetura
+# Architecture
 
-O mesmo código de conta roda em três lugares: no build (páginas prontas), nos testes e no navegador. É isso que garante
-que o número lido pelo Google é o número que a pessoa vê ao digitar.
+The same calculation code runs in three places: in the build (ready pages), in the tests and in the browser. That is what
+guarantees that the number Google reads is the number the person sees when typing.
 
-## Camadas e sentido das dependências
+## Layers and direction of the dependencies
 
 ```
-data/tabelas ──┐
+data/tables ───┐
                ▼
 src/calc  ◄── src/ui  ◄── src/site  ◄── scripts/build.js
-(contas)     (navegador)  (geração)      conteudo/ entra aqui
+(math)        (browser)   (generation)   content/ comes in here
 ```
 
-A seta aponta para quem é importado. O contrário é barrado pelo ESLint (`no-restricted-imports`).
+The arrow points to what is imported. The opposite is blocked by ESLint (`no-restricted-imports`).
 
-- **`src/calc/`**: recebe valores e a tabela do ano (`t`), devolve objeto com números. Sem data do sistema, sem HTML.
-  Exemplo: `rescisao(e, t)` monta um contexto e soma verbas, descontos e FGTS em funções separadas.
-- **`src/ui/render/`**: transforma o objeto da conta em HTML. `render.js` só reúne os arquivos da pasta.
-- **`src/ui/calculadoras/`**: campos, `calcular` e `mostrar` de cada calculadora. A ordem no site está em `ORDEM`, em
-  `calculadoras.js`.
-- **`src/ui/formulario.js`, `privacidade.js`, `app.js`**: ligação com a página. `guardado.js` isola o localStorage.
-- **`src/site/`**: `criaSite()` devolve o objeto `site` (configuração, endereços, moldura), que toda página recebe.
-  `paginas/` tem as fixas; `programaticas/`, as geradas por valor.
-- **`scripts/`**: tudo o que toca disco, rede ou Chrome.
+- **`src/calc/`**: receives values and the year's table (`t`), returns an object with numbers. No system date, no HTML.
+  Example: `termination(e, t)` builds a context and adds up earnings, deductions and FGTS in separate functions.
+- **`src/ui/render/`**: turns the object of the calculation into HTML. `render.js` only gathers the files of the folder.
+- **`src/ui/calculators/`**: fields, `calculate` and `render` of each calculator. The order on the site is in `ORDER`, in
+  `calculators.js`.
+- **`src/ui/form.js`, `privacy.js`, `app.js`**: connection with the page. `storage.js` isolates localStorage.
+- **`src/ui/params.js`**: each field and option has an internal name in English (`name`, `value`) and a public one in
+  Portuguese (`param`), used in the links and in the form controls. The conversion happens only here.
+- **`src/ui/legacy-storage.js`**: moves what older versions stored (Portuguese keys and fields) to the current format.
+- **`src/site/`**: `createSite()` returns the `site` object (configuration, addresses, frame), which every page receives.
+  `pages/` has the fixed ones; `programmatic/`, the ones generated per amount.
+- **`scripts/`**: everything that touches disk, network or Chrome.
 
-## O empacotador
+## The bundler
 
-`scripts/_empacotador.js` junta os módulos de `src/calc` e `src/ui` num `app.js` com expressões regulares. É pequeno e
-sem dependência, mas tem regras:
+`scripts/_bundler.js` joins the modules of `src/calc` and `src/ui` into one `app.js` with regular expressions. It is small
+and has no dependency, but it has rules:
 
-- `import { a } from '...'` e `export function|const` são as formas aceitas. `export default`, `import * as x`,
-  `import '...'` e apelido (`a as b`) param o build: sumiriam do pacote e só quebrariam no navegador.
-- Todos os módulos dividem um escopo: **nome de primeiro nível não se repete no pacote**, nem entre arquivos distantes.
-- Arquivo novo entra em `MODULOS`, depois dos que ele importa.
+- `import { a } from '...'` and `export function|const` are the accepted forms. `export default`, `import * as x`,
+  `import '...'` and aliases (`a as b`) stop the build: they would vanish from the bundle and only break in the browser.
+- All the modules share one scope: **a top-level name is not repeated in the bundle**, not even between distant files.
+- A new file goes into `MODULES`, after the ones it imports.
 
-`test/empacotador.test.js` confere a lista contra os imports e executa o arquivo juntado numa página.
+`test/bundler.test.js` checks the list against the imports and runs the joined file on a page.
 
-## Onde colocar código novo
+## Where to put new code
 
-| Mudança | Lugar |
+| Change | Place |
 | --- | --- |
-| Valor de lei | `data/tabelas/<ano>.json` |
-| Regra de cálculo | `src/calc/` |
-| Calculadora nova | conta em `src/calc/`, tela em `src/ui/render/`, campos em `src/ui/calculadoras/`, slug em `ORDEM`, texto em `conteudo/calculadoras/` |
-| Página fixa nova | `src/site/paginas/` (ou só `conteudo/paginas/`, se for texto) |
-| Página por valor | `src/site/programaticas/` |
-| Regra sobre entrada externa | `src/ui/seguro.js` |
+| Value set by law | `data/tables/<year>.json` |
+| Calculation rule | `src/calc/` |
+| New calculator | calculation in `src/calc/`, screen in `src/ui/render/`, fields in `src/ui/calculators/`, slug in `ORDER`, text in `content/calculators/` |
+| New fixed page | `src/site/pages/` (or just `content/pages/`, if it is text) |
+| Page per amount | `src/site/programmatic/` |
+| Rule about external input | `src/ui/safe.js` |
 
-## Decisões
+## Decisions
 
-- **Sem framework e sem bundler**: as páginas precisam existir prontas em HTML e o script é pequeno. `NOTAS.md` detalha.
-- **Cobertura com c8**: a cobertura nativa do `node:test` ainda é marcada como experimental no Node 22.
-- **CSP por `<meta>`**: é menos do que um cabeçalho HTTP, mas é o que o GitHub Pages permite.
+- **No framework and no off-the-shelf bundler**: the pages need to exist ready in HTML and the script is small. `NOTES.md` has the details.
+- **Coverage with c8**: the native coverage of `node:test` is still marked as experimental in Node 22.
+- **CSP through `<meta>`**: it is less than an HTTP header, but it is what GitHub Pages allows.
 
-## Referências
+## References
 
 - [Node.js 22: test runner](https://nodejs.org/docs/latest-v22.x/api/test.html)
-- [ESLint: arquivos de configuração](https://eslint.org/docs/latest/use/configure/configuration-files)
-- [MDN: módulos JavaScript](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules)
+- [ESLint: configuration files](https://eslint.org/docs/latest/use/configure/configuration-files)
+- [MDN: JavaScript modules](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules)
 - [web.dev: Core Web Vitals](https://web.dev/articles/vitals)
-- [web.dev: CSP restrita](https://web.dev/articles/strict-csp)
-- [web.dev: teste automático de acessibilidade](https://web.dev/learn/accessibility/test-automated)
-- [GitHub: uso seguro do Actions](https://docs.github.com/en/actions/reference/security/secure-use)
-- [Husky: como usar](https://typicode.github.io/husky/how-to.html)
+- [web.dev: strict CSP](https://web.dev/articles/strict-csp)
+- [web.dev: automated accessibility testing](https://web.dev/learn/accessibility/test-automated)
+- [GitHub: secure use of Actions](https://docs.github.com/en/actions/reference/security/secure-use)
+- [Husky: how to](https://typicode.github.io/husky/how-to.html)

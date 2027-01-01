@@ -1,33 +1,36 @@
-# Testes
+# Tests
 
-| Nível | Onde | O que prova |
+| Level | Where | What it proves |
 | --- | --- | --- |
-| Conta | `salario`, `rescisao`, `outras`, `calculo-ramos`, `util` | valores feitos à mão e limites de cada faixa |
-| Tela em texto | `telas.test.js` | o HTML do resultado diz a coisa certa |
-| Página | `app.test.js`, com `_dom.js` | formulário, localStorage, link, consentimento no jsdom |
-| Pacote | `empacotador.test.js` | o `app.js` juntado está completo e roda |
-| Site gerado | `geracao.test.js`, com `_site.js` | build e check como na linha de comando |
-| Segurança | `seguranca.test.js` | entradas maliciosas, CSP e configuração |
-| Ponta a ponta | `npm run e2e` | Chrome real: mesmo número do módulo, zero requisição a terceiros, CSP ativa |
+| Calculation | `salary`, `termination`, `other-calculations`, `calculation-branches`, `util` | values worked out by hand and limits of each bracket |
+| Screen as text | `screens.test.js` | the HTML of the result says the right thing |
+| Page | `app.test.js`, with `_dom.js` | form, localStorage, link, consent in jsdom |
+| Old data and links | `legacy-storage.test.js` | what older versions stored and the parameters of shared links still work |
+| Bundle | `bundler.test.js` | the joined `app.js` is complete and runs |
+| Generated site | `generation.test.js`, with `_site.js` | build and check as on the command line |
+| Security | `security.test.js` | malicious input, CSP and configuration |
+| End to end | `npm run e2e` | real Chrome: same number as the module, zero third-party requests, active CSP |
 
 ```bash
-npm test                              # tudo
-node --test test/rescisao.test.js     # um arquivo
-npm run coverage                      # relatório em coverage/index.html
+npm test                              # everything
+node --test test/termination.test.js  # one file
+npm run coverage                      # report in coverage/index.html
 ```
 
-## Convenções
+## Conventions
 
-- `test()` direto, sem `describe`. O nome diz a regra e o caso: "acordo do art. 484-A: metade do aviso, multa de 20%".
-- **O valor esperado é calculado à mão** e o comentário mostra a conta. Copiar a saída do código oficializa o erro.
-- Regra com limite é testada no limite e um centavo depois (`parcelaSeguro(2222.17)` e `parcelaSeguro(2222.18)`).
-- Contas de 2027 usam `t27`, a cópia congelada de `test/fixtures/`, e não `data/tabelas/2027.json`, que muda em janeiro.
-- Cada arquivo de teste roda num processo. Teste que grava em disco usa `geraSite('<nome>')` e apaga com `apaga()`.
-- O jsdom não navega nem copia: `_dom.js` troca `location` e `clipboard` por dublês que registram as chamadas.
+- Plain `test()`, without `describe`. The name states the rule and the case: "art. 484-A agreement: half of the notice, 20% penalty".
+- **The expected value is worked out by hand** and the comment shows the math. Copying the output of the code makes the error official.
+- Text the visitor reads is expected in Portuguese, exactly as it appears on the page.
+- A rule with a limit is tested at the limit and one cent after it (`insuranceInstallment(2222.17)` and `insuranceInstallment(2222.18)`).
+- 2027 calculations use `t27`, the frozen copy in `test/fixtures/`, and not `data/tables/2027.json`, which changes in January.
+- Each test file runs in its own process. A test that writes to disk uses `generateSite('<name>')` and erases it with `erase()`.
+- jsdom neither navigates nor copies: `_dom.js` swaps `location` and `clipboard` for stand-ins that record the calls.
+- The fixtures of `legacy-storage.test.js` are literal copies of what older versions wrote. They are never "updated".
 
-## Cobertura
+## Coverage
 
-Mínimo de 99% em linhas, funções, comandos e ramos (`.c8rc.json`), contando arquivo que nenhum teste carrega. Ficam de
-fora o e2e, o servidor local e a geração de imagens; a regra do servidor tem teste próprio em `servidor.test.js`.
+Minimum of 99% in lines, functions, statements and branches (`.c8rc.json`), counting files no test loads. The e2e, the
+local server and the image generation are left out; the rule of the server has its own test in `server.test.js`.
 
-Cobertura mostra o que rodou, não o que foi conferido. Ao mudar uma regra, estrague-a de propósito e veja um teste cair.
+Coverage shows what ran, not what was checked. When changing a rule, break it on purpose and watch a test fail.

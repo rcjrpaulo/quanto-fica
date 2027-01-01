@@ -1,17 +1,19 @@
-# Conteúdo e tabelas
+# Content and tables
 
-## Tabelas (`data/tabelas/<ano>.json`)
+## Tables (`data/tables/<year>.json`)
 
-- Cada seção tem `fonte` com nome e endereço oficial `https://`. O build recusa outro protocolo.
-- `provisorio: true` com `notaProvisorio` faz as páginas mostrarem o aviso. Só vira `false` com a norma publicada.
-- O passo a passo de janeiro está no `README.md`. Depois dele: `npm test && npm run build && npm run check`.
+- Each section has a `source` with a name and an official `https://` address. The build refuses any other protocol.
+- `provisional: true` with `provisionalNote` makes the pages show the notice. It only becomes `false` with the rule published.
+- Keys are in English; notes and source names appear on the pages, so they are in Portuguese.
+- The January step by step is in `README.md`. After it: `npm test && npm run build && npm run check`.
 
-## Textos (`conteudo/`)
+## Texts (`content/`)
 
-- Cabeçalho `chave: valor` entre linhas `---`; corpo em HTML. Campos e exemplo no `README.md`.
-- Número de exemplo é expressão, nunca digitado: `{{ brl(inssEmpregado(5000, t).valor) }}`. Assim ele muda com a tabela.
-- As funções disponíveis são as de `src/calc/index.js` e `src/ui/render.js`, mais `t`, `T(ano)`, `link()` e `site`.
-  Renomear uma delas quebra textos: procure em `conteudo/` antes.
-- Título e descrição são únicos no site, e a descrição tem até 160 caracteres. `npm run check` confere.
-- Página de texto com menos de 250 palavras gera aviso no build.
-- Os guias são assinados por "Equipe Quanto Fica". Não invente autor, depoimento ou estatística.
+- Front matter `key: value` between `---` lines; body in HTML. Fields and an example in `README.md`.
+- The file name becomes the page address: do not rename or translate it.
+- An example number is an expression, never typed: `{{ brl(employeeInss(5000, t).value) }}`. That way it changes with the table.
+- The available functions are those of `src/calc/index.js` and `src/ui/render.js`, plus `t`, `T(year)`, `link()` and `site`.
+  Renaming one of them breaks texts: search `content/` first.
+- Title and description are unique on the site, and the description has up to 160 characters. `npm run check` verifies it.
+- A text page with fewer than 250 words produces a warning in the build.
+- The guides are signed by "Equipe Quanto Fica". Do not invent an author, a testimonial or a statistic.
