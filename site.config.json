@@ -1,10 +1,10 @@
 {
-  "nome": "Quanto Fica",
+  "name": "Quanto Fica",
   "baseUrl": "https://rcjrpaulo.github.io/quanto-fica",
   "basePath": "/quanto-fica",
-  "emailContato": "",
+  "contactEmail": "",
   "adsenseClient": "",
   "ga4Id": "",
-  "afiliados": {},
-  "pixChave": ""
+  "affiliates": {},
+  "pixKey": ""
 }

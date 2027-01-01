@@ -1,0 +1,74 @@
+---
+title: Imposto de Renda na fonte em {{year}}: como funciona e a isenção até R$ 5 mil
+h1: Imposto de Renda na fonte e a isenção para quem ganha até R$ 5 mil
+description: Como o IRRF é calculado no salário em {{year}}: deduções, desconto simplificado, tabela progressiva e a redução da Lei 15.270/2025, que zera o imposto até R$ 5.000 e reduz até R$ 7.350.
+summary: Desde janeiro de 2026, quem ganha até {{ shortBrl(t.irrf.reduction.exemptionLimit) }} por mês não tem IR descontado do salário, e quem ganha até {{ shortBrl(t.irrf.reduction.partialLimit) }} paga menos. Entenda a conta inteira.
+order: 1
+published: 2026-12-30
+updated: 2026-12-30
+related: irrf, salario-liquido, decimo-terceiro, salario-bruto
+guides: como-e-calculado-o-inss, como-ler-o-holerite, clt-ou-pj
+---
+{{! v.r = t.irrf.reduction; v.s = (b, d) => netSalary({ gross: b, dependents: d || 0 }, t); v.a = v.s(4000); v.b = v.s(5000); v.c = v.s(6000); v.d = v.s(7350); v.e = v.s(10000); v.x = v.s(5000.01); v.f = t.inss.brackets; v.ded3 = v.f.reduce((ac, f, i) => (i === 0 ? 0 : ac + v.f[i - 1].upTo * (f.rate - v.f[i - 1].rate)), 0); v.breakEven = Math.floor((t.irrf.simplifiedDeduction + v.ded3) / v.f[3].rate / 10) * 10; }}
+<p>O Imposto de Renda Retido na Fonte (IRRF) é o desconto mensal que a empresa faz no salário e repassa à Receita Federal. Ele funciona como uma antecipação do imposto do ano. Em 2026 a conta ganhou uma etapa nova: a redução criada pela Lei 15.270/2025, que na prática isenta quem ganha até {{ brl(v.r.exemptionLimit) }} por mês.</p>
+
+<h2>As quatro etapas da conta</h2>
+<h3>1. Rendimento tributável</h3>
+<p>É o salário bruto do mês com horas extras, adicionais e comissões. Ficam de fora o que a lei trata como isento, por exemplo vale-transporte, diárias e o FGTS.</p>
+<h3>2. Deduções: dois caminhos</h3>
+<p>Antes de aplicar a tabela, o rendimento é reduzido. A empresa compara dois caminhos e é obrigada a usar o que resultar em menos imposto para você:</p>
+<ul>
+<li><strong>Deduções legais:</strong> o INSS do mês, {{ brl(t.irrf.dependentDeduction) }} por dependente, a pensão alimentícia determinada pela Justiça e a contribuição à previdência complementar da empresa.</li>
+<li><strong>Desconto simplificado:</strong> um valor fixo de {{ brl(t.irrf.simplifiedDeduction) }}, que substitui todas as deduções acima.</li>
+</ul>
+<p>Para quem não tem dependentes, o simplificado ganha enquanto o INSS for menor que {{ brl(t.irrf.simplifiedDeduction) }}, o que acontece até um salário de cerca de {{ shortBrl(v.breakEven) }}.</p>
+<h3>3. Tabela progressiva</h3>
+{{ table(['Base de cálculo mensal', 'Alíquota', 'Parcela a deduzir'], t.irrf.brackets.map((f, i, a) => [i === 0 ? 'até ' + brl(f.upTo) : f.upTo === null ? 'acima de ' + brl(a[i - 1].upTo) : 'de ' + brl(a[i - 1].upTo + 0.01) + ' a ' + brl(f.upTo), f.rate ? pct(f.rate) : 'isento', f.deduction ? brl(f.deduction) : '—']), { label: 'Tabela progressiva mensal' }) }}
+<p>Imposto = base × alíquota − parcela a deduzir. A parcela a deduzir existe porque o imposto é progressivo: a alíquota mais alta só vale para a parte da base que passa do limite da faixa anterior.</p>
+<h3>4. Redução da Lei 15.270/2025</h3>
+<p>Calculado o imposto pela tabela, aplica-se a redução, que depende do <strong>rendimento tributável do mês</strong> (o bruto, antes das deduções):</p>
+<ul>
+<li><strong>Até {{ brl(v.r.exemptionLimit) }}:</strong> redução de até {{ brl(v.r.maxReduction) }}, que é o imposto máximo possível nessa faixa. Resultado: IR zero.</li>
+<li><strong>De {{ brl(v.r.exemptionLimit + 0.01) }} a {{ brl(v.r.partialLimit) }}:</strong> redução de {{ brl(v.r.constant) }} − ({{ num(v.r.coefficient, 6) }} × rendimento). Ela começa em {{ brl(v.r.maxReduction) }} e vai caindo até zerar em {{ brl(v.r.partialLimit) }}.</li>
+<li><strong>Acima de {{ brl(v.r.partialLimit) }}:</strong> não há redução. Vale o imposto da tabela.</li>
+</ul>
+<p>A tabela progressiva em si não mudou. A lei criou um abatimento por cima dela, para não beneficiar também as rendas altas.</p>
+
+<h2>Cinco salários, cinco resultados</h2>
+{{ table(['Salário bruto', 'INSS', 'IR pela tabela', 'Redução', 'IR final', 'Líquido'], [v.a, v.b, v.c, v.d, v.e].map((x) => [brl(x.gross), brl(x.inss.value), brl(x.irrf.taxBeforeReduction), x.irrf.reduction.value ? brl(x.irrf.reduction.value) : '—', brl(x.irrf.value), brl(x.net)]), { label: 'Exemplos de IR na fonte em ' + year, caption: 'Sem dependentes, tabela de ' + year }) }}
+<p>Olhe o caso de {{ brl(6000) }} com calma. O INSS é de {{ brl(v.c.inss.value) }}, maior que o desconto simplificado, então valem as deduções legais: base de {{ brl(v.c.irrf.base) }}. Pela tabela, {{ brl(v.c.irrf.base) }} × {{ pct(v.c.irrf.rate) }} − {{ brl(v.c.irrf.deduction) }} = {{ brl(v.c.irrf.taxBeforeReduction) }}. A redução é {{ brl(v.r.constant) }} − ({{ num(v.r.coefficient, 6) }} × {{ brl(6000) }}) = {{ brl(v.c.irrf.reduction.value) }}. Imposto final: <strong>{{ brl(v.c.irrf.value) }}</strong>.</p>
+
+<h2>O que acontece logo depois dos R$ 5 mil</h2>
+<p>Não existe um "degrau" em que ganhar um real a mais faz o líquido cair. Com {{ brl(5000.01) }}, o IR é de {{ brl(v.x.irrf.value) }}. Mas a faixa entre {{ brl(v.r.exemptionLimit) }} e {{ brl(v.r.partialLimit) }} tem um efeito que vale conhecer: como a redução diminui à medida que o salário sobe, cada real de aumento rende menos. De {{ brl(5000) }} para {{ brl(6000) }}, o bruto sobe {{ brl(1000) }} e o líquido sobe {{ brl(v.c.net - v.b.net) }}. Quem negocia aumento nessa faixa deve fazer a conta pelo líquido.</p>
+
+<h2>Dependentes</h2>
+<p>Cada dependente reduz a base em {{ brl(t.irrf.dependentDeduction) }}. Para {{ brl(6000) }}, um dependente baixa o IR de {{ brl(v.c.irrf.value) }} para {{ brl(v.s(6000, 1).irrf.value) }}. Até {{ brl(v.r.exemptionLimit) }}, os dependentes não mudam nada no desconto mensal, porque o imposto já é zero.</p>
+
+<h2>13º, férias e participação nos lucros</h2>
+<ul>
+<li><strong>13º salário:</strong> tem imposto calculado em separado, exclusivo na fonte, e a redução se aplica olhando para o valor do próprio 13º.</li>
+<li><strong>Férias:</strong> o valor das férias com o terço também é tributado em separado do salário do mês, pela tabela mensal. Os sistemas de folha aplicam a redução da mesma forma; a Receita não publicou orientação específica sobre esse ponto, e nossa calculadora segue essa leitura.</li>
+<li><strong>PLR:</strong> usa uma tabela anual própria e não entra nesta conta.</li>
+</ul>
+
+<h2>E na declaração anual?</h2>
+<p>A lei criou uma regra parecida para o ajuste anual: imposto zero para quem teve até {{ shortBrl(t.irrf.annualReduction.exemptionLimit) }} de rendimentos tributáveis no ano e redução parcial até {{ shortBrl(t.irrf.annualReduction.partialLimit) }}, valendo a partir da declaração de 2027, referente a 2026. Dois avisos:</p>
+<ul>
+<li><strong>Isenção na fonte não é dispensa de declarar.</strong> A obrigação de entregar a declaração segue regras próprias, divulgadas pela Receita a cada ano.</li>
+<li><strong>Duas fontes de renda:</strong> cada empresa aplica a redução olhando só para o que ela paga. Quem recebe {{ shortBrl(4000) }} de um emprego e {{ shortBrl(4000) }} de outro não tem imposto retido em nenhum, mas a soma passa do limite, e a diferença aparece como imposto a pagar na declaração.</li>
+</ul>
+
+<h2>Quem paga a conta</h2>
+<p>Para compensar a perda de arrecadação, a mesma lei criou a retenção de {{ pct(t.irrf.dividends.rate) }} sobre lucros e dividendos acima de {{ shortBrl(t.irrf.dividends.monthlyLimit) }} por mês pagos por uma mesma empresa a uma mesma pessoa, e uma tributação mínima para rendas anuais acima de R$ 600 mil. Isso interessa a quem é PJ: veja o guia <a href="{{ link('/guias/clt-ou-pj/') }}">CLT ou PJ</a>.</p>
+
+<section class="faq">
+<h2>Perguntas frequentes</h2>
+<h3>Quem ganha exatamente R$ 5.000 paga Imposto de Renda?</h3>
+<p>Não. Com {{ brl(5000) }} de salário bruto, o imposto pela tabela seria de {{ brl(v.b.irrf.taxBeforeReduction) }}, e a redução zera esse valor. O líquido é de {{ brl(v.b.net) }}, só com o desconto do INSS.</p>
+<h3>O limite de R$ 5.000 é do salário bruto ou do líquido?</h3>
+<p>Do rendimento tributável bruto do mês, antes de descontar INSS, dependentes ou o desconto simplificado.</p>
+<h3>Hora extra pode me tirar da isenção?</h3>
+<p>Pode, naquele mês. A redução olha o rendimento tributável de cada mês. Se o salário com as horas extras passar de {{ brl(v.r.exemptionLimit) }}, haverá algum imposto, calculado com a redução parcial.</p>
+<h3>Aposentado do INSS tem a mesma redução?</h3>
+<p>Sim. A regra vale para rendimentos tributáveis em geral, incluindo aposentadorias e pensões. Quem tem 65 anos ou mais ainda conta com a parcela isenta adicional própria dessa idade.</p>
+</section>

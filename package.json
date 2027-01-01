@@ -2,7 +2,7 @@
   "name": "quanto-fica",
   "version": "1.0.0",
   "private": true,
-  "description": "Quanto Fica — calculadoras trabalhistas e financeiras com a conta explicada passo a passo",
+  "description": "Quanto Fica ('how much is left') — Brazilian labor and finance calculators that explain the math step by step",
   "type": "module",
   "engines": {
     "node": ">=22.22.1"

@@ -1,10 +1,10 @@
-// Transforma o resultado dos módulos de cálculo em HTML. Roda igual no build (páginas estáticas)
-// e no navegador (resultado ao vivo), então o que o Google lê é o mesmo que a pessoa vê.
-// Este arquivo só reúne: cada assunto mora em src/ui/render/.
-export * from './render/pecas.js';
-export * from './render/impostos.js';
-export * from './render/salario.js';
-export * from './render/demissao.js';
-export * from './render/jornada.js';
+// Turns the result of the calculation modules into HTML. It runs the same way in the build (static pages)
+// and in the browser (live result), so what Google reads is the same as what the person sees.
+// This file only gathers them: each subject lives in src/ui/render/.
+export * from './render/parts.js';
+export * from './render/taxes.js';
+export * from './render/salary.js';
+export * from './render/termination.js';
+export * from './render/work-hours.js';
 export * from './render/pj.js';
-export * from './render/financas.js';
+export * from './render/finance.js';

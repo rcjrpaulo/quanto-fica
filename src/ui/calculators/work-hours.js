@@ -1,0 +1,135 @@
+// Calculators for the work week and hours.
+import { currentWorkHours } from '../../calc/tables.js';
+import { nightShiftPremium, overtime, hourlyAndDailyPay } from '../../calc/work-hours.js';
+import { renderNightShiftPremium, renderOvertime, renderHourlyPay } from '../render.js';
+import { divisorField, dsrFields } from './fields.js';
+
+export const WORK_HOURS_CALCULATORS = {
+  'hora-extra': {
+    name: 'Hora extra',
+    short: 'Horas a 50% e 100% com o reflexo no descanso semanal.',
+    category: 'workHours',
+    sections: [],
+    usesTable: true,
+    fields: [
+      {
+        name: 'salary',
+        param: 'salario',
+        label: 'Salário bruto mensal',
+        type: 'money',
+        defaultValue: '2.500,00',
+        required: true,
+      },
+      divisorField,
+      {
+        name: 'hours50',
+        param: 'horas50',
+        label: 'Horas extras com 50% (dias comuns)',
+        type: 'number',
+        defaultValue: '10',
+        suffix: 'h',
+      },
+      {
+        name: 'hours100',
+        param: 'horas100',
+        label: 'Horas extras com 100% (domingos e feriados)',
+        type: 'number',
+        defaultValue: '0',
+        suffix: 'h',
+      },
+      ...dsrFields,
+    ],
+    calculate: (v, t) => overtime(v, t),
+    render: renderOvertime,
+  },
+  'adicional-noturno': {
+    name: 'Adicional noturno',
+    short: '20% sobre as horas entre 22h e 5h, com hora reduzida e DSR.',
+    category: 'workHours',
+    sections: [],
+    usesTable: true,
+    fields: [
+      {
+        name: 'salary',
+        param: 'salario',
+        label: 'Salário bruto mensal',
+        type: 'money',
+        defaultValue: '2.500,00',
+        required: true,
+      },
+      divisorField,
+      {
+        name: 'nightHours',
+        param: 'horasNoturnas',
+        label: 'Horas trabalhadas entre 22h e 5h no mês (no relógio)',
+        type: 'number',
+        defaultValue: '70',
+        suffix: 'h',
+      },
+      {
+        name: 'reducedHour',
+        param: 'horaReduzida',
+        label: 'Aplicar a hora noturna reduzida (52min30s)',
+        type: 'checkbox',
+        defaultValue: true,
+      },
+      {
+        name: 'percentage',
+        param: 'percentual',
+        label: 'Percentual do adicional',
+        type: 'percent',
+        defaultValue: '20',
+        advanced: true,
+        help: 'A CLT garante 20%. Convenções coletivas podem prever mais.',
+      },
+      ...dsrFields,
+    ],
+    calculate: (v, t) => nightShiftPremium(v, t),
+    render: renderNightShiftPremium,
+  },
+  'valor-hora': {
+    name: 'Valor da hora e do dia de trabalho',
+    short: 'Quanto vale sua hora, seu minuto e seu dia.',
+    category: 'workHours',
+    sections: [],
+    usesTable: true,
+    fields: [
+      {
+        name: 'salary',
+        param: 'salario',
+        label: 'Salário bruto mensal',
+        type: 'money',
+        defaultValue: '3.000,00',
+        required: true,
+      },
+      {
+        name: 'hoursPerWeek',
+        param: 'horasSemana',
+        label: 'Jornada semanal',
+        type: 'select',
+        defaultValue: c => String(currentWorkHours(c.t, c.today).weeklyHours),
+        options: [
+          { value: '44', label: '44 horas (divisor 220)' },
+          { value: '42', label: '42 horas (divisor 210)' },
+          { value: '40', label: '40 horas (divisor 200)' },
+          { value: '36', label: '36 horas (divisor 180)' },
+          { value: '30', label: '30 horas (divisor 150)' },
+        ],
+      },
+      {
+        name: 'daysPerWeek',
+        param: 'diasSemana',
+        label: 'Dias trabalhados por semana',
+        type: 'select',
+        defaultValue: '5',
+        options: [
+          { value: '5', label: '5 dias' },
+          { value: '6', label: '6 dias' },
+          { value: '4', label: '4 dias' },
+        ],
+      },
+    ],
+    calculate: (v, t) => hourlyAndDailyPay(v, t),
+    render: renderHourlyPay,
+  },
+};

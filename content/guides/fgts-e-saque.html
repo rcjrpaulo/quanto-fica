@@ -1,0 +1,74 @@
+---
+title: FGTS em {{year}}: quanto é depositado, quanto rende e quando você pode sacar
+h1: FGTS: quanto é depositado, quanto rende e quando dá para sacar
+description: Como funciona o FGTS em {{year}}: depósito de 8%, rendimento, multa de 40%, as situações de saque, o saque-aniversário com a tabela de alíquotas e como conferir os depósitos.
+summary: Todo mês a empresa deposita {{ pct(t.fgts.rate) }} do seu salário numa conta em seu nome. Veja quanto isso soma, quando o dinheiro pode ser sacado e o que pesar antes de aderir ao saque-aniversário.
+order: 10
+published: 2026-12-30
+updated: 2026-12-30
+related: fgts, rescisao, seguro-desemprego, financiamento-price-sac
+guides: direitos-na-demissao, aviso-previo, seguro-desemprego
+---
+{{! v.a = accumulatedFgts({ salary: 3000, months: 60 }, t); v.sa = birthdayWithdrawal(v.a.balance, t); v.sb = birthdayWithdrawal(1500, t); v.f = t.fgts; }}
+<p>O Fundo de Garantia do Tempo de Serviço é uma poupança obrigatória feita pelo empregador em nome de cada empregado com carteira assinada. O dinheiro fica em uma conta vinculada na Caixa Econômica Federal e só pode ser sacado nas situações previstas na Lei 8.036/1990. A mais conhecida é a demissão sem justa causa.</p>
+
+<h2>Quanto é depositado</h2>
+<p>A empresa deposita <strong>{{ pct(v.f.rate) }}</strong> da remuneração de cada mês ({{ pct(v.f.apprenticeRate) }} no contrato de aprendizagem). Três pontos importantes:</p>
+<ul>
+<li><strong>Não é desconto.</strong> O FGTS é pago pela empresa por fora do salário. No holerite ele aparece só como informação.</li>
+<li><strong>A base é a remuneração.</strong> Entram salário, horas extras, adicionais, comissões, 13º, férias com o terço e aviso prévio, inclusive o indenizado.</li>
+<li><strong>Continua em alguns afastamentos.</strong> Durante a licença-maternidade, o serviço militar e o afastamento por acidente de trabalho, a empresa segue depositando.</li>
+</ul>
+<p>Com salário de {{ brl(3000) }}, são {{ brl(v.a.monthlyDeposit) }} por mês, mais {{ brl(v.a.annualExtra) }} por ano sobre o 13º e o terço de férias. O recolhimento é feito pelo sistema FGTS Digital, com vencimento no dia 20 do mês seguinte.</p>
+
+<h2>Quanto rende</h2>
+<p>A conta rende a Taxa Referencial (TR) mais 3% ao ano, e desde 2017 recebe uma parte do lucro anual do fundo. Em 2024, o Supremo Tribunal Federal decidiu que, dali em diante, a remuneração total das contas não pode ficar abaixo da inflação medida pelo IPCA: quando ficar, o Conselho Curador deve determinar a compensação.</p>
+<p>Para ter uma ordem de grandeza: salário de {{ brl(3000) }} durante 5 anos, sem reajuste, com rendimento de {{ pct(v.a.annualRate, 1) }} ao ano, soma {{ brl(v.a.deposited) }} em depósitos e {{ brl(v.a.income) }} de rendimento. Saldo estimado: <strong>{{ brl(v.a.balance) }}</strong>.</p>
+
+<h2>Na demissão</h2>
+{{ table(['Tipo de desligamento', 'Multa paga pela empresa', 'Saque do saldo'], [['Sem justa causa', pct(v.f.noCausePenalty), 'total'], ['Rescisão indireta', pct(v.f.noCausePenalty), 'total'], ['Acordo (art. 484-A)', pct(v.f.agreementPenalty), pct(v.f.agreementWithdrawal)], ['Fim de contrato a prazo', 'não há', 'total'], ['Pedido de demissão', 'não há', 'não saca'], ['Justa causa', 'não há', 'não saca']], { label: 'FGTS por tipo de desligamento' }) }}
+<p>A multa é calculada sobre <strong>todos os depósitos feitos durante o contrato</strong>, com correção, incluindo o depósito da própria rescisão. Valores que você já sacou, por exemplo para comprar um imóvel ou no saque-aniversário, continuam na base da multa. No exemplo acima, a multa de {{ pct(v.f.noCausePenalty) }} seria de {{ brl(v.a.penalty40) }}.</p>
+<p>Quem pede demissão ou é demitido por justa causa não perde o dinheiro: ele fica na conta, rendendo, e pode ser sacado mais tarde em outra hipótese legal.</p>
+
+<h2>Outras situações de saque</h2>
+<ul>
+<li><strong>Aposentadoria.</strong></li>
+<li><strong>Compra da casa própria:</strong> entrada, amortização ou quitação de financiamento habitacional, e pagamento de parte das prestações, para quem tem pelo menos três anos de trabalho sob o regime do FGTS e não tem outro imóvel na mesma cidade.</li>
+<li><strong>Doenças graves</strong> do trabalhador ou de dependente, como câncer, HIV e outras listadas pela Caixa.</li>
+<li><strong>Três anos seguidos sem emprego com carteira:</strong> saque a partir do mês do aniversário.</li>
+<li><strong>Idade igual ou superior a 70 anos.</strong></li>
+<li><strong>Desastre natural</strong> em área com situação de emergência ou calamidade reconhecida (saque calamidade).</li>
+<li><strong>Falecimento:</strong> o saldo é pago aos dependentes ou herdeiros.</li>
+<li><strong>Conta inativa por três anos</strong> e outras hipóteses específicas.</li>
+</ul>
+
+<h2>Saque-aniversário: como funciona</h2>
+<p>É uma modalidade opcional. Quem adere pode sacar, todo ano, no mês do aniversário, uma parte do saldo:</p>
+{{ table(['Saldo somado das contas', 'Alíquota', 'Parcela adicional'], v.f.birthdayWithdrawal.map((f, i, a) => [i === 0 ? 'até ' + brl(f.upTo) : f.upTo === null ? 'acima de ' + brl(a[i - 1].upTo) : 'de ' + brl(a[i - 1].upTo + 0.01) + ' a ' + brl(f.upTo), pct(f.rate), f.additional ? brl(f.additional) : '—']), { label: 'Tabela do saque-aniversário' }) }}
+<p>Exemplos: com {{ brl(1500) }} de saldo, o saque é de {{ pct(v.sb.rate) }} + {{ brl(v.sb.additional) }} = {{ brl(v.sb.value) }}. Com {{ brl(v.a.balance) }}, é de {{ pct(v.sa.rate) }} + {{ brl(v.sa.additional) }} = {{ brl(v.sa.value) }}.</p>
+
+<h3>O preço da escolha</h3>
+<p>Quem está no saque-aniversário e é demitido sem justa causa <strong>recebe a multa de 40%, mas não saca o saldo</strong>. O dinheiro continua na conta e só sai aos poucos, nos aniversários seguintes. Para voltar à modalidade tradicional (saque-rescisão), é preciso pedir e esperar: a volta só vale a partir do 25º mês depois do pedido.</p>
+<p>Outro ponto: bancos oferecem a antecipação de vários saques-aniversário como empréstimo, com o saldo bloqueado como garantia. É crédito, com juros, e as regras dessa modalidade foram alteradas mais de uma vez nos últimos anos. Antes de contratar, confira as condições em vigor no aplicativo FGTS e compare o custo efetivo total.</p>
+<p>Em resumo, o saque-aniversário faz mais sentido para quem tem emprego estável e um uso melhor para o dinheiro do que deixá-lo rendendo pouco. Para quem corre risco de demissão, o saldo inteiro na rescisão costuma valer mais.</p>
+
+<h2>Como conferir se a empresa está depositando</h2>
+<ol>
+<li>Instale o aplicativo <strong>FGTS</strong>, da Caixa, e entre com a conta gov.br.</li>
+<li>Abra o extrato da conta do emprego atual e veja se há um depósito por mês, perto do dia 20.</li>
+<li>Compare o valor com {{ pct(v.f.rate) }} do bruto do holerite (procure a linha "base FGTS" ou "FGTS do mês").</li>
+<li>Ative as notificações para ser avisado de cada depósito.</li>
+</ol>
+<p>Se faltar depósito, fale com o RH. Se não resolver, procure o sindicato ou registre denúncia no Ministério do Trabalho. A falta de recolhimento pode justificar a rescisão indireta, e os valores podem ser cobrados na Justiça do Trabalho.</p>
+
+<section class="faq">
+<h2>Perguntas frequentes</h2>
+<h3>O FGTS é descontado do meu salário?</h3>
+<p>Não. É uma obrigação da empresa, paga além do salário.</p>
+<h3>A multa de 40% considera o que eu já saquei?</h3>
+<p>Sim. A base da multa são todos os depósitos do contrato, corrigidos, mesmo os que já foram sacados.</p>
+<h3>Pedi demissão. Quando posso sacar o FGTS?</h3>
+<p>Quando se enquadrar em outra hipótese legal: aposentadoria, compra de imóvel, três anos sem registro em carteira, doença grave ou, se tiver aderido, nos saques-aniversário.</p>
+<h3>MEI, autônomo e estagiário têm FGTS?</h3>
+<p>Não. O FGTS é devido a empregados com carteira, domésticos, rurais, temporários, avulsos e atletas profissionais. O diretor não empregado pode ser incluído por decisão da empresa.</p>
+</section>

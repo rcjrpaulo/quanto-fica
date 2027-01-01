@@ -1,0 +1,385 @@
+{
+  "year": 2027,
+  "provisional": true,
+  "provisionalNote": "As tabelas de INSS, seguro-desemprego e salário-família de 2027 só saem em portaria em janeiro. Até lá, o site usa o que já é oficial (salário mínimo de R$ 1.743,00, tabela do IR) e repete os valores de 2026 no restante.",
+  "checkedOn": "2026-12-30",
+  "minimumWage": {
+    "monthly": 1743,
+    "daily": 58.1,
+    "hourly": 8.3,
+    "hourlyAfterTransition": 8.72,
+    "source": {
+      "name": "Decreto nº 13.219, de 23/12/2026",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/decreto/d13219.htm"
+    }
+  },
+  "inss": {
+    "provisional": true,
+    "ceiling": 8475.55,
+    "brackets": [
+      {
+        "upTo": 1743,
+        "rate": 0.075
+      },
+      {
+        "upTo": 2902.84,
+        "rate": 0.09
+      },
+      {
+        "upTo": 4354.27,
+        "rate": 0.12
+      },
+      {
+        "upTo": 8475.55,
+        "rate": 0.14
+      }
+    ],
+    "individualContributor": {
+      "standardRate": 0.2,
+      "simplifiedRate": 0.11,
+      "lowIncomeRate": 0.05,
+      "companyWithheldRate": 0.11,
+      "codes": {
+        "individual-standard": "1007",
+        "individual-simplified": "1163",
+        "individual-pj": "1120",
+        "optional-standard": "1406",
+        "optional-simplified": "1473",
+        "optional-low-income": "1929"
+      }
+    },
+    "source": {
+      "name": "Provisório: Decreto nº 13.219/2026 (piso) + Portaria Interministerial MPS/MF nº 13/2026 (demais faixas e teto de 2026)",
+      "url": "https://www.gov.br/inss/pt-br/direitos-e-deveres/inscricao-e-contribuicao/tabela-de-contribuicao-mensal"
+    },
+    "provisionalNote": "A portaria com as faixas e o teto do INSS de 2027 ainda não foi publicada (costuma sair em meados de janeiro, depois do INPC de dezembro). Por enquanto a conta usa a primeira faixa no novo salário mínimo (R$ 1.743,00) e mantém as demais faixas e o teto de 2026. O valor final pode mudar alguns reais."
+  },
+  "irrf": {
+    "provisional": false,
+    "brackets": [
+      {
+        "upTo": 2428.8,
+        "rate": 0,
+        "deduction": 0
+      },
+      {
+        "upTo": 2826.65,
+        "rate": 0.075,
+        "deduction": 182.16
+      },
+      {
+        "upTo": 3751.05,
+        "rate": 0.15,
+        "deduction": 394.16
+      },
+      {
+        "upTo": 4664.68,
+        "rate": 0.225,
+        "deduction": 675.49
+      },
+      {
+        "upTo": null,
+        "rate": 0.275,
+        "deduction": 908.73
+      }
+    ],
+    "dependentDeduction": 189.59,
+    "simplifiedDeduction": 607.2,
+    "reduction": {
+      "exemptionLimit": 5000,
+      "maxReduction": 312.89,
+      "partialLimit": 7350,
+      "constant": 978.62,
+      "coefficient": 0.133145
+    },
+    "annualReduction": {
+      "exemptionLimit": 60000,
+      "maxReduction": 2694.15,
+      "partialLimit": 88200,
+      "constant": 8429.73,
+      "coefficient": 0.095575
+    },
+    "plr": {
+      "exemptUpTo": 8214.4
+    },
+    "rules": {
+      "simplifiedOnThirteenth": true,
+      "reductionOnThirteenth": true,
+      "simplifiedOnVacation": true,
+      "reductionOnVacation": true
+    },
+    "dividends": {
+      "monthlyLimit": 50000,
+      "rate": 0.1
+    },
+    "source": {
+      "name": "Lei 11.482/2007 (tabela de maio de 2025) e Lei 15.270/2025 — sem alteração publicada para 2027 até 30/12/2026",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2007/lei/l11482.htm"
+    },
+    "reductionSource": {
+      "name": "Lei nº 15.270, de 26/11/2025 (art. 3º-A da Lei 9.250/1995)",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/L15270.htm"
+    }
+  },
+  "fgts": {
+    "rate": 0.08,
+    "apprenticeRate": 0.02,
+    "noCausePenalty": 0.4,
+    "agreementPenalty": 0.2,
+    "agreementWithdrawal": 0.8,
+    "annualInterest": 0.03,
+    "birthdayWithdrawal": [
+      {
+        "upTo": 500,
+        "rate": 0.5,
+        "additional": 0
+      },
+      {
+        "upTo": 1000,
+        "rate": 0.4,
+        "additional": 50
+      },
+      {
+        "upTo": 5000,
+        "rate": 0.3,
+        "additional": 150
+      },
+      {
+        "upTo": 10000,
+        "rate": 0.2,
+        "additional": 650
+      },
+      {
+        "upTo": 15000,
+        "rate": 0.15,
+        "additional": 1150
+      },
+      {
+        "upTo": 20000,
+        "rate": 0.1,
+        "additional": 1900
+      },
+      {
+        "upTo": null,
+        "rate": 0.05,
+        "additional": 2900
+      }
+    ],
+    "source": {
+      "name": "Lei nº 8.036/1990 (FGTS) e CLT, art. 484-A",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/l8036consol.htm"
+    }
+  },
+  "unemploymentInsurance": {
+    "provisional": true,
+    "brackets": [
+      {
+        "upTo": 2222.17,
+        "factor": 0.8,
+        "add": 0
+      },
+      {
+        "upTo": 3703.99,
+        "factor": 0.5,
+        "add": 1777.74
+      }
+    ],
+    "minimum": 1743,
+    "maximum": 2518.65,
+    "roundUp": true,
+    "installments": {
+      "1": [
+        {
+          "minMonths": 12,
+          "installments": 4
+        },
+        {
+          "minMonths": 24,
+          "installments": 5
+        }
+      ],
+      "2": [
+        {
+          "minMonths": 9,
+          "installments": 3
+        },
+        {
+          "minMonths": 12,
+          "installments": 4
+        },
+        {
+          "minMonths": 24,
+          "installments": 5
+        }
+      ],
+      "3": [
+        {
+          "minMonths": 6,
+          "installments": 3
+        },
+        {
+          "minMonths": 12,
+          "installments": 4
+        },
+        {
+          "minMonths": 24,
+          "installments": 5
+        }
+      ]
+    },
+    "source": {
+      "name": "Provisório: tabela do MTE de 2026 com piso do Decreto nº 13.219/2026",
+      "url": "https://www.gov.br/trabalho-e-emprego/pt-br/servicos/trabalhador/seguro-desemprego"
+    },
+    "provisionalNote": "A tabela do seguro-desemprego de 2027 ainda não foi divulgada pelo Ministério do Trabalho (sai em janeiro). Por enquanto usamos as faixas de 2026, com a parcela mínima já no novo salário mínimo (R$ 1.743,00)."
+  },
+  "familyAllowance": {
+    "provisional": true,
+    "allowance": 67.54,
+    "payLimit": 1980.38,
+    "source": {
+      "name": "Portaria Interministerial MPS/MF nº 13, de 09/01/2026, art. 4º",
+      "url": "https://www.gov.br/inss/pt-br/direitos-e-deveres/inscricao-e-contribuicao/tabela-de-contribuicao-mensal"
+    },
+    "provisionalNote": "Cota e limite de 2027 ainda não publicados; valores de 2026 repetidos."
+  },
+  "mei": {
+    "provisional": true,
+    "inssRate": 0.05,
+    "truckerInssRate": 0.12,
+    "icms": 1,
+    "iss": 5,
+    "annualLimit": 110000,
+    "monthlyLimit": 9166.67,
+    "truckerAnnualLimit": 251600,
+    "truckerMonthlyLimit": 20966.67,
+    "tolerance": 0.2,
+    "maxEmployees": 2,
+    "source": {
+      "name": "Lei Complementar nº 238, de 21/10/2026; Resolução CGSN nº 190/2026; Decreto nº 13.219/2026",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp238.htm"
+    },
+    "provisionalNote": "O valor do INSS do MEI em 2027 já é certo (5% do novo salário mínimo). A parcela nova de R$ 1,00 de CBS + IBS (Resolução CGSN nº 190/2026) foi adiada junto com a reforma tributária para março de 2027 e ainda depende de confirmação do Comitê Gestor do Simples Nacional. O novo limite de R$ 110 mil (LC 238/2026) depende de previsão no orçamento, e a Receita já trabalha com ele.",
+    "cbsIbs": {
+      "value": 1,
+      "fromMonth": 3
+    }
+  },
+  "simples": {
+    "annualLimit": 4800000,
+    "factorR": 0.28,
+    "proLaboreInss": 0.11,
+    "annexIII": [
+      {
+        "upTo": 180000,
+        "rate": 0.06,
+        "deduction": 0
+      },
+      {
+        "upTo": 360000,
+        "rate": 0.112,
+        "deduction": 9360
+      },
+      {
+        "upTo": 720000,
+        "rate": 0.135,
+        "deduction": 17640
+      },
+      {
+        "upTo": 1800000,
+        "rate": 0.16,
+        "deduction": 35640
+      },
+      {
+        "upTo": 3600000,
+        "rate": 0.21,
+        "deduction": 125640
+      },
+      {
+        "upTo": 4800000,
+        "rate": 0.329,
+        "deduction": 648000
+      }
+    ],
+    "annexV": [
+      {
+        "upTo": 180000,
+        "rate": 0.155,
+        "deduction": 0
+      },
+      {
+        "upTo": 360000,
+        "rate": 0.18,
+        "deduction": 4500
+      },
+      {
+        "upTo": 720000,
+        "rate": 0.195,
+        "deduction": 9900
+      },
+      {
+        "upTo": 1800000,
+        "rate": 0.205,
+        "deduction": 17100
+      },
+      {
+        "upTo": 3600000,
+        "rate": 0.23,
+        "deduction": 62100
+      },
+      {
+        "upTo": 4800000,
+        "rate": 0.304,
+        "deduction": 540000
+      }
+    ],
+    "source": {
+      "name": "Lei Complementar nº 123/2006, Anexos III e V, com a 6ª faixa de 2027–2028 das Resoluções CGSN nº 196 e 199/2026",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm"
+    }
+  },
+  "noticePeriod": {
+    "baseDays": 30,
+    "daysPerYear": 3,
+    "maxDays": 90,
+    "agreementFactor": 0.5,
+    "source": {
+      "name": "Lei nº 12.506/2011 e Nota Técnica nº 184/2012 do MTE",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2011/lei/l12506.htm"
+    }
+  },
+  "labor": {
+    "weeklyHours": 42,
+    "monthlyDivisor": 210,
+    "dsrMethod": "sixth",
+    "transition": {
+      "effectiveFrom": "2027-12-16",
+      "weeklyHours": 40,
+      "monthlyDivisor": 200,
+      "dsrMethod": "sixth"
+    },
+    "dsrWeeklyDivisor": 6,
+    "weeksPerMonthDivisor": 5,
+    "overtimeRate": 0.5,
+    "overtimeRate100": 1,
+    "nightShiftPremium": 0.2,
+    "nightHourMinutes": 52.5,
+    "vacationDays": 30,
+    "vacationThirdDivisor": 3,
+    "soldDaysDivisor": 3,
+    "minDaysForMonth": 15,
+    "source": {
+      "name": "CLT; Emenda Constitucional nº 141/2026; Decreto nº 13.173, de 19/11/2026",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/decreto/d13173.htm"
+    }
+  },
+  "employer": {
+    "employerInss": 0.2,
+    "rat": 0.02,
+    "thirdParties": 0.058,
+    "source": {
+      "name": "Lei nº 8.212/1991, art. 22 (RAT de 1% a 3%; usamos 2%) e contribuições a terceiros",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/l8212cons.htm"
+    }
+  }
+}

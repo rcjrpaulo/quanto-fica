@@ -1,70 +1,73 @@
-import { arred, naoNeg } from './util.js';
+import { roundTo, nonNegative } from './util.js';
 
-/** Depósito mensal do FGTS (pago pela empresa, não sai do salário). */
-export function fgtsMensal(salario, t, aprendiz = false) {
-  const aliquota = aprendiz ? t.fgts.aliquotaAprendiz : t.fgts.aliquota;
-  return { aliquota, valor: arred(naoNeg(salario) * aliquota) };
+/** Monthly FGTS deposit (paid by the company, it does not come out of the salary). */
+export function monthlyFgts(salary, t, apprentice = false) {
+  const rate = apprentice ? t.fgts.apprenticeRate : t.fgts.rate;
+  return { rate, value: roundTo(nonNegative(salary) * rate) };
 }
 
-/** Saque-aniversário: alíquota sobre o saldo + parcela adicional, conforme a faixa. */
-export function saqueAniversario(saldo, t) {
-  const s = naoNeg(saldo);
-  const faixas = t.fgts.saqueAniversario;
-  const f = faixas.find(x => x.ate === null || s <= x.ate) || faixas[faixas.length - 1];
+/** Saque-aniversário (birthday withdrawal): rate over the balance + additional amount, according to the bracket. */
+export function birthdayWithdrawal(balance, t) {
+  const s = nonNegative(balance);
+  const brackets = t.fgts.birthdayWithdrawal;
+  const f = brackets.find(x => x.upTo === null || s <= x.upTo) || brackets[brackets.length - 1];
   return {
-    saldo: arred(s),
-    aliquota: f.aliquota,
-    adicional: f.adicional,
-    valor: arred(Math.min(s, s * f.aliquota + f.adicional)),
+    balance: roundTo(s),
+    rate: f.rate,
+    additional: f.additional,
+    value: roundTo(Math.min(s, s * f.rate + f.additional)),
   };
 }
 
 /**
- * Estimativa do saldo acumulado: depósito todo mês, depósito extra sobre 13º e 1/3 de férias a cada
- * 12 meses, e rendimento mensal equivalente à taxa anual informada (padrão: juros fixos do FGTS).
- * É estimativa: o saldo real depende dos salários de cada mês, da TR e da distribuição de lucros.
+ * Estimate of the accumulated balance: deposit every month, extra deposit over the 13th and the vacation 1/3 every
+ * 12 months, and monthly income equivalent to the given annual rate (default: the fixed FGTS interest).
+ * It is an estimate: the real balance depends on each month's salary, on the TR and on the profit distribution.
  */
-export function fgtsAcumulado(e, t) {
-  const salario = naoNeg(e.salario);
-  const meses = Math.min(600, Math.floor(naoNeg(e.meses)));
-  const saldoInicial = naoNeg(e.saldoInicial);
-  const taxaAnual =
-    e.taxaAnual !== undefined && e.taxaAnual !== '' && e.taxaAnual !== null ? naoNeg(e.taxaAnual) : t.fgts.jurosAnuais;
-  const aliquota = e.aprendiz ? t.fgts.aliquotaAprendiz : t.fgts.aliquota;
-  const taxaMensal = (1 + taxaAnual) ** (1 / 12) - 1;
-  const deposito = salario * aliquota;
-  const extraAnual = e.incluir13eFerias === false ? 0 : (salario + salario / t.trabalho.divisorTercoFerias) * aliquota;
-  let saldo = saldoInicial;
-  let depositado = 0;
-  let rendimento = 0;
-  const anos = [];
-  for (let m = 1; m <= meses; m++) {
-    const juros = saldo * taxaMensal;
-    rendimento += juros;
-    saldo += juros + deposito;
-    depositado += deposito;
+export function accumulatedFgts(e, t) {
+  const salary = nonNegative(e.salary);
+  const months = Math.min(600, Math.floor(nonNegative(e.months)));
+  const initialBalance = nonNegative(e.initialBalance);
+  const annualRate =
+    e.annualRate !== undefined && e.annualRate !== '' && e.annualRate !== null
+      ? nonNegative(e.annualRate)
+      : t.fgts.annualInterest;
+  const rate = e.apprentice ? t.fgts.apprenticeRate : t.fgts.rate;
+  const monthlyRate = (1 + annualRate) ** (1 / 12) - 1;
+  const deposit = salary * rate;
+  const annualExtra =
+    e.includeThirteenthAndVacation === false ? 0 : (salary + salary / t.labor.vacationThirdDivisor) * rate;
+  let balance = initialBalance;
+  let deposited = 0;
+  let income = 0;
+  const years = [];
+  for (let m = 1; m <= months; m++) {
+    const interest = balance * monthlyRate;
+    income += interest;
+    balance += interest + deposit;
+    deposited += deposit;
     if (m % 12 === 0) {
-      saldo += extraAnual;
-      depositado += extraAnual;
-      anos.push({ ano: m / 12, depositado: arred(depositado), rendimento: arred(rendimento), saldo: arred(saldo) });
+      balance += annualExtra;
+      deposited += annualExtra;
+      years.push({ year: m / 12, deposited: roundTo(deposited), income: roundTo(income), balance: roundTo(balance) });
     }
   }
-  const saldoFinal = arred(saldo);
+  const finalBalance = roundTo(balance);
   return {
-    salario: arred(salario),
-    meses,
-    aliquota,
-    depositoMensal: arred(deposito),
-    extraAnual: arred(extraAnual),
-    taxaAnual,
-    saldoInicial: arred(saldoInicial),
-    depositado: arred(depositado),
-    rendimento: arred(rendimento),
-    saldo: saldoFinal,
-    multa40: arred(saldoFinal * t.fgts.multaSemJustaCausa),
-    multa20: arred(saldoFinal * t.fgts.multaAcordo),
-    saqueAcordo: arred(saldoFinal * t.fgts.saqueAcordo),
-    saqueAniversario: saqueAniversario(saldoFinal, t),
-    anos,
+    salary: roundTo(salary),
+    months,
+    rate,
+    monthlyDeposit: roundTo(deposit),
+    annualExtra: roundTo(annualExtra),
+    annualRate,
+    initialBalance: roundTo(initialBalance),
+    deposited: roundTo(deposited),
+    income: roundTo(income),
+    balance: finalBalance,
+    penalty40: roundTo(finalBalance * t.fgts.noCausePenalty),
+    penalty20: roundTo(finalBalance * t.fgts.agreementPenalty),
+    agreementWithdrawal: roundTo(finalBalance * t.fgts.agreementWithdrawal),
+    birthdayWithdrawal: birthdayWithdrawal(finalBalance, t),
+    years,
   };
 }

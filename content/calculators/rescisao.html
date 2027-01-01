@@ -1,0 +1,61 @@
+---
+title: Calculadora de rescisão {{year}}: verbas, descontos, FGTS e multa
+h1: Calculadora de rescisão trabalhista {{year}}
+description: Calcule a rescisão em {{year}}: saldo de salário, aviso prévio proporcional, férias + 1/3, 13º, multa de 40% do FGTS e descontos de INSS e IR, para cada tipo de demissão.
+summary: Demissão sem justa causa, pedido de demissão, justa causa, acordo ou fim de contrato: veja cada verba, o que tem desconto, o FGTS e a multa.
+related: seguro-desemprego, fgts, ferias, decimo-terceiro, salario-liquido
+guides: direitos-na-demissao, aviso-previo, fgts-e-saque, seguro-desemprego
+sources: fgts, noticePeriod
+---
+{{! v.r = termination({ salary: 3000, hireDate: (year - 3) + '-03-10', exitDate: year + '-09-25', type: 'without-cause', notice: 'paid', fgtsBalance: 10000 }, t); v.amountOf = (k) => (v.r.earnings.find((x) => x.key === k) || v.r.deductions.find((x) => x.key === k) || { value: 0 }).value; }}
+<h2>Como a conta é feita</h2>
+<p>A rescisão soma as verbas a que você tem direito conforme o motivo da saída e desconta INSS e Imposto de Renda apenas das que são tributáveis.</p>
+<ul>
+<li><strong>Saldo de salário:</strong> salário ÷ 30 × dias trabalhados no mês da saída.</li>
+<li><strong>Aviso prévio:</strong> {{ t.noticePeriod.baseDays }} dias mais {{ t.noticePeriod.daysPerYear }} dias por ano completo de empresa, até {{ t.noticePeriod.maxDays }} dias (Lei 12.506/2011). Quando é indenizado, o período conta como tempo de serviço para 13º e férias.</li>
+<li><strong>13º proporcional:</strong> 1/12 do salário por mês do ano com 15 dias ou mais de trabalho.</li>
+<li><strong>Férias proporcionais + 1/3:</strong> 1/12 por mês desde o último "aniversário" da admissão, valendo a fração a partir de 15 dias.</li>
+<li><strong>Férias vencidas + 1/3:</strong> períodos completos ainda não tirados; em dobro se a empresa passou do prazo de 12 meses para conceder.</li>
+<li><strong>FGTS:</strong> {{ pct(t.fgts.rate) }} sobre saldo de salário, aviso indenizado e 13º, mais a multa de {{ pct(t.fgts.noCausePenalty) }} sobre todo o saldo na demissão sem justa causa ({{ pct(t.fgts.agreementPenalty) }} no acordo).</li>
+</ul>
+<p><strong>Descontos:</strong> INSS e IR incidem sobre o saldo de salário e, em cálculo separado, sobre o 13º. Aviso prévio indenizado e férias indenizadas (vencidas, proporcionais e o terço) não têm INSS nem IR.</p>
+
+<h2>O que cada tipo de desligamento paga</h2>
+{{ table(['Verba', 'Sem justa causa', 'Pedido de demissão', 'Acordo (484-A)', 'Justa causa', 'Fim do contrato a prazo'], [
+  ['Saldo de salário', 'sim', 'sim', 'sim', 'sim', 'sim'],
+  ['Aviso prévio', 'sim', 'você cumpre ou é descontado', 'metade, se indenizado', 'não', 'não'],
+  ['13º proporcional', 'sim', 'sim', 'sim', 'não', 'sim'],
+  ['Férias vencidas + 1/3', 'sim', 'sim', 'sim', 'sim', 'sim'],
+  ['Férias proporcionais + 1/3', 'sim', 'sim', 'sim', 'não', 'sim'],
+  ['Multa do FGTS', pct(t.fgts.noCausePenalty), 'não', pct(t.fgts.agreementPenalty), 'não', 'não'],
+  ['Saque do FGTS', 'total', 'não', pct(t.fgts.agreementWithdrawal), 'não', 'total'],
+  ['Seguro-desemprego', 'sim', 'não', 'não', 'não', 'não'],
+], { label: 'Direitos por tipo de desligamento' }) }}
+
+<h2>Exemplo resolvido</h2>
+<p>Salário de {{ brl(3000) }}, admissão em {{ formatDate(v.r.dates.hireDate) }}, demissão sem justa causa em {{ formatDate(v.r.dates.exitDate) }} com aviso indenizado, sem férias vencidas e com {{ brl(10000) }} de saldo no FGTS.</p>
+<ul>
+<li>Tempo de casa: {{ v.r.service.years }} anos completos → aviso de {{ v.r.noticePeriod.days }} dias, que projeta o contrato até {{ formatDate(v.r.dates.projected) }}.</li>
+<li>Saldo de salário: {{ v.r.finalMonthDays }} dias × {{ brl(100) }} = {{ brl(v.amountOf('finalSalary')) }}.</li>
+<li>Aviso indenizado: {{ v.r.noticePeriod.days }} × {{ brl(100) }} = {{ brl(v.amountOf('notice')) }}.</li>
+<li>13º: {{ v.r.twelfths.thirteenth }}/12 = {{ brl(v.amountOf('thirteenth')) }}, mais {{ v.r.twelfths.thirteenthOnNotice }}/12 pela projeção do aviso ({{ brl(v.amountOf('thirteenthOnNotice')) }}).</li>
+<li>Férias proporcionais: {{ v.r.twelfths.vacation }}/12 + 1/3 = {{ brl(v.amountOf('proportionalVacation')) }}, mais {{ v.r.twelfths.vacationOnNotice }}/12 pela projeção ({{ brl(v.amountOf('vacationOnNotice')) }}).</li>
+<li>Descontos: INSS de {{ brl(v.amountOf('finalSalaryInss')) }} sobre o saldo e de {{ brl(v.amountOf('thirteenthInss')) }} sobre o 13º; sem IR nesses valores.</li>
+</ul>
+<p>Rescisão líquida: {{ brl(v.r.totalEarnings) }} − {{ brl(v.r.totalDeductions) }} = <strong>{{ brl(v.r.net) }}</strong>. No FGTS, a empresa deposita mais {{ brl(v.r.fgts.terminationDeposit) }} e a multa de {{ pct(t.fgts.noCausePenalty) }} sobre {{ brl(v.r.fgts.penaltyBase) }}: {{ brl(v.r.fgts.penalty) }}. Você saca {{ brl(v.r.fgts.totalWithdrawal) }}.</p>
+
+<section class="faq">
+<h2>Perguntas frequentes</h2>
+<h3>Qual o prazo para a empresa pagar a rescisão?</h3>
+<p>Até 10 dias corridos depois do término do contrato, seja qual for o tipo de aviso (CLT, art. 477, § 6º). Passado o prazo, a empresa deve uma multa no valor de um salário.</p>
+<h3>A multa de 40% é sobre o quê?</h3>
+<p>Sobre todos os depósitos de FGTS feitos durante o contrato, corrigidos, incluindo o depósito da própria rescisão e mesmo os valores que você já tenha sacado (por exemplo, no saque-aniversário ou para a casa própria). O número exato sai no extrato para fins rescisórios, no aplicativo FGTS.</p>
+<h3>Pedi demissão e não cumpri o aviso. O que acontece?</h3>
+<p>A empresa pode descontar o equivalente a 30 dias de salário das suas verbas. O aviso proporcional de mais de 30 dias vale só a favor do empregado, não contra. Se a empresa dispensar o cumprimento, não há desconto.</p>
+<h3>Como funciona o acordo do art. 484-A?</h3>
+<p>Empresa e empregado encerram o contrato de comum acordo. O aviso indenizado é pago pela metade, a multa do FGTS é de {{ pct(t.fgts.agreementPenalty) }}, o saque é limitado a {{ pct(t.fgts.agreementWithdrawal) }} do saldo e não há seguro-desemprego. As demais verbas são integrais.</p>
+<h3>Quem optou pelo saque-aniversário perde a multa?</h3>
+<p>Não. A multa de 40% é paga normalmente. O que fica bloqueado é o saldo da conta: ele não é liberado na demissão e segue disponível só nos saques anuais.</p>
+<h3>A calculadora serve para doméstica, estagiário ou PJ?</h3>
+<p>Empregado doméstico tem regras muito parecidas e o resultado serve de referência, mas a multa do FGTS é paga de forma antecipada pelo eSocial. Estagiário e prestador PJ não têm rescisão trabalhista.</p>
+</section>

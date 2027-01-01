@@ -1,79 +1,80 @@
-// Gera o site estático em dist/. Uso: npm run build
-// Variáveis opcionais: QF_HOJE=AAAA-MM-DD (simula a data, útil para ver a virada do ano).
+// Generates the static site in dist/. Usage: npm run build
+// Optional variables: QF_TODAY=YYYY-MM-DD (simulates the date, useful to see the turn of the year).
 import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, existsSync, copyFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import * as calc from '../src/calc/index.js';
 import * as render from '../src/ui/render.js';
-import { CALCULADORAS } from '../src/ui/calculadoras.js';
-import { juntaModulos, MODULOS } from './_empacotador.js';
-import { criaSite, LOGO } from '../src/site/layout.js';
-import { lerPasta } from '../src/site/conteudo.js';
+import { CALCULATORS } from '../src/ui/calculators.js';
+import { bundleModules, MODULES } from './_bundler.js';
+import { createSite, LOGO } from '../src/site/layout.js';
+import { readFolder } from '../src/site/content.js';
 import {
-  paginaInicio,
-  paginaIndiceCalculadoras,
-  paginaCalculadora,
-  paginasGuias,
-  paginasInstitucionais,
-  paginaTabelas,
-} from '../src/site/paginas.js';
-import { paginasProgramaticas, extrasCalculadora } from '../src/site/programaticas.js';
-import { validaConfig, arquivoHeaders, securityTxt } from '../src/site/seguranca.js';
+  homePage,
+  calculatorIndexPage,
+  calculatorPage,
+  guidePages,
+  institutionalPages,
+  tablesPage,
+} from '../src/site/pages.js';
+import { programmaticPages, calculatorExtras } from '../src/site/programmatic.js';
+import { validateConfig, headersFile, securityTxt } from '../src/site/security.js';
 
-const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
-const dist = process.env.QF_DIST ? join(raiz, process.env.QF_DIST) : join(raiz, 'dist');
-if (!dist.startsWith(raiz + '/dist')) throw new Error('QF_DIST precisa ser uma pasta do projeto que comece com "dist"');
-const ler = p => readFileSync(join(raiz, p), 'utf8');
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const dist = process.env.QF_DIST ? join(root, process.env.QF_DIST) : join(root, 'dist');
+if (!dist.startsWith(root + '/dist'))
+  throw new Error('QF_DIST must be a folder of the project whose name starts with "dist"');
+const read = p => readFileSync(join(root, p), 'utf8');
 
-// ----- configuração e tabelas -----
-// QF_CONFIG troca o arquivo de configuração (usado pelo e2e para testar o aviso de privacidade com IDs fictícios)
-const cfg = JSON.parse(ler(process.env.QF_CONFIG || 'site.config.json'));
-const avisosConfig = validaConfig(cfg);
-const tabelas = {};
-for (const arq of readdirSync(join(raiz, 'data/tabelas'))) {
-  if (arq.endsWith('.json')) tabelas[arq.replace('.json', '')] = JSON.parse(ler('data/tabelas/' + arq));
+// ----- configuration and tables -----
+// QF_CONFIG swaps the configuration file (used by the e2e to test the privacy notice with fake IDs)
+const cfg = JSON.parse(read(process.env.QF_CONFIG || 'site.config.json'));
+const configWarnings = validateConfig(cfg);
+const tables = {};
+for (const file of readdirSync(join(root, 'data/tables'))) {
+  if (file.endsWith('.json')) tables[file.replace('.json', '')] = JSON.parse(read('data/tables/' + file));
 }
-const hoje = calc.hojeBrasil(process.env.QF_HOJE);
-const ano = calc.anoVigente(tabelas, hoje);
-const t = tabelas[ano];
-const ctx = { hoje, ano, t, tabelas, anos: calc.anosDisponiveis(tabelas), jornada: calc.jornadaVigente(t, hoje) };
+const today = calc.todayInBrazil(process.env.QF_TODAY);
+const year = calc.currentYear(tables, today);
+const t = tables[year];
+const ctx = { today, year, t, tables, years: calc.availableYears(tables), workHours: calc.currentWorkHours(t, today) };
 
-/** JavaScript do navegador: todos os módulos num arquivo só. */
-export function empacota(modulos = MODULOS, leModulo = m => ler('src/' + m)) {
-  return juntaModulos({ nome: cfg.nome, tabelas, modulos, leModulo });
-}
-
-/** Toda calculadora precisa do seu texto em conteudo/calculadoras. */
-export function confereConteudos(conteudos) {
-  for (const slug of Object.keys(CALCULADORAS))
-    if (!conteudos[slug]) throw new Error(`Falta o arquivo conteudo/calculadoras/${slug}.html`);
+/** Browser JavaScript: all the modules in a single file. */
+export function buildBundle(modules = MODULES, readModule = m => read('src/' + m)) {
+  return bundleModules({ name: cfg.name, tables, modules, readModule });
 }
 
-/** Duas páginas não podem disputar o mesmo endereço. */
-export function confereCaminhos(paginas) {
-  const vistos = new Set();
-  for (const p of paginas) {
-    if (vistos.has(p.caminho)) throw new Error('Caminho repetido: ' + p.caminho);
-    vistos.add(p.caminho);
+/** Every calculator needs its text in content/calculators. */
+export function checkContent(contents) {
+  for (const slug of Object.keys(CALCULATORS))
+    if (!contents[slug]) throw new Error(`Missing file content/calculators/${slug}.html`);
+}
+
+/** Two pages cannot compete for the same address. */
+export function checkPaths(pages) {
+  const seen = new Set();
+  for (const p of pages) {
+    if (seen.has(p.path)) throw new Error('Repeated path: ' + p.path);
+    seen.add(p.path);
   }
 }
 
-/** Copia as imagens prontas e devolve um aviso para cada imagem obrigatória que faltar. */
-export function copiaImagens(pasta, destino) {
-  if (existsSync(pasta)) for (const arq of readdirSync(pasta)) copyFileSync(join(pasta, arq), join(destino, arq));
+/** Copies the ready-made images and returns a warning for each required image that is missing. */
+export function copyImages(folder, target) {
+  if (existsSync(folder)) for (const file of readdirSync(folder)) copyFileSync(join(folder, file), join(target, file));
   return ['og.png', 'favicon.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png']
-    .filter(arq => !existsSync(join(destino, arq)))
-    .map(arq => `AVISO: falta src/assets/${arq} (rode "npm run og" para gerar).`);
+    .filter(file => !existsSync(join(target, file)))
+    .map(file => `WARNING: src/assets/${file} is missing (run "npm run og" to generate it).`);
 }
 
-export function avisosDeTextoCurto(paginas) {
-  const magras = paginas.filter(p => p.palavras !== undefined && p.palavras < 250);
-  return magras.length
+export function shortTextWarnings(pages) {
+  const thinPages = pages.filter(p => p.words !== undefined && p.words < 250);
+  return thinPages.length
     ? [
-        `AVISO: ${magras.length} página(s) com menos de 250 palavras de texto: ${magras
+        `WARNING: ${thinPages.length} page(s) with fewer than 250 words of text: ${thinPages
           .slice(0, 5)
-          .map(p => p.caminho)
+          .map(p => p.path)
           .join(', ')}`,
       ]
     : [];
@@ -81,10 +82,10 @@ export function avisosDeTextoCurto(paginas) {
 
 const hash = s => createHash('sha256').update(s).digest('hex').slice(0, 10);
 
-/** Junta e grava o JavaScript e o CSS. Devolve os textos, para o hash dos endereços e o relatório. */
-function gravaRecursos() {
-  const js = empacota();
-  const css = ler('src/css/site.css')
+/** Bundles and writes the JavaScript and the CSS. Returns the texts, for the address hashes and the report. */
+function writeAssets() {
+  const js = buildBundle();
+  const css = read('src/css/site.css')
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/\n\s*\n/g, '\n');
   writeFileSync(join(dist, 'assets/app.js'), js);
@@ -93,17 +94,17 @@ function gravaRecursos() {
   return { js, css };
 }
 
-/** Contexto disponível nas expressões {{ }} dos arquivos de conteúdo. */
-function contextoDosTextos(site) {
+/** Context available in the {{ }} expressions of the content files. */
+function templateContext(site) {
   return {
     ...calc,
     ...render,
     t,
-    T: a => tabelas[a],
-    ano,
-    hoje,
-    anos: ctx.anos,
-    jornada: ctx.jornada,
+    T: a => tables[a],
+    year,
+    today,
+    years: ctx.years,
+    workHours: ctx.workHours,
     cfg,
     site,
     v: {},
@@ -111,61 +112,61 @@ function contextoDosTextos(site) {
   };
 }
 
-function montaPaginas(site) {
-  const guiasCrus = lerPasta(join(raiz, 'conteudo/guias'));
-  const { paginas: pgGuias, prontos: guias } = paginasGuias(site, guiasCrus);
-  const conteudos = Object.fromEntries(lerPasta(join(raiz, 'conteudo/calculadoras')).map(c => [c.slug, c]));
+function buildPages(site) {
+  const rawGuides = readFolder(join(root, 'content/guides'));
+  const { pages: guidePageList, rendered: guides } = guidePages(site, rawGuides);
+  const contents = Object.fromEntries(readFolder(join(root, 'content/calculators')).map(c => [c.slug, c]));
 
-  const paginas = [];
-  paginas.push(paginaInicio(site, guias));
-  paginas.push(paginaIndiceCalculadoras(site));
-  confereConteudos(conteudos);
-  for (const slug of Object.keys(CALCULADORAS)) {
-    paginas.push(paginaCalculadora(site, slug, conteudos[slug], extrasCalculadora(site, slug), guias));
+  const pages = [];
+  pages.push(homePage(site, guides));
+  pages.push(calculatorIndexPage(site));
+  checkContent(contents);
+  for (const slug of Object.keys(CALCULATORS)) {
+    pages.push(calculatorPage(site, slug, contents[slug], calculatorExtras(site, slug), guides));
   }
-  paginas.push(...pgGuias);
-  paginas.push(...paginasInstitucionais(site, lerPasta(join(raiz, 'conteudo/paginas'))));
-  paginas.push(paginaTabelas(site));
-  paginas.push(...paginasProgramaticas(site));
+  pages.push(...guidePageList);
+  pages.push(...institutionalPages(site, readFolder(join(root, 'content/pages'))));
+  pages.push(tablesPage(site));
+  pages.push(...programmaticPages(site));
 
-  confereCaminhos(paginas);
-  return paginas;
+  checkPaths(pages);
+  return pages;
 }
 
-function gravaPaginas(site, paginas) {
-  for (const p of paginas) {
-    const pasta = join(dist, p.caminho);
-    mkdirSync(pasta, { recursive: true });
-    writeFileSync(join(pasta, 'index.html'), p.html);
+function writePages(site, pages) {
+  for (const p of pages) {
+    const folder = join(dist, p.path);
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(join(folder, 'index.html'), p.html);
   }
 
   // 404
   writeFileSync(
     join(dist, '404.html'),
-    site.pagina({
-      caminho: '/404.html',
-      titulo: 'Página não encontrada',
-      descricao: 'Esta página não existe ou mudou de endereço.',
+    site.page({
+      path: '/404.html',
+      title: 'Página não encontrada',
+      description: 'Esta página não existe ou mudou de endereço.',
       noindex: true,
-      corpo: `<div class="abre"><h1>Essa conta não fechou</h1><p class="lide">A página que você procurou não existe ou mudou de endereço. Tente uma destas:</p></div><ul class="etiquetas"><li><a href="${site.url('/')}">Início</a></li><li><a href="${site.url('/salario-liquido/')}">Salário líquido</a></li><li><a href="${site.url('/rescisao/')}">Rescisão</a></li><li><a href="${site.url('/calculadoras/')}">Todas as calculadoras</a></li><li><a href="${site.url('/guias/')}">Guias</a></li></ul>`,
+      body: `<div class="intro"><h1>Essa conta não fechou</h1><p class="lead">A página que você procurou não existe ou mudou de endereço. Tente uma destas:</p></div><ul class="tags"><li><a href="${site.url('/')}">Início</a></li><li><a href="${site.url('/salario-liquido/')}">Salário líquido</a></li><li><a href="${site.url('/rescisao/')}">Rescisão</a></li><li><a href="${site.url('/calculadoras/')}">Todas as calculadoras</a></li><li><a href="${site.url('/guias/')}">Guias</a></li></ul>`,
     })
   );
 }
 
-/** sitemap, robots, manifesto, ícones, _headers e security.txt. */
-function gravaApoio(site, paginas) {
-  const indexaveis = paginas.filter(p => !p.foraDoSitemap);
+/** sitemap, robots, manifest, icons, _headers and security.txt. */
+function writeSupportFiles(site, pages) {
+  const indexable = pages.filter(p => !p.excludeFromSitemap);
   writeFileSync(
     join(dist, 'sitemap.xml'),
-    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexaveis.map(p => `<url><loc>${site.abs(p.caminho)}</loc><lastmod>${hoje}</lastmod></url>`).join('\n')}\n</urlset>\n`
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexable.map(p => `<url><loc>${site.abs(p.path)}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`
   );
   writeFileSync(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${site.abs('/sitemap.xml')}\n`);
   writeFileSync(
     join(dist, 'manifest.webmanifest'),
     JSON.stringify(
       {
-        name: `${cfg.nome} — calculadoras trabalhistas`,
-        short_name: cfg.nome,
+        name: `${cfg.name} — calculadoras trabalhistas`,
+        short_name: cfg.name,
         description: 'Calculadoras de salário líquido, rescisão, férias e 13º com a conta explicada.',
         lang: 'pt-BR',
         start_url: site.url('/'),
@@ -190,46 +191,46 @@ function gravaApoio(site, paginas) {
       ''
     )
   );
-  for (const aviso of copiaImagens(join(raiz, 'src/assets'), dist)) console.warn(aviso);
+  for (const notice of copyImages(join(root, 'src/assets'), dist)) console.warn(notice);
   writeFileSync(join(dist, '.nojekyll'), '');
-  // segurança: cabeçalhos para hospedagens que aceitam _headers e canal para avisos de falha
-  writeFileSync(join(dist, '_headers'), arquivoHeaders(cfg));
-  const sec = securityTxt(cfg, hoje, site.abs);
+  // security: headers for hosts that accept _headers and a channel for reporting flaws
+  writeFileSync(join(dist, '_headers'), headersFile(cfg));
+  const sec = securityTxt(cfg, today, site.abs);
   if (sec) {
     mkdirSync(join(dist, '.well-known'), { recursive: true });
     writeFileSync(join(dist, '.well-known/security.txt'), sec);
   }
 }
 
-function relata({ js, css }, paginas, inicio) {
-  const indexaveis = paginas.filter(p => !p.foraDoSitemap);
-  const stubs = paginas.filter(p => p.redireciona).length;
-  console.log(`Data usada: ${hoje} · tabela vigente: ${ano}${t.provisorio ? ' (parte provisória)' : ''}`);
+function report({ js, css }, pages, start) {
+  const indexable = pages.filter(p => !p.excludeFromSitemap);
+  const stubs = pages.filter(p => p.redirect).length;
+  console.log(`Date used: ${today} · current table: ${year}${t.provisional ? ' (partly provisional)' : ''}`);
+  console.log(`${pages.length - stubs} content pages + ${stubs} redirects + 404 in ${Date.now() - start} ms`);
   console.log(
-    `${paginas.length - stubs} páginas de conteúdo + ${stubs} redirecionamentos + 404 em ${Date.now() - inicio} ms`
+    `In the sitemap: ${indexable.length} · app.js ${(js.length / 1024).toFixed(1)} KB · site.css ${(css.length / 1024).toFixed(1)} KB`
   );
-  console.log(
-    `No sitemap: ${indexaveis.length} · app.js ${(js.length / 1024).toFixed(1)} KB · site.css ${(css.length / 1024).toFixed(1)} KB`
-  );
-  if (avisosConfig.length) {
-    const linha = '!'.repeat(78);
-    console.warn(`\n${linha}\n${avisosConfig.map(a => 'ATENÇÃO (LGPD): ' + a).join('\n')}\n${linha}\n`);
+  if (configWarnings.length) {
+    const line = '!'.repeat(78);
+    console.warn(
+      `\n${line}\n${configWarnings.map(a => 'ATTENTION (LGPD, Brazilian data protection law): ' + a).join('\n')}\n${line}\n`
+    );
   }
-  for (const aviso of avisosDeTextoCurto(paginas)) console.warn(aviso);
+  for (const notice of shortTextWarnings(pages)) console.warn(notice);
 }
 
-function principal() {
-  const inicio = Date.now();
+function main() {
+  const start = Date.now();
   rmSync(dist, { recursive: true, force: true });
   mkdirSync(join(dist, 'assets'), { recursive: true });
 
-  const recursos = gravaRecursos();
-  const site = criaSite(cfg, ctx, { js: hash(recursos.js), css: hash(recursos.css) });
-  site.contexto = () => contextoDosTextos(site);
-  const paginas = montaPaginas(site);
-  gravaPaginas(site, paginas);
-  gravaApoio(site, paginas);
-  relata(recursos, paginas, inicio);
+  const assets = writeAssets();
+  const site = createSite(cfg, ctx, { js: hash(assets.js), css: hash(assets.css) });
+  site.context = () => templateContext(site);
+  const pages = buildPages(site);
+  writePages(site, pages);
+  writeSupportFiles(site, pages);
+  report(assets, pages, start);
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) principal();
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main();

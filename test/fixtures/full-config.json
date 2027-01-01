@@ -1,0 +1,27 @@
+{
+  "name": "Quanto Fica",
+  "baseUrl": "https://rcjrpaulo.github.io/quanto-fica",
+  "basePath": "/quanto-fica",
+  "contactEmail": "contato@exemplo.com.br",
+  "adsenseClient": "ca-pub-0000000000000000",
+  "adsenseSlots": {
+    "result": "1111111111",
+    "default": "2222222222"
+  },
+  "ga4Id": "G-TESTE00000",
+  "affiliates": {
+    "accounting": {
+      "label": "Contabilidade <online>",
+      "url": "https://exemplo.com.br/conta?a=1&b=2",
+      "description": "abra seu CNPJ",
+      "pages": [
+        "clt-x-pj",
+        "guia-clt-ou-pj"
+      ]
+    },
+    "general": {
+      "url": "https://exemplo.com.br/geral"
+    }
+  },
+  "pixKey": "doacao@exemplo.com.br"
+}

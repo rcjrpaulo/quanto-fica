@@ -1,0 +1,40 @@
+---
+title: Calculadora de adicional noturno {{year}}: 20%, hora reduzida e DSR
+h1: Calculadora de adicional noturno {{year}}
+description: Calcule o adicional noturno de {{year}}: 20% sobre as horas entre 22h e 5h, com a hora noturna reduzida de 52min30s e o reflexo no descanso semanal.
+summary: Quanto você recebe a mais por trabalhar entre 22h e 5h: adicional de {{ pct(t.labor.nightShiftPremium) }}, hora noturna reduzida e reflexo no descanso semanal.
+related: hora-extra, valor-hora, salario-liquido
+guides: hora-extra-como-calcular, como-ler-o-holerite
+sources: labor
+---
+{{! v.d = workHours.monthlyDivisor; v.s = v.d * 12; v.a = nightShiftPremium({ salary: v.s, divisor: v.d, nightHours: 70, dsrMethod: 'sixth' }, t); }}
+<h2>Como a conta é feita</h2>
+<ol>
+<li><strong>Horário noturno:</strong> para o trabalhador urbano, é o trabalho entre 22h de um dia e 5h do dia seguinte (CLT, art. 73).</li>
+<li><strong>Hora reduzida:</strong> a hora noturna tem 52 minutos e 30 segundos. Na prática, cada hora de relógio trabalhada à noite vale 60 ÷ {{ num(t.labor.nightHourMinutes, 1) }} = 1,1429 hora paga. Sete horas de relógio (das 22h às 5h) equivalem a oito horas pagas.</li>
+<li><strong>Adicional:</strong> no mínimo {{ pct(t.labor.nightShiftPremium) }} sobre o valor da hora diurna, para cada hora noturna paga.</li>
+<li><strong>Reflexo no descanso semanal:</strong> o adicional pago com habitualidade também entra no descanso remunerado, do mesmo jeito que as horas extras.</li>
+</ol>
+
+<h2>Exemplo resolvido</h2>
+<p>Salário de {{ brl(v.s) }}, divisor {{ v.d }}: hora de {{ brl(v.a.hourlyRate) }}. Em um mês com 70 horas de relógio no período noturno:</p>
+<ul>
+<li>Horas pagas: 70 × 60 ÷ {{ num(t.labor.nightHourMinutes, 1) }} = {{ num(v.a.paidHours, 2) }} horas.</li>
+<li>Adicional: {{ num(v.a.paidHours, 2) }} × {{ brl(v.a.hourlyPremium) }} ({{ pct(t.labor.nightShiftPremium) }} da hora) = {{ brl(v.a.additional) }}.</li>
+<li>Reflexo no DSR (um sexto): {{ brl(v.a.dsr) }}.</li>
+</ul>
+<p>Total: <strong>{{ brl(v.a.total) }}</strong> a mais no salário bruto do mês.</p>
+
+<section class="faq">
+<h2>Perguntas frequentes</h2>
+<h3>E se meu turno passa das 5h?</h3>
+<p>Quando a jornada é cumprida integralmente no período noturno e se prolonga depois das 5h, o adicional também é devido sobre as horas prorrogadas (Súmula 60 do TST). Some essas horas no campo de horas noturnas.</p>
+<h3>Trabalhador rural tem a mesma regra?</h3>
+<p>Não. No campo o adicional é de 25%, a hora tem 60 minutos e o horário noturno é das 21h às 5h na lavoura e das 20h às 4h na pecuária (Lei 5.889/1973). Use o campo de percentual e desmarque a hora reduzida.</p>
+<h3>Escala 12x36 recebe adicional noturno?</h3>
+<p>Sim, pelas horas trabalhadas entre 22h e 5h. Pela CLT (art. 59-A), nessa escala a remuneração mensal já engloba o descanso semanal, os feriados e a prorrogação do trabalho noturno.</p>
+<h3>O adicional noturno entra em férias e 13º?</h3>
+<p>Sim, quando é habitual: integra o salário para férias, 13º, aviso prévio e FGTS (Súmula 60 do TST).</p>
+<h3>Se eu mudar para o turno do dia, continuo recebendo?</h3>
+<p>Não. A transferência para o período diurno faz cessar o direito ao adicional (Súmula 265 do TST).</p>
+</section>

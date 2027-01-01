@@ -3,16 +3,16 @@ import js from '@eslint/js';
 import prettier from 'eslint-config-prettier/flat';
 import globals from 'globals';
 
-/** Pastas que uma camada não pode importar (o sentido das dependências está em docs/agents/architecture.md). */
-const semImportar = (padroes, motivo) => ({
-  'no-restricted-imports': ['error', { patterns: [{ group: padroes, message: motivo }] }],
+/** Folders that a layer may not import (the direction of the dependencies is described in docs/agents/architecture.md). */
+const forbidImports = (patterns, reason) => ({
+  'no-restricted-imports': ['error', { patterns: [{ group: patterns, message: reason }] }],
 });
 
 export default defineConfig([
   globalIgnores(['**/dist*/**', '**/coverage/**']),
   js.configs.recommended,
   {
-    name: 'projeto/base',
+    name: 'project/base',
     languageOptions: { ecmaVersion: 'latest', sourceType: 'module' },
     linterOptions: { reportUnusedDisableDirectives: 'error' },
     rules: {
@@ -30,43 +30,46 @@ export default defineConfig([
     },
   },
 
-  // Rodam no Node: geração do site, scripts e testes.
+  // Run on Node: site generation, scripts and tests.
   {
-    name: 'projeto/node',
+    name: 'project/node',
     files: ['scripts/**', 'src/site/**', 'test/**', '*.mjs'],
     languageOptions: { globals: globals.node },
   },
 
-  // Contas puras: rodam no build, nos testes e no navegador. Por isso não têm global de Node nem de navegador.
+  // Pure calculations: they run in the build, in the tests and in the browser. That is why they have neither Node nor browser globals.
   {
-    name: 'projeto/contas',
+    name: 'project/calculations',
     files: ['src/calc/**'],
     rules: {
       'no-console': 'error',
-      ...semImportar(['node:*', '**/ui/**', '**/site/**'], 'src/calc só pode importar de src/calc.'),
+      ...forbidImports(['node:*', '**/ui/**', '**/site/**'], 'src/calc may only import from src/calc.'),
     },
   },
 
-  // Vai para o navegador.
+  // Ships to the browser.
   {
-    name: 'projeto/navegador',
+    name: 'project/browser',
     files: ['src/ui/**'],
     languageOptions: { globals: globals.browser },
     rules: {
       'no-console': 'error',
-      ...semImportar(['node:*', '**/site/**'], 'src/ui vai para o navegador: só importa de src/calc e src/ui.'),
+      ...forbidImports(
+        ['node:*', '**/site/**'],
+        'src/ui ships to the browser: it only imports from src/calc and src/ui.'
+      ),
     },
   },
 
-  // Teste é tabela de casos e laços aninhados: o que importa é cobrir tudo, não o tamanho.
+  // Tests are tables of cases and nested loops: what matters is covering everything, not the size.
   {
-    name: 'projeto/testes',
+    name: 'project/tests',
     files: ['test/**'],
     rules: { 'max-lines': 'off', 'max-lines-per-function': 'off', 'max-depth': 'off', complexity: 'off' },
   },
-  // Abrem o Chrome: parte do código roda dentro da página (aba.evaluate).
+  // They open Chrome: part of the code runs inside the page (tab.evaluate).
   {
-    name: 'projeto/dentro-do-chrome',
+    name: 'project/inside-chrome',
     files: ['scripts/e2e/**', 'scripts/og.js', 'test/_dom.js'],
     languageOptions: { globals: globals.browser },
   },

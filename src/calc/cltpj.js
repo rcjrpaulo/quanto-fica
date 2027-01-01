@@ -1,159 +1,159 @@
-import { arred, naoNeg } from './util.js';
-import { irrfMensal } from './irrf.js';
-import { anualClt } from './ferias.js';
+import { roundTo, nonNegative } from './util.js';
+import { monthlyIrrf } from './irrf.js';
+import { annualClt } from './vacation.js';
 
-/** Alíquota efetiva do Simples Nacional: (RBT12 × alíquota nominal − parcela a deduzir) ÷ RBT12. */
-export function simplesNacional(rbt12, anexo, t) {
-  const tabela = t.simples['anexo' + anexo];
-  if (!tabela) throw new Error('Anexo desconhecido: ' + anexo);
-  const r = naoNeg(rbt12);
-  let indice = tabela.findIndex(f => r <= f.ate);
-  if (indice < 0) indice = tabela.length - 1;
-  const f = tabela[indice];
-  const efetiva = r > 0 ? Math.max(0, (r * f.aliquota - f.deduzir) / r) : tabela[0].aliquota;
+/** Effective rate of the Simples Nacional (simplified tax regime): (RBT12 × nominal rate − deduction) ÷ RBT12. */
+export function simplesNacional(rbt12, annex, t) {
+  const table = t.simples['annex' + annex];
+  if (!table) throw new Error('Unknown annex: ' + annex);
+  const r = nonNegative(rbt12);
+  let index = table.findIndex(f => r <= f.upTo);
+  if (index < 0) index = table.length - 1;
+  const f = table[index];
+  const effective = r > 0 ? Math.max(0, (r * f.rate - f.deduction) / r) : table[0].rate;
   return {
-    anexo,
-    rbt12: arred(r),
-    faixa: indice + 1,
-    aliquotaNominal: f.aliquota,
-    deduzir: f.deduzir,
-    aliquotaEfetiva: efetiva,
-    foraDoLimite: r > t.simples.limiteAnual,
+    annex,
+    rbt12: roundTo(r),
+    bracket: index + 1,
+    nominalRate: f.rate,
+    deduction: f.deduction,
+    effectiveRate: effective,
+    aboveLimit: r > t.simples.annualLimit,
   };
 }
 
-/** Contas do lado PJ (empresa de um sócio no Simples) para um pró-labore e um anexo definidos. */
-export function cenarioPj(e, t) {
-  const faturamento = naoNeg(e.faturamento);
-  const meses = Math.min(12, Math.max(1, Math.floor(naoNeg(e.mesesFaturados) || 12)));
-  const contador = naoNeg(e.contador);
-  const outros = naoNeg(e.outrosCustos);
-  const proLabore = Math.max(naoNeg(e.proLabore), t.salarioMinimo.mensal);
-  const rbt12 = faturamento * meses;
-  const fatorR = rbt12 > 0 ? (proLabore * 12) / rbt12 : 0;
-  const sn = simplesNacional(rbt12, e.anexo, t);
-  const dasAnual = rbt12 * sn.aliquotaEfetiva;
-  const inssProLabore = arred(Math.min(proLabore, t.inss.teto) * t.simples.inssProLabore);
-  const ir = irrfMensal({ rendimento: proLabore, inss: inssProLabore, dependentes: e.dependentes }, t);
-  const custosFixosAnuais = 12 * (contador + outros);
-  const lucroAnual = rbt12 - dasAnual - 12 * proLabore - custosFixosAnuais;
-  const lucroPorMesFaturado = lucroAnual / meses;
-  const div = t.irrf.dividendos;
-  const impostoDividendos = div && lucroPorMesFaturado > div.limiteMensal ? lucroAnual * div.aliquota : 0;
-  const proLaboreLiquido = proLabore - inssProLabore - ir.valor;
-  const liquidoAnual = 12 * proLaboreLiquido + lucroAnual - impostoDividendos;
+/** Figures of the PJ side (single-partner company in the Simples) for a given pró-labore (owner's pay) and annex. */
+export function pjScenario(e, t) {
+  const revenue = nonNegative(e.revenue);
+  const months = Math.min(12, Math.max(1, Math.floor(nonNegative(e.billedMonths) || 12)));
+  const accountant = nonNegative(e.accountant);
+  const others = nonNegative(e.otherCosts);
+  const proLabore = Math.max(nonNegative(e.proLabore), t.minimumWage.monthly);
+  const rbt12 = revenue * months;
+  const factorR = rbt12 > 0 ? (proLabore * 12) / rbt12 : 0;
+  const sn = simplesNacional(rbt12, e.annex, t);
+  const annualDas = rbt12 * sn.effectiveRate;
+  const proLaboreInss = roundTo(Math.min(proLabore, t.inss.ceiling) * t.simples.proLaboreInss);
+  const irrf = monthlyIrrf({ income: proLabore, inss: proLaboreInss, dependents: e.dependents }, t);
+  const annualFixedCosts = 12 * (accountant + others);
+  const annualProfit = rbt12 - annualDas - 12 * proLabore - annualFixedCosts;
+  const profitPerBilledMonth = annualProfit / months;
+  const dividends = t.irrf.dividends;
+  const dividendTax = dividends && profitPerBilledMonth > dividends.monthlyLimit ? annualProfit * dividends.rate : 0;
+  const netProLabore = proLabore - proLaboreInss - irrf.value;
+  const annualNet = 12 * netProLabore + annualProfit - dividendTax;
   return {
-    anexo: e.anexo,
-    faturamento: arred(faturamento),
-    mesesFaturados: meses,
-    rbt12: arred(rbt12),
-    fatorR,
+    annex: e.annex,
+    revenue: roundTo(revenue),
+    billedMonths: months,
+    rbt12: roundTo(rbt12),
+    factorR,
     simples: sn,
-    dasMensal: arred(faturamento * sn.aliquotaEfetiva),
-    dasAnual: arred(dasAnual),
-    proLabore: arred(proLabore),
-    inssProLabore,
-    irrfProLabore: ir.valor,
-    proLaboreLiquido: arred(proLaboreLiquido),
-    contador: arred(contador),
-    outrosCustos: arred(outros),
-    custosFixosAnuais: arred(custosFixosAnuais),
-    lucroAnual: arred(lucroAnual),
-    lucroMensal: arred(lucroAnual / 12),
-    impostoDividendos: arred(impostoDividendos),
-    liquidoAnual: arred(liquidoAnual),
-    liquidoMensal: arred(liquidoAnual / 12),
-    impostosAnuais: arred(dasAnual + 12 * (inssProLabore + ir.valor) + impostoDividendos),
+    monthlyDas: roundTo(revenue * sn.effectiveRate),
+    annualDas: roundTo(annualDas),
+    proLabore: roundTo(proLabore),
+    proLaboreInss,
+    proLaboreIrrf: irrf.value,
+    netProLabore: roundTo(netProLabore),
+    accountant: roundTo(accountant),
+    otherCosts: roundTo(others),
+    annualFixedCosts: roundTo(annualFixedCosts),
+    annualProfit: roundTo(annualProfit),
+    monthlyProfit: roundTo(annualProfit / 12),
+    dividendTax: roundTo(dividendTax),
+    annualNet: roundTo(annualNet),
+    monthlyNet: roundTo(annualNet / 12),
+    annualTaxes: roundTo(annualDas + 12 * (proLaboreInss + irrf.value) + dividendTax),
   };
 }
 
 /**
- * Lado PJ com a escolha do anexo.
- * atividade "fator-r": serviços sujeitos ao fator R (folha ÷ receita ≥ limite -> Anexo III; senão Anexo V).
- * atividade "anexo-iii": serviços sempre no Anexo III.
- * Pró-labore vazio = automático: testa "pró-labore mínimo" e "pró-labore que atinge o fator R" e fica com o melhor.
+ * PJ side with the choice of annex.
+ * activity "factor-r": services subject to factor R (payroll ÷ revenue ≥ threshold -> Annex III; otherwise Annex V).
+ * activity "annex-iii": services always in Annex III.
+ * Empty pró-labore = automatic: tries "minimum pró-labore" and "pró-labore that reaches factor R" and keeps the best.
  */
-export function ladoPj(e, t) {
-  const minimo = t.salarioMinimo.mensal;
-  const informado = naoNeg(e.proLabore) > 0;
-  const faturamento = naoNeg(e.faturamento);
-  const meses = Math.min(12, Math.max(1, Math.floor(naoNeg(e.mesesFaturados) || 12)));
-  const rbt12 = faturamento * meses;
-  const alternativas = [];
-  if (e.atividade === 'anexo-iii') {
-    alternativas.push({
-      estrategia: 'anexo-iii',
-      ...cenarioPj({ ...e, anexo: 'III', proLabore: informado ? e.proLabore : minimo }, t),
+export function pjSide(e, t) {
+  const minimum = t.minimumWage.monthly;
+  const provided = nonNegative(e.proLabore) > 0;
+  const revenue = nonNegative(e.revenue);
+  const months = Math.min(12, Math.max(1, Math.floor(nonNegative(e.billedMonths) || 12)));
+  const rbt12 = revenue * months;
+  const alternatives = [];
+  if (e.activity === 'annex-iii') {
+    alternatives.push({
+      strategy: 'annex-iii',
+      ...pjScenario({ ...e, annex: 'III', proLabore: provided ? e.proLabore : minimum }, t),
     });
-  } else if (informado) {
-    const pl = Math.max(naoNeg(e.proLabore), minimo);
-    const fr = rbt12 > 0 ? (pl * 12) / rbt12 : 0;
-    alternativas.push({
-      estrategia: 'informado',
-      ...cenarioPj({ ...e, anexo: fr >= t.simples.fatorR ? 'III' : 'V', proLabore: pl }, t),
+  } else if (provided) {
+    const proLaborePay = Math.max(nonNegative(e.proLabore), minimum);
+    const fr = rbt12 > 0 ? (proLaborePay * 12) / rbt12 : 0;
+    alternatives.push({
+      strategy: 'given',
+      ...pjScenario({ ...e, annex: fr >= t.simples.factorR ? 'III' : 'V', proLabore: proLaborePay }, t),
     });
   } else {
-    const plFatorR = Math.max(minimo, Math.ceil(((rbt12 * t.simples.fatorR) / 12) * 100 - 1e-6) / 100);
-    alternativas.push({ estrategia: 'fator-r', ...cenarioPj({ ...e, anexo: 'III', proLabore: plFatorR }, t) });
-    if (plFatorR > minimo)
-      alternativas.push({ estrategia: 'pro-labore-minimo', ...cenarioPj({ ...e, anexo: 'V', proLabore: minimo }, t) });
+    const factorRPay = Math.max(minimum, Math.ceil(((rbt12 * t.simples.factorR) / 12) * 100 - 1e-6) / 100);
+    alternatives.push({ strategy: 'factor-r', ...pjScenario({ ...e, annex: 'III', proLabore: factorRPay }, t) });
+    if (factorRPay > minimum)
+      alternatives.push({ strategy: 'minimum-pro-labore', ...pjScenario({ ...e, annex: 'V', proLabore: minimum }, t) });
   }
-  const melhor = alternativas.reduce((a, b) => (b.liquidoAnual > a.liquidoAnual ? b : a));
-  return { melhor, alternativas, proLaboreAutomatico: !informado };
+  const best = alternatives.reduce((a, b) => (b.annualNet > a.annualNet ? b : a));
+  return { best, alternatives, automaticProLabore: !provided };
 }
 
-/** Lado CLT: líquido do ano + FGTS depositado + benefícios pagos pela empresa. */
-export function ladoClt(e, t) {
-  const anual = anualClt({ bruto: e.salario, dependentes: e.dependentes }, t);
-  const beneficiosAnuais = arred(naoNeg(e.beneficios) * 12);
-  const pacoteAnual = arred(anual.liquidoAnual + anual.fgtsAnual + beneficiosAnuais);
+/** CLT (formal employment) side: net pay of the year + deposited FGTS + benefits paid by the company. */
+export function cltSide(e, t) {
+  const annual = annualClt({ gross: e.salary, dependents: e.dependents }, t);
+  const annualBenefits = roundTo(nonNegative(e.benefits) * 12);
+  const annualPackage = roundTo(annual.annualNet + annual.annualFgts + annualBenefits);
   return {
-    salario: arred(naoNeg(e.salario)),
-    liquidoMensal: anual.mensal.liquido,
-    liquidoAnual: anual.liquidoAnual,
-    decimoLiquido: anual.decimo.liquido,
-    feriasLiquidas: anual.ferias.liquido,
-    fgtsAnual: anual.fgtsAnual,
-    beneficiosAnuais,
-    pacoteAnual,
-    pacoteMensal: arred(pacoteAnual / 12),
-    impostosAnuais: arred(anual.inssAnual + anual.irrfAnual),
+    salary: roundTo(nonNegative(e.salary)),
+    monthlyNet: annual.monthly.net,
+    annualNet: annual.annualNet,
+    netThirteenth: annual.thirteenth.net,
+    netVacation: annual.vacation.net,
+    annualFgts: annual.annualFgts,
+    annualBenefits,
+    annualPackage,
+    monthlyPackage: roundTo(annualPackage / 12),
+    annualTaxes: roundTo(annual.annualInss + annual.annualIrrf),
   };
 }
 
-/** Comparação CLT x PJ e o faturamento PJ que empata com o pacote CLT. */
+/** CLT x PJ comparison and the PJ revenue that ties with the CLT package. */
 export function cltPj(e, t) {
-  const clt = ladoClt({ salario: e.salario, beneficios: e.beneficios, dependentes: e.dependentes }, t);
-  const paramsPj = {
-    faturamento: e.faturamento,
-    mesesFaturados: e.mesesFaturados,
-    atividade: e.atividade,
+  const clt = cltSide({ salary: e.salary, benefits: e.benefits, dependents: e.dependents }, t);
+  const pjParams = {
+    revenue: e.revenue,
+    billedMonths: e.billedMonths,
+    activity: e.activity,
     proLabore: e.proLabore,
-    contador: e.contador,
-    outrosCustos: e.outrosCustos,
-    dependentes: e.dependentes,
+    accountant: e.accountant,
+    otherCosts: e.otherCosts,
+    dependents: e.dependents,
   };
-  const pj = ladoPj(paramsPj, t);
-  // faturamento que empata (bisseção) — só com pró-labore automático faz sentido variar o faturamento
+  const pj = pjSide(pjParams, t);
+  // revenue that ties (bisection): varying the revenue only makes sense with the automatic pró-labore
   let lo = 0;
-  let hi = Math.max(1000, clt.pacoteMensal * 4);
-  const liq = f => ladoPj({ ...paramsPj, faturamento: f }, t).melhor.liquidoAnual;
-  let guarda = 0;
-  while (liq(hi) < clt.pacoteAnual && guarda++ < 30) hi *= 2;
+  let hi = Math.max(1000, clt.monthlyPackage * 4);
+  const netOf = f => pjSide({ ...pjParams, revenue: f }, t).best.annualNet;
+  let guard = 0;
+  while (netOf(hi) < clt.annualPackage && guard++ < 30) hi *= 2;
   for (let i = 0; i < 50; i++) {
-    const meio = (lo + hi) / 2;
-    if (liq(meio) < clt.pacoteAnual) lo = meio;
-    else hi = meio;
+    const middle = (lo + hi) / 2;
+    if (netOf(middle) < clt.annualPackage) lo = middle;
+    else hi = middle;
   }
-  const diferencaAnual = arred(pj.melhor.liquidoAnual - clt.pacoteAnual);
+  const annualDifference = roundTo(pj.best.annualNet - clt.annualPackage);
   return {
-    ano: t.ano,
+    year: t.year,
     clt,
     pj,
-    diferencaAnual,
-    diferencaMensal: arred(diferencaAnual / 12),
-    vencedor: diferencaAnual > 0 ? 'pj' : diferencaAnual < 0 ? 'clt' : 'empate',
-    faturamentoEquivalente: arred(Math.ceil(hi)),
-    razaoEquivalente: naoNeg(e.salario) > 0 ? hi / naoNeg(e.salario) : 0,
+    annualDifference,
+    monthlyDifference: roundTo(annualDifference / 12),
+    winner: annualDifference > 0 ? 'pj' : annualDifference < 0 ? 'clt' : 'tie',
+    equivalentRevenue: roundTo(Math.ceil(hi)),
+    equivalentRatio: nonNegative(e.salary) > 0 ? hi / nonNegative(e.salary) : 0,
   };
 }

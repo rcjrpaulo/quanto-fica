@@ -1,73 +1,73 @@
-import { arred, naoNeg } from './util.js';
+import { roundTo, nonNegative } from './util.js';
 
-export const ATIVIDADES_MEI = {
-  comercio: 'Comércio ou indústria',
-  servicos: 'Prestação de serviços',
-  ambos: 'Comércio e serviços',
+export const MEI_ACTIVITIES = {
+  commerce: 'Comércio ou indústria',
+  services: 'Prestação de serviços',
+  both: 'Comércio e serviços',
 };
 
-/** Valor mensal do DAS do MEI: INSS (percentual do salário mínimo) + ICMS e/ou ISS em valor fixo. */
-export function dasMei(e, t) {
+/** Monthly amount of the MEI's DAS (single tax bill): INSS (percentage of the minimum wage) + fixed ICMS and/or ISS. */
+export function meiDas(e, t) {
   const m = t.mei;
-  const atividade = ATIVIDADES_MEI[e.atividade] ? e.atividade : 'servicos';
-  const caminhoneiro = !!e.caminhoneiro;
-  const aliquota = caminhoneiro ? m.aliquotaInssCaminhoneiro : m.aliquotaInss;
-  const inss = arred(t.salarioMinimo.mensal * aliquota);
-  const icms = atividade === 'comercio' || atividade === 'ambos' ? m.icms : 0;
-  const iss = atividade === 'servicos' || atividade === 'ambos' ? m.iss : 0;
-  const total = arred(inss + icms + iss);
-  // parcela nova da reforma tributária (CBS + IBS), se a tabela do ano trouxer, a partir de um mês
-  const novo = m.cbsIbs || null;
-  const cbsIbs = novo ? novo.valor : 0;
-  const mesInicio = novo ? novo.aPartirDoMes : 0;
-  const totalComCbsIbs = arred(total + cbsIbs);
-  const mesesComNovo = novo ? 13 - mesInicio : 0;
-  const anual = arred(total * (12 - mesesComNovo) + totalComCbsIbs * mesesComNovo);
+  const activity = MEI_ACTIVITIES[e.activity] ? e.activity : 'services';
+  const trucker = !!e.trucker;
+  const rate = trucker ? m.truckerInssRate : m.inssRate;
+  const inss = roundTo(t.minimumWage.monthly * rate);
+  const icms = activity === 'commerce' || activity === 'both' ? m.icms : 0;
+  const iss = activity === 'services' || activity === 'both' ? m.iss : 0;
+  const total = roundTo(inss + icms + iss);
+  // new item of the tax reform (CBS + IBS), if the year's table has it, starting at a given month
+  const newTax = m.cbsIbs || null;
+  const cbsIbs = newTax ? newTax.value : 0;
+  const startMonth = newTax ? newTax.fromMonth : 0;
+  const totalWithCbsIbs = roundTo(total + cbsIbs);
+  const monthsWithNew = newTax ? 13 - startMonth : 0;
+  const annual = roundTo(total * (12 - monthsWithNew) + totalWithCbsIbs * monthsWithNew);
   return {
-    ano: t.ano,
-    atividade,
-    caminhoneiro,
-    aliquotaInss: aliquota,
+    year: t.year,
+    activity,
+    trucker,
+    inssRate: rate,
     inss,
     icms,
     iss,
     total,
     cbsIbs,
-    mesInicioCbsIbs: mesInicio,
-    totalComCbsIbs,
-    anual,
+    cbsIbsStartMonth: startMonth,
+    totalWithCbsIbs,
+    annual,
   };
 }
 
 /**
- * Limite de faturamento do MEI no ano. No ano de abertura o limite é proporcional:
- * limite mensal × meses do mês de abertura até dezembro.
+ * MEI revenue limit for the year. In the opening year the limit is proportional:
+ * monthly limit × months from the opening month to December.
  */
-export function limiteMei(e, t) {
+export function meiLimit(e, t) {
   const m = t.mei;
-  const caminhoneiro = !!e.caminhoneiro;
-  const limiteAnual = caminhoneiro ? m.limiteAnualCaminhoneiro : m.limiteAnual;
-  const mesAbertura = Math.floor(naoNeg(e.mesAbertura));
-  const meses = mesAbertura >= 1 && mesAbertura <= 12 ? 13 - mesAbertura : 12;
-  const limiteMensal = caminhoneiro ? m.limiteMensalCaminhoneiro : m.limiteMensal;
-  const limite = meses === 12 ? limiteAnual : arred(limiteMensal * meses);
-  const limiteTolerancia = arred(limite * (1 + m.tolerancia));
-  const faturado = naoNeg(e.faturado);
-  let situacao = 'dentro';
-  if (faturado > limiteTolerancia) situacao = 'acima-da-tolerancia';
-  else if (faturado > limite) situacao = 'na-tolerancia';
+  const trucker = !!e.trucker;
+  const annualLimit = trucker ? m.truckerAnnualLimit : m.annualLimit;
+  const openingMonth = Math.floor(nonNegative(e.openingMonth));
+  const months = openingMonth >= 1 && openingMonth <= 12 ? 13 - openingMonth : 12;
+  const monthlyLimit = trucker ? m.truckerMonthlyLimit : m.monthlyLimit;
+  const limit = months === 12 ? annualLimit : roundTo(monthlyLimit * months);
+  const toleranceLimit = roundTo(limit * (1 + m.tolerance));
+  const billed = nonNegative(e.billed);
+  let status = 'within';
+  if (billed > toleranceLimit) status = 'above-tolerance';
+  else if (billed > limit) status = 'within-tolerance';
   return {
-    caminhoneiro,
-    limiteAnual,
-    limiteMensal,
-    meses,
-    limite,
-    limiteTolerancia,
-    faturado: arred(faturado),
-    restante: arred(Math.max(0, limite - faturado)),
-    excesso: arred(Math.max(0, faturado - limite)),
-    usado: limite > 0 ? faturado / limite : 0,
-    mediaMensalDisponivel: arred(limite / meses),
-    situacao,
+    trucker,
+    annualLimit,
+    monthlyLimit,
+    months,
+    limit,
+    toleranceLimit,
+    billed: roundTo(billed),
+    remaining: roundTo(Math.max(0, limit - billed)),
+    excess: roundTo(Math.max(0, billed - limit)),
+    used: limit > 0 ? billed / limit : 0,
+    availableMonthlyAverage: roundTo(limit / months),
+    status,
   };
 }

@@ -1,0 +1,375 @@
+{
+  "year": 2026,
+  "provisional": false,
+  "checkedOn": "2026-12-30",
+  "minimumWage": {
+    "monthly": 1621,
+    "daily": 54.04,
+    "hourly": 7.37,
+    "source": {
+      "name": "Decreto nº 12.797, de 23/12/2025",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/decreto/D12797.htm"
+    }
+  },
+  "inss": {
+    "provisional": false,
+    "ceiling": 8475.55,
+    "brackets": [
+      {
+        "upTo": 1621,
+        "rate": 0.075
+      },
+      {
+        "upTo": 2902.84,
+        "rate": 0.09
+      },
+      {
+        "upTo": 4354.27,
+        "rate": 0.12
+      },
+      {
+        "upTo": 8475.55,
+        "rate": 0.14
+      }
+    ],
+    "individualContributor": {
+      "standardRate": 0.2,
+      "simplifiedRate": 0.11,
+      "lowIncomeRate": 0.05,
+      "companyWithheldRate": 0.11,
+      "codes": {
+        "individual-standard": "1007",
+        "individual-simplified": "1163",
+        "individual-pj": "1120",
+        "optional-standard": "1406",
+        "optional-simplified": "1473",
+        "optional-low-income": "1929"
+      }
+    },
+    "source": {
+      "name": "Portaria Interministerial MPS/MF nº 13, de 09/01/2026",
+      "url": "https://www.gov.br/inss/pt-br/direitos-e-deveres/inscricao-e-contribuicao/tabela-de-contribuicao-mensal"
+    }
+  },
+  "irrf": {
+    "provisional": false,
+    "brackets": [
+      {
+        "upTo": 2428.8,
+        "rate": 0,
+        "deduction": 0
+      },
+      {
+        "upTo": 2826.65,
+        "rate": 0.075,
+        "deduction": 182.16
+      },
+      {
+        "upTo": 3751.05,
+        "rate": 0.15,
+        "deduction": 394.16
+      },
+      {
+        "upTo": 4664.68,
+        "rate": 0.225,
+        "deduction": 675.49
+      },
+      {
+        "upTo": null,
+        "rate": 0.275,
+        "deduction": 908.73
+      }
+    ],
+    "dependentDeduction": 189.59,
+    "simplifiedDeduction": 607.2,
+    "reduction": {
+      "exemptionLimit": 5000,
+      "maxReduction": 312.89,
+      "partialLimit": 7350,
+      "constant": 978.62,
+      "coefficient": 0.133145
+    },
+    "annualReduction": {
+      "exemptionLimit": 60000,
+      "maxReduction": 2694.15,
+      "partialLimit": 88200,
+      "constant": 8429.73,
+      "coefficient": 0.095575
+    },
+    "plr": {
+      "exemptUpTo": 8214.4
+    },
+    "rules": {
+      "simplifiedOnThirteenth": true,
+      "reductionOnThirteenth": true,
+      "simplifiedOnVacation": true,
+      "reductionOnVacation": true
+    },
+    "dividends": {
+      "monthlyLimit": 50000,
+      "rate": 0.1
+    },
+    "source": {
+      "name": "Receita Federal — Tributação de 2026 (Lei 11.482/2007 e Lei 15.270/2025)",
+      "url": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026"
+    },
+    "reductionSource": {
+      "name": "Lei nº 15.270, de 26/11/2025 (art. 3º-A da Lei 9.250/1995)",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/L15270.htm"
+    }
+  },
+  "fgts": {
+    "rate": 0.08,
+    "apprenticeRate": 0.02,
+    "noCausePenalty": 0.4,
+    "agreementPenalty": 0.2,
+    "agreementWithdrawal": 0.8,
+    "annualInterest": 0.03,
+    "birthdayWithdrawal": [
+      {
+        "upTo": 500,
+        "rate": 0.5,
+        "additional": 0
+      },
+      {
+        "upTo": 1000,
+        "rate": 0.4,
+        "additional": 50
+      },
+      {
+        "upTo": 5000,
+        "rate": 0.3,
+        "additional": 150
+      },
+      {
+        "upTo": 10000,
+        "rate": 0.2,
+        "additional": 650
+      },
+      {
+        "upTo": 15000,
+        "rate": 0.15,
+        "additional": 1150
+      },
+      {
+        "upTo": 20000,
+        "rate": 0.1,
+        "additional": 1900
+      },
+      {
+        "upTo": null,
+        "rate": 0.05,
+        "additional": 2900
+      }
+    ],
+    "source": {
+      "name": "Lei nº 8.036/1990 (FGTS) e CLT, art. 484-A",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/l8036consol.htm"
+    }
+  },
+  "unemploymentInsurance": {
+    "provisional": false,
+    "brackets": [
+      {
+        "upTo": 2222.17,
+        "factor": 0.8,
+        "add": 0
+      },
+      {
+        "upTo": 3703.99,
+        "factor": 0.5,
+        "add": 1777.74
+      }
+    ],
+    "minimum": 1621,
+    "maximum": 2518.65,
+    "roundUp": true,
+    "installments": {
+      "1": [
+        {
+          "minMonths": 12,
+          "installments": 4
+        },
+        {
+          "minMonths": 24,
+          "installments": 5
+        }
+      ],
+      "2": [
+        {
+          "minMonths": 9,
+          "installments": 3
+        },
+        {
+          "minMonths": 12,
+          "installments": 4
+        },
+        {
+          "minMonths": 24,
+          "installments": 5
+        }
+      ],
+      "3": [
+        {
+          "minMonths": 6,
+          "installments": 3
+        },
+        {
+          "minMonths": 12,
+          "installments": 4
+        },
+        {
+          "minMonths": 24,
+          "installments": 5
+        }
+      ]
+    },
+    "source": {
+      "name": "Ministério do Trabalho e Emprego — tabela de janeiro de 2026 e Lei nº 7.998/1990",
+      "url": "https://www.gov.br/trabalho-e-emprego/pt-br/noticias-e-conteudo/2026/janeiro/mte-reajusta-valores-do-beneficio-seguro-desemprego"
+    }
+  },
+  "familyAllowance": {
+    "provisional": false,
+    "allowance": 67.54,
+    "payLimit": 1980.38,
+    "source": {
+      "name": "Portaria Interministerial MPS/MF nº 13, de 09/01/2026, art. 4º",
+      "url": "https://www.gov.br/inss/pt-br/direitos-e-deveres/inscricao-e-contribuicao/tabela-de-contribuicao-mensal"
+    }
+  },
+  "mei": {
+    "provisional": false,
+    "inssRate": 0.05,
+    "truckerInssRate": 0.12,
+    "icms": 1,
+    "iss": 5,
+    "annualLimit": 81000,
+    "monthlyLimit": 6750,
+    "truckerAnnualLimit": 251600,
+    "truckerMonthlyLimit": 20966.67,
+    "tolerance": 0.2,
+    "maxEmployees": 1,
+    "source": {
+      "name": "Portal do Simples Nacional — MEI: valores devidos em 2026; Lei Complementar nº 123/2006, art. 18-A",
+      "url": "https://www8.receita.fazenda.gov.br/simplesnacional/Noticias/NoticiaCompleta.aspx?id=c3b2044c-ff97-432a-b33c-ecf2a3df6dc3"
+    }
+  },
+  "simples": {
+    "annualLimit": 4800000,
+    "factorR": 0.28,
+    "proLaboreInss": 0.11,
+    "annexIII": [
+      {
+        "upTo": 180000,
+        "rate": 0.06,
+        "deduction": 0
+      },
+      {
+        "upTo": 360000,
+        "rate": 0.112,
+        "deduction": 9360
+      },
+      {
+        "upTo": 720000,
+        "rate": 0.135,
+        "deduction": 17640
+      },
+      {
+        "upTo": 1800000,
+        "rate": 0.16,
+        "deduction": 35640
+      },
+      {
+        "upTo": 3600000,
+        "rate": 0.21,
+        "deduction": 125640
+      },
+      {
+        "upTo": 4800000,
+        "rate": 0.33,
+        "deduction": 648000
+      }
+    ],
+    "annexV": [
+      {
+        "upTo": 180000,
+        "rate": 0.155,
+        "deduction": 0
+      },
+      {
+        "upTo": 360000,
+        "rate": 0.18,
+        "deduction": 4500
+      },
+      {
+        "upTo": 720000,
+        "rate": 0.195,
+        "deduction": 9900
+      },
+      {
+        "upTo": 1800000,
+        "rate": 0.205,
+        "deduction": 17100
+      },
+      {
+        "upTo": 3600000,
+        "rate": 0.23,
+        "deduction": 62100
+      },
+      {
+        "upTo": 4800000,
+        "rate": 0.305,
+        "deduction": 540000
+      }
+    ],
+    "source": {
+      "name": "Lei Complementar nº 123/2006, Anexos III e V (redação da LC 155/2016)",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp155.htm"
+    }
+  },
+  "noticePeriod": {
+    "baseDays": 30,
+    "daysPerYear": 3,
+    "maxDays": 90,
+    "agreementFactor": 0.5,
+    "source": {
+      "name": "Lei nº 12.506/2011 e Nota Técnica nº 184/2012 do MTE",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2011/lei/l12506.htm"
+    }
+  },
+  "labor": {
+    "weeklyHours": 44,
+    "monthlyDivisor": 220,
+    "dsrMethod": "days",
+    "transition": {
+      "effectiveFrom": "2026-12-16",
+      "weeklyHours": 42,
+      "monthlyDivisor": 210,
+      "dsrMethod": "sixth"
+    },
+    "dsrWeeklyDivisor": 6,
+    "weeksPerMonthDivisor": 5,
+    "overtimeRate": 0.5,
+    "overtimeRate100": 1,
+    "nightShiftPremium": 0.2,
+    "nightHourMinutes": 52.5,
+    "vacationDays": 30,
+    "vacationThirdDivisor": 3,
+    "soldDaysDivisor": 3,
+    "minDaysForMonth": 15,
+    "source": {
+      "name": "CLT; Emenda Constitucional nº 141/2026; Decreto nº 13.173, de 19/11/2026",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/decreto/d13173.htm"
+    }
+  },
+  "employer": {
+    "employerInss": 0.2,
+    "rat": 0.02,
+    "thirdParties": 0.058,
+    "source": {
+      "name": "Lei nº 8.212/1991, art. 22 (RAT de 1% a 3%; usamos 2%) e contribuições a terceiros",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/l8212cons.htm"
+    }
+  }
+}

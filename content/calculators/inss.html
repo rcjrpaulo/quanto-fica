@@ -1,0 +1,42 @@
+---
+title: Calculadora de INSS {{year}}: desconto por faixa e contribuição de autônomo
+h1: Calculadora de INSS {{year}}
+description: Calcule o desconto do INSS em {{year}} faixa por faixa (7,5% a 14%) para empregado CLT, e a contribuição de autônomo e facultativo nos planos de 20%, 11% e 5%.
+summary: Desconto do INSS do empregado, com a parte do salário em cada faixa, e o valor da contribuição de quem paga por conta própria.
+related: salario-liquido, irrf, mei, clt-x-pj
+guides: como-e-calculado-o-inss, como-ler-o-holerite
+---
+{{! v.a = employeeInss(4000, t); v.ci = t.inss.individualContributor; }}
+<h2>Como a conta é feita para o empregado</h2>
+<p>Desde 2020 o INSS do empregado é <strong>progressivo</strong>, como o Imposto de Renda: cada alíquota incide só sobre a parte do salário que cai na faixa dela. Quem ganha {{ brl(4000) }} não paga {{ pct(t.inss.brackets[2].rate) }} sobre tudo.</p>
+{{ table(['Faixa de salário em ' + year, 'Alíquota'], t.inss.brackets.map((f, i, a) => [i === 0 ? 'até ' + brl(f.upTo) : 'de ' + brl(a[i - 1].upTo + 0.01) + ' a ' + brl(f.upTo), pct(f.rate)]), { label: 'Tabela do INSS' }) }}
+<p>Acima do teto de {{ brl(t.inss.ceiling) }} não há contribuição: o desconto máximo em {{year}} é de {{ brl(employeeInss(t.inss.ceiling, t).value) }}.</p>
+
+<h2>Exemplo resolvido: salário de {{ brl(4000) }}</h2>
+<ul>
+{{ v.a.brackets.map((f) => '<li>' + brl(f.slice) + ' × ' + pct(f.rate) + ' = ' + brl(f.value) + '</li>').join('') }}
+</ul>
+<p>Total: <strong>{{ brl(v.a.value) }}</strong>, o que dá {{ pct(v.a.effectiveRate, 2) }} do salário (alíquota efetiva).</p>
+
+<h2>Quem paga por conta própria</h2>
+<p>Autônomos (contribuintes individuais) e facultativos (quem não tem renda do trabalho, como estudantes e donas de casa) escolhem um plano:</p>
+<ul>
+<li><strong>Plano normal, {{ pct(v.ci.standardRate) }}:</strong> sobre um valor entre o salário mínimo e o teto, à sua escolha (para o autônomo, sobre o que de fato ganhou). Dá direito a todos os benefícios, inclusive aposentadoria com valor acima do mínimo. Em {{year}}: de {{ brl(t.minimumWage.monthly * v.ci.standardRate) }} a {{ brl(t.inss.ceiling * v.ci.standardRate) }}.</li>
+<li><strong>Plano simplificado, {{ pct(v.ci.simplifiedRate) }}:</strong> sempre sobre o salário mínimo: {{ brl(t.minimumWage.monthly * v.ci.simplifiedRate) }}. Aposentadoria só por idade, no valor do mínimo.</li>
+<li><strong>Baixa renda, {{ pct(v.ci.lowIncomeRate) }}:</strong> {{ brl(t.minimumWage.monthly * v.ci.lowIncomeRate) }}, para facultativo de família inscrita no CadÚnico, sem renda própria, que se dedica ao trabalho doméstico em casa. É também a alíquota do MEI.</li>
+<li><strong>Autônomo que presta serviço a empresa:</strong> a empresa retém {{ pct(v.ci.companyWithheldRate) }} do valor pago, até o teto, e recolhe por você.</li>
+</ul>
+
+<section class="faq">
+<h2>Perguntas frequentes</h2>
+<h3>Tenho dois empregos. Como fica o INSS?</h3>
+<p>As remunerações se somam para aplicar a tabela e o teto. Avise as duas empresas, para que o desconto total não passe do máximo ({{ brl(employeeInss(t.inss.ceiling, t).value) }} em {{year}}).</p>
+<h3>O INSS incide sobre o 13º e as férias?</h3>
+<p>Sim. No 13º o cálculo é separado, com a mesma tabela. Nas férias gozadas, incide sobre o valor das férias e o terço. Férias indenizadas na rescisão e abono pecuniário não têm INSS.</p>
+<h3>Qual o vencimento da guia de quem paga por conta própria?</h3>
+<p>Dia 15 do mês seguinte ao da competência, prorrogado para o próximo dia útil quando cai em fim de semana ou feriado.</p>
+<h3>Posso mudar do plano simplificado para o normal depois?</h3>
+<p>Pode. Para aproveitar os meses pagos com 11% ou 5% em uma aposentadoria por tempo de contribuição, é preciso complementar a diferença até 20%, com juros.</p>
+<h3>Por que o valor de {{year}} mudou em relação ao ano passado?</h3>
+<p>As faixas são reajustadas todo janeiro: a primeira acompanha o salário mínimo e as demais, a inflação medida pelo INPC. Veja as <a href="{{ link('/tabelas/') }}">tabelas e fontes</a>.</p>
+</section>

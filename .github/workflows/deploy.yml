@@ -1,16 +1,16 @@
-# Gera o site, roda os testes e publica no GitHub Pages.
-# Roda a cada push na main, à mão (workflow_dispatch) e todo dia, porque o conteúdo muda com a data
-# (tabela vigente, virada do ano).
-name: Publicar
+# Generates the site, runs the tests and publishes to GitHub Pages.
+# Runs on every push to main, by hand (workflow_dispatch) and every day, because the content changes with the date
+# (current table, turn of the year).
+name: Publish
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
   schedule:
-    - cron: '17 6 * * *' # 03h17 de Brasília
+    - cron: '17 6 * * *' # 03:17 in Brasília
 
-# Nenhuma permissão por padrão; cada job pede só o que usa.
+# No permission by default; each job asks only for what it uses.
 permissions: {}
 
 concurrency:
@@ -19,14 +19,14 @@ concurrency:
 
 jobs:
   build:
-    name: Testar e gerar
+    name: Test and build
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
-      pages: read # só leitura: o configure-pages consulta a configuração do Pages
+      pages: read # read only: configure-pages looks up the Pages configuration
     steps:
-      # Actions oficiais presas ao commit da versão (o Dependabot atualiza).
+      # Official actions pinned to the commit of the version (Dependabot updates them).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -36,21 +36,21 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm audit --audit-level=high
-        # Só ferramentas de desenvolvimento, que não vão para o site: na publicação diária é aviso, para não parar o conteúdo.
+        # Development tools only, which do not go to the site: on the daily publish it is a warning, so as not to stop the content.
         continue-on-error: ${{ github.event_name == 'schedule' }}
       - run: npm run lint
       - run: npm run format:check
-      - run: npm run coverage # os mesmos testes, com cobertura mínima de 99%
+      - run: npm run coverage # the same tests, with a minimum coverage of 99%
       - run: npm run build
       - run: npm run check
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: dist
-          include-hidden-files: true # publica /.well-known/security.txt
+          include-hidden-files: true # publishes /.well-known/security.txt
 
   deploy:
-    name: Publicar no GitHub Pages
+    name: Publish to GitHub Pages
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10

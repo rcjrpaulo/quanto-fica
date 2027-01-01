@@ -1,107 +1,107 @@
-import { arred, naoNeg } from './util.js';
+import { roundTo, nonNegative } from './util.js';
 
-/** Aplica a tabela progressiva mensal sobre uma base de cálculo. */
-export function impostoPelaTabela(base, t) {
-  const b = naoNeg(base);
-  const faixas = t.irrf.faixas;
-  let indice = faixas.findIndex(f => f.ate === null || b <= f.ate);
-  if (indice < 0) indice = faixas.length - 1;
-  const f = faixas[indice];
-  const valor = Math.max(0, arred(b * f.aliquota - f.deduzir));
-  // detalhamento por faixa (didático): quanto do imposto vem de cada fatia da base
-  let anterior = 0;
-  const fatias = [];
-  for (const fx of faixas) {
-    const limite = fx.ate === null ? Infinity : fx.ate;
-    if (b > anterior) {
-      const fatia = Math.min(b, limite) - anterior;
-      fatias.push({
-        de: anterior,
-        ate: fx.ate,
-        aliquota: fx.aliquota,
-        fatia: arred(fatia),
-        valor: arred(fatia * fx.aliquota),
+/** Applies the monthly progressive table to a tax base. */
+export function taxFromTable(base, t) {
+  const b = nonNegative(base);
+  const brackets = t.irrf.brackets;
+  let index = brackets.findIndex(f => f.upTo === null || b <= f.upTo);
+  if (index < 0) index = brackets.length - 1;
+  const f = brackets[index];
+  const value = Math.max(0, roundTo(b * f.rate - f.deduction));
+  // breakdown by bracket (didactic): how much of the tax comes from each slice of the base
+  let previous = 0;
+  const slices = [];
+  for (const bracketRow of brackets) {
+    const limit = bracketRow.upTo === null ? Infinity : bracketRow.upTo;
+    if (b > previous) {
+      const slice = Math.min(b, limit) - previous;
+      slices.push({
+        from: previous,
+        upTo: bracketRow.upTo,
+        rate: bracketRow.rate,
+        slice: roundTo(slice),
+        value: roundTo(slice * bracketRow.rate),
       });
     }
-    anterior = limite;
+    previous = limit;
   }
-  return { base: arred(b), faixa: indice + 1, aliquota: f.aliquota, deduzir: f.deduzir, valor, fatias };
+  return { base: roundTo(b), bracket: index + 1, rate: f.rate, deduction: f.deduction, value, slices };
 }
 
 /**
- * Redução do imposto mensal criada pela Lei 15.270/2025 (vale desde janeiro de 2026).
- * Olha para o rendimento tributável do mês (bruto, antes das deduções):
- *  - até o limite de isenção: redução de até o valor máximo, zerando o imposto;
- *  - entre o limite de isenção e o limite parcial: redução = constante − coeficiente × rendimento;
- *  - acima: sem redução.
- * A redução nunca passa do imposto calculado.
+ * Monthly tax reduction created by Law 15.270/2025 (in force since January 2026).
+ * It looks at the taxable income of the month (gross, before the deductions):
+ *  - up to the exemption limit: reduction of up to the maximum amount, zeroing the tax;
+ *  - between the exemption limit and the partial limit: reduction = constant − coefficient × income;
+ *  - above: no reduction.
+ * The reduction never exceeds the calculated tax.
  */
-export function reducaoMensal(rendimento, imposto, t) {
-  const r = t.irrf.reducao;
-  if (!r) return { valor: 0, tipo: 'nenhuma', teorica: 0 };
-  const rend = naoNeg(rendimento);
-  let teorica = 0;
-  let tipo = 'nenhuma';
-  if (rend <= r.limiteIsencao) {
-    teorica = r.reducaoMaxima;
-    tipo = 'total';
-  } else if (rend <= r.limiteParcial) {
-    teorica = Math.max(0, arred(r.constante - r.coeficiente * rend));
-    tipo = 'parcial';
+export function monthlyReduction(income, tax, t) {
+  const r = t.irrf.reduction;
+  if (!r) return { value: 0, type: 'none', theoretical: 0 };
+  const safeIncome = nonNegative(income);
+  let theoretical = 0;
+  let type = 'none';
+  if (safeIncome <= r.exemptionLimit) {
+    theoretical = r.maxReduction;
+    type = 'total';
+  } else if (safeIncome <= r.partialLimit) {
+    theoretical = Math.max(0, roundTo(r.constant - r.coefficient * safeIncome));
+    type = 'partial';
   }
-  const valor = Math.min(naoNeg(imposto), teorica);
-  return { valor: arred(valor), tipo, teorica: arred(teorica) };
+  const value = Math.min(nonNegative(tax), theoretical);
+  return { value: roundTo(value), type, theoretical: roundTo(theoretical) };
 }
 
 /**
- * IRRF mensal sobre rendimentos do trabalho.
- * Compara as deduções legais (INSS, dependentes, pensão, outras) com o desconto simplificado e usa
- * o que der menos imposto. Depois aplica a redução da Lei 15.270/2025.
+ * Monthly IRRF (withholding income tax) on earnings from work.
+ * Compares the legal deductions (INSS, dependents, alimony, others) with the simplified deduction and uses
+ * whichever gives less tax. Then it applies the reduction of Law 15.270/2025.
  */
-export function irrfMensal(entrada, t) {
-  const rendimento = naoNeg(entrada.rendimento);
-  const inss = naoNeg(entrada.inss);
-  const dependentes = Math.floor(naoNeg(entrada.dependentes));
-  const pensao = naoNeg(entrada.pensao);
-  const outras = naoNeg(entrada.outrasDeducoes);
-  const usarSimplificado = entrada.permitirSimplificado !== false;
-  const usarReducao = entrada.aplicarReducao !== false;
+export function monthlyIrrf(input, t) {
+  const income = nonNegative(input.income);
+  const inss = nonNegative(input.inss);
+  const dependents = Math.floor(nonNegative(input.dependents));
+  const alimony = nonNegative(input.alimony);
+  const others = nonNegative(input.otherTaxDeductions);
+  const useSimplified = input.allowSimplified !== false;
+  const useReduction = input.applyReduction !== false;
 
-  const valorDependentes = arred(dependentes * t.irrf.deducaoDependente);
-  const deducoesLegais = arred(inss + valorDependentes + pensao + outras);
-  const legal = impostoPelaTabela(rendimento - deducoesLegais, t);
-  const simplificado = impostoPelaTabela(rendimento - t.irrf.descontoSimplificado, t);
+  const dependentsAmount = roundTo(dependents * t.irrf.dependentDeduction);
+  const legalDeductions = roundTo(inss + dependentsAmount + alimony + others);
+  const legal = taxFromTable(income - legalDeductions, t);
+  const simplified = taxFromTable(income - t.irrf.simplifiedDeduction, t);
 
-  const metodo = usarSimplificado && simplificado.valor < legal.valor ? 'simplificado' : 'legal';
-  const escolhido = metodo === 'simplificado' ? simplificado : legal;
-  const reducao = usarReducao
-    ? reducaoMensal(rendimento, escolhido.valor, t)
-    : { valor: 0, tipo: 'nenhuma', teorica: 0 };
-  const valor = Math.max(0, arred(escolhido.valor - reducao.valor));
+  const method = useSimplified && simplified.value < legal.value ? 'simplified' : 'legal';
+  const chosen = method === 'simplified' ? simplified : legal;
+  const reduction = useReduction
+    ? monthlyReduction(income, chosen.value, t)
+    : { value: 0, type: 'none', theoretical: 0 };
+  const value = Math.max(0, roundTo(chosen.value - reduction.value));
 
   return {
-    rendimento: arred(rendimento),
-    deducoes: {
-      inss: arred(inss),
-      dependentes,
-      valorDependentes,
-      pensao: arred(pensao),
-      outras: arred(outras),
-      total: deducoesLegais,
+    income: roundTo(income),
+    deductions: {
+      inss: roundTo(inss),
+      dependents,
+      dependentsAmount,
+      alimony: roundTo(alimony),
+      others: roundTo(others),
+      total: legalDeductions,
     },
-    descontoSimplificado: t.irrf.descontoSimplificado,
+    simplifiedDeduction: t.irrf.simplifiedDeduction,
     legal,
-    simplificado,
-    metodo,
-    base: escolhido.base,
-    faixa: escolhido.faixa,
-    aliquota: escolhido.aliquota,
-    deduzir: escolhido.deduzir,
-    fatias: escolhido.fatias,
-    impostoAntesDaReducao: escolhido.valor,
-    reducao,
-    valor,
-    isento: valor === 0,
-    aliquotaEfetiva: rendimento > 0 ? valor / rendimento : 0,
+    simplified,
+    method,
+    base: chosen.base,
+    bracket: chosen.bracket,
+    rate: chosen.rate,
+    deduction: chosen.deduction,
+    slices: chosen.slices,
+    taxBeforeReduction: chosen.value,
+    reduction,
+    value,
+    exempt: value === 0,
+    effectiveRate: income > 0 ? value / income : 0,
   };
 }

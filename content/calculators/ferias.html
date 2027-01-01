@@ -1,0 +1,40 @@
+---
+title: Calculadora de férias {{year}}: valor líquido com 1/3 e venda de dias
+h1: Calculadora de férias {{year}}
+description: Calcule o valor líquido das férias em {{year}}: terço constitucional, venda de 10 dias (abono pecuniário), adiantamento do 13º e descontos de INSS e IR passo a passo.
+summary: Quanto você recebe ao sair de férias: dias de descanso, terço constitucional, venda de dias, adiantamento do 13º e os descontos de INSS e Imposto de Renda.
+related: decimo-terceiro, salario-liquido, rescisao, hora-extra
+guides: ferias-como-funciona, como-ler-o-holerite
+---
+{{! v.a = vacation({ salary: 3000 }, t); v.b = vacation({ salary: 3000, days: 20, soldDays: 10 }, t); v.m = netSalary({ gross: 3000 }, t); }}
+<h2>Como a conta é feita</h2>
+<ol>
+<li><strong>Valor das férias:</strong> salário ÷ 30 × dias de descanso. Se você recebe horas extras, comissões ou adicionais com frequência, a média deles entra na base.</li>
+<li><strong>Terço constitucional:</strong> um terço do valor das férias, garantido pela Constituição (art. 7º, XVII).</li>
+<li><strong>Abono pecuniário:</strong> você pode "vender" até um terço das férias (10 dias, para quem tem direito a 30). O abono e o terço sobre ele não têm INSS nem Imposto de Renda.</li>
+<li><strong>Adiantamento do 13º:</strong> se você pediu em janeiro, recebe metade do salário junto, sem desconto.</li>
+<li><strong>Descontos:</strong> INSS e IR incidem sobre férias + terço. O IR das férias é calculado separado do salário do mês.</li>
+</ol>
+<p>O pagamento deve ser feito até dois dias antes do início do descanso (CLT, art. 145).</p>
+
+<h2>Exemplo resolvido: salário de {{ brl(3000) }}, 30 dias</h2>
+<p>Férias: {{ brl(v.a.vacationAmount) }}. Terço: {{ brl(v.a.third) }}. Total tributável: {{ brl(v.a.taxable) }}.</p>
+<p>INSS: {{ v.a.inss.brackets.map((f) => brl(f.slice) + ' × ' + pct(f.rate)).join(' + ') }} = {{ brl(v.a.inss.value) }}. Imposto de Renda: base de {{ brl(v.a.irrf.base) }} com o desconto simplificado; pela tabela daria {{ brl(v.a.irrf.taxBeforeReduction) }}, zerado pela redução para rendimentos de até {{ brl(t.irrf.reduction.exemptionLimit) }}.</p>
+<p>Líquido: <strong>{{ brl(v.a.net) }}</strong>. Num mês comum, o líquido desse salário é {{ brl(v.m.net) }}.</p>
+
+<h2>Vendendo 10 dias</h2>
+<p>Com 20 dias de descanso e 10 vendidos: férias de {{ brl(v.b.vacationAmount) }} + terço de {{ brl(v.b.third) }} + abono de {{ brl(v.b.cashOut) }} + terço do abono de {{ brl(v.b.cashOutThird) }}. O INSS cai para {{ brl(v.b.inss.value) }}, porque só incide sobre os 20 dias, e o líquido sobe para <strong>{{ brl(v.b.net) }}</strong>. Além disso, os 10 dias trabalhados são pagos no salário.</p>
+
+<section class="faq">
+<h2>Perguntas frequentes</h2>
+<h3>Por que o salário do mês seguinte às férias vem menor?</h3>
+<p>Porque as férias são pagas adiantadas. Se você tirou 30 dias dentro de um mesmo mês, o pagamento daquele mês já foi feito antes do descanso, e no holerite seguinte só aparecem os dias efetivamente trabalhados.</p>
+<h3>Posso dividir as férias?</h3>
+<p>Sim, em até três períodos, se você concordar: um deles com no mínimo 14 dias corridos e os demais com pelo menos 5 dias cada (CLT, art. 134, § 1º).</p>
+<h3>Quem decide a data das férias?</h3>
+<p>A empresa, dentro dos 12 meses seguintes ao período em que você adquiriu o direito, avisando com 30 dias de antecedência. Se passar desse prazo, as férias são devidas em dobro.</p>
+<h3>Faltas reduzem as férias?</h3>
+<p>Faltas injustificadas, sim: até 5 faltas no ano, 30 dias; de 6 a 14, 24 dias; de 15 a 23, 18 dias; de 24 a 32, 12 dias; acima disso, perde o direito (CLT, art. 130). Informe os dias a que tem direito no campo de dias.</p>
+<h3>Preciso pedir para vender dias?</h3>
+<p>Sim. O abono deve ser pedido até 15 dias antes do fim do período aquisitivo, e a empresa não pode recusar nem obrigar.</p>
+</section>

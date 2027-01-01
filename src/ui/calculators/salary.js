@@ -1,0 +1,317 @@
+// Calculators for salary and deductions.
+import { contributorInss, employeeInss, INSS_PLANS } from '../../calc/inss.js';
+import { monthlyIrrf } from '../../calc/irrf.js';
+import { grossFromNet, netSalary } from '../../calc/salary.js';
+import { thirteenthSalary } from '../../calc/thirteenth.js';
+import { vacation } from '../../calc/vacation.js';
+import { raise } from '../../calc/finance.js';
+import {
+  renderThirteenth,
+  renderVacation,
+  renderInss,
+  renderIrrf,
+  renderRaise,
+  renderGrossSalary,
+  renderNetSalary,
+} from '../render.js';
+import { dependents, variablePayAverage, options } from './fields.js';
+
+/** Public values of the "plano" parameter (see src/ui/params.js). */
+const PLAN_PARAMS = {
+  employee: 'empregado',
+  'individual-standard': 'individual-normal',
+  'individual-simplified': 'individual-simplificado',
+  'individual-pj': 'individual-pj',
+  'optional-standard': 'facultativo-normal',
+  'optional-simplified': 'facultativo-simplificado',
+  'optional-low-income': 'facultativo-baixa-renda',
+};
+
+export const SALARY_CALCULATORS = {
+  'salario-liquido': {
+    name: 'Salário líquido',
+    short: 'Do bruto ao que cai na conta, com cada faixa de INSS e IR.',
+    category: 'salary',
+    featured: true,
+    sections: ['inss', 'irrf'],
+    fields: [
+      {
+        name: 'gross',
+        param: 'bruto',
+        label: 'Salário bruto mensal',
+        type: 'money',
+        defaultValue: '5.000,00',
+        required: true,
+      },
+      dependents,
+      {
+        name: 'alimony',
+        param: 'pensao',
+        label: 'Pensão alimentícia descontada em folha',
+        type: 'money',
+        defaultValue: '',
+        advanced: true,
+        help: 'Pensão fixada pela Justiça ou em escritura. Reduz a base do IR.',
+      },
+      {
+        name: 'otherPayrollDeductions',
+        param: 'outrosDescontos',
+        label: 'Outros descontos',
+        type: 'money',
+        defaultValue: '',
+        advanced: true,
+        help: 'Vale-transporte (até 6% do salário), plano de saúde, mensalidade sindical etc. Não mudam o INSS nem o IR.',
+      },
+    ],
+    calculate: (v, t) => netSalary(v, t),
+    render: renderNetSalary,
+  },
+  'salario-bruto': {
+    name: 'Salário bruto a partir do líquido',
+    short: 'Quanto pedir de bruto para receber o líquido que você quer.',
+    category: 'salary',
+    sections: ['inss', 'irrf'],
+    fields: [
+      {
+        name: 'net',
+        param: 'liquido',
+        label: 'Salário líquido desejado',
+        type: 'money',
+        defaultValue: '4.000,00',
+        required: true,
+      },
+      dependents,
+      {
+        name: 'alimony',
+        param: 'pensao',
+        label: 'Pensão alimentícia descontada em folha',
+        type: 'money',
+        defaultValue: '',
+        advanced: true,
+      },
+      {
+        name: 'otherPayrollDeductions',
+        param: 'outrosDescontos',
+        label: 'Outros descontos',
+        type: 'money',
+        defaultValue: '',
+        advanced: true,
+      },
+    ],
+    calculate: (v, t) => grossFromNet(v, t),
+    render: renderGrossSalary,
+  },
+  ferias: {
+    name: 'Férias',
+    short: 'Valor das férias com 1/3, venda de dias e adiantamento do 13º.',
+    category: 'salary',
+    featured: true,
+    sections: ['inss', 'irrf'],
+    fields: [
+      {
+        name: 'salary',
+        param: 'salario',
+        label: 'Salário bruto mensal',
+        type: 'money',
+        defaultValue: '3.000,00',
+        required: true,
+      },
+      {
+        name: 'days',
+        param: 'dias',
+        label: 'Dias de férias que vai tirar',
+        type: 'integer',
+        defaultValue: 30,
+        min: 5,
+        max: 30,
+        help: 'Se vender 10 dias, o máximo de descanso é 20.',
+      },
+      {
+        name: 'soldDays',
+        param: 'abonoDias',
+        label: 'Vender dias (abono pecuniário)',
+        type: 'select',
+        defaultValue: '0',
+        options: [
+          { value: '0', label: 'Não vender' },
+          { value: '10', label: 'Vender 10 dias (1/3 das férias)' },
+        ],
+      },
+      {
+        name: 'advanceThirteenth',
+        param: 'adiantar13',
+        label: 'Receber junto a 1ª parcela do 13º',
+        type: 'checkbox',
+        defaultValue: false,
+        help: 'Precisa ser pedido à empresa em janeiro.',
+      },
+      dependents,
+      variablePayAverage,
+      {
+        name: 'alimony',
+        param: 'pensao',
+        label: 'Pensão alimentícia descontada em folha',
+        type: 'money',
+        defaultValue: '',
+        advanced: true,
+      },
+    ],
+    calculate: (v, t) => vacation(v, t),
+    render: renderVacation,
+  },
+  'decimo-terceiro': {
+    name: '13º salário',
+    short: '1ª e 2ª parcelas, proporcional aos meses trabalhados.',
+    category: 'salary',
+    featured: true,
+    sections: ['inss', 'irrf'],
+    fields: [
+      {
+        name: 'salary',
+        param: 'salario',
+        label: 'Salário bruto mensal',
+        type: 'money',
+        defaultValue: '3.000,00',
+        required: true,
+      },
+      {
+        name: 'months',
+        param: 'meses',
+        label: 'Meses trabalhados no ano',
+        type: 'select',
+        defaultValue: '12',
+        options: Array.from({ length: 12 }, (_, i) => ({
+          value: String(12 - i),
+          label: 12 - i === 12 ? '12 (o ano todo)' : String(12 - i),
+        })),
+        help: 'Mês com 15 dias ou mais de trabalho conta como mês inteiro.',
+      },
+      dependents,
+      variablePayAverage,
+      {
+        name: 'alimony',
+        param: 'pensao',
+        label: 'Pensão alimentícia descontada do 13º',
+        type: 'money',
+        defaultValue: '',
+        advanced: true,
+      },
+    ],
+    calculate: (v, t) => thirteenthSalary(v, t),
+    render: renderThirteenth,
+  },
+  inss: {
+    name: 'INSS',
+    short: 'Desconto do empregado por faixa e contribuição de autônomo.',
+    category: 'salary',
+    sections: ['inss'],
+    fields: [
+      {
+        name: 'plan',
+        param: 'plano',
+        label: 'Quem contribui',
+        type: 'select',
+        defaultValue: 'employee',
+        options: options(INSS_PLANS, PLAN_PARAMS),
+      },
+      {
+        name: 'base',
+        param: 'base',
+        label: 'Salário ou valor sobre o qual vai contribuir',
+        type: 'money',
+        defaultValue: '3.000,00',
+        required: true,
+      },
+    ],
+    calculate: (v, t) => ({
+      plan: v.plan,
+      result: v.plan === 'employee' ? employeeInss(v.base, t) : contributorInss(v.base, v.plan, t),
+    }),
+    render: renderInss,
+  },
+  irrf: {
+    name: 'Imposto de Renda na fonte (IRRF)',
+    short: 'IR do mês com a isenção até R$ 5 mil e a redução até R$ 7.350.',
+    category: 'salary',
+    sections: ['irrf', 'inss'],
+    fields: [
+      {
+        name: 'income',
+        param: 'rendimento',
+        label: 'Rendimento bruto tributável do mês',
+        type: 'money',
+        defaultValue: '6.000,00',
+        required: true,
+      },
+      {
+        name: 'inss',
+        param: 'inss',
+        label: 'INSS descontado',
+        type: 'money',
+        defaultValue: '',
+        help: 'Se deixar vazio, o site calcula o INSS de empregado sobre o rendimento.',
+      },
+      dependents,
+      {
+        name: 'alimony',
+        param: 'pensao',
+        label: 'Pensão alimentícia',
+        type: 'money',
+        defaultValue: '',
+        advanced: true,
+      },
+      {
+        name: 'otherTaxDeductions',
+        param: 'outrasDeducoes',
+        label: 'Outras deduções (previdência privada patrocinada etc.)',
+        type: 'money',
+        defaultValue: '',
+        advanced: true,
+      },
+    ],
+    calculate: (v, t) =>
+      monthlyIrrf({ ...v, inss: v.inss === undefined || v.inss === '' ? employeeInss(v.income, t).value : v.inss }, t),
+    render: renderIrrf,
+  },
+  'reajuste-salarial': {
+    name: 'Reajuste e aumento salarial',
+    short: 'Novo salário com o percentual, ou o percentual entre dois salários.',
+    category: 'salary',
+    sections: ['inss', 'irrf'],
+    fields: [
+      {
+        name: 'current',
+        param: 'atual',
+        label: 'Salário bruto atual',
+        type: 'money',
+        defaultValue: '3.000,00',
+        required: true,
+      },
+      {
+        name: 'percentage',
+        param: 'percentual',
+        label: 'Percentual de reajuste',
+        type: 'percent',
+        defaultValue: '5',
+        help: 'Use número negativo para simular redução.',
+      },
+      {
+        name: 'newSalary',
+        param: 'novo',
+        label: 'Ou informe o novo salário',
+        type: 'money',
+        defaultValue: '',
+        help: 'Se preencher, o site calcula o percentual de aumento.',
+      },
+    ],
+    calculate: (v, t) => {
+      const r = raise(v);
+      return {
+        ...r,
+        currentNet: netSalary({ gross: r.current }, t).net,
+        newNet: netSalary({ gross: r.newSalary }, t).net,
+      };
+    },
+    render: renderRaise,
+  },
+};

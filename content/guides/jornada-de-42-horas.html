@@ -1,0 +1,73 @@
+---
+title: Jornada de 42 horas e fim da escala 6x1: o que muda no salário-hora e na hora extra
+h1: Jornada de 42 horas e fim da escala 6x1: o que muda na conta
+description: A Emenda Constitucional 141/2026 reduziu a jornada para 42 horas com dois descansos semanais desde 16/12/2026, e para 40 horas em 16/12/2027. Veja o novo divisor (210 e 200), o valor da hora e o reflexo nas horas extras.
+summary: Desde 16 de dezembro de 2026 a jornada máxima é de 42 horas semanais, com dois dias de descanso. O salário do mês não muda, mas a hora de trabalho ficou mais cara. Veja o que isso faz com hora extra, adicional noturno e descanso remunerado.
+order: 4
+published: 2026-12-30
+updated: 2026-12-30
+related: valor-hora, hora-extra, adicional-noturno, salario-liquido
+guides: hora-extra-como-calcular, salario-minimo-2027, como-ler-o-holerite
+---
+{{! v.s = 3300; v.h = (d) => v.s / d; v.he = (d) => overtime({ salary: v.s, divisor: d, hours50: 10, dsrMethod: 'sixth' }, t); v.a = v.he(220); v.b = v.he(210); v.c = v.he(200); v.an = nightShiftPremium({ salary: v.s, divisor: 210, nightHours: 60, dsrMethod: 'sixth' }, t); v.an0 = nightShiftPremium({ salary: v.s, divisor: 220, nightHours: 60, dsrMethod: 'sixth' }, t); }}
+<p>A Emenda Constitucional 141, de 16 de outubro de 2026, mudou dois pontos do artigo 7º da Constituição: a duração do trabalho passou a ser de no máximo 8 horas por dia e <strong>40 horas por semana</strong>, e o descanso semanal remunerado passou a ser de <strong>dois dias</strong>, um deles de preferência aos domingos. É o fim da escala de seis dias de trabalho por um de folga como regra geral.</p>
+<p>A mudança não veio de uma vez. E, para quem faz conta de folha, o efeito mais concreto está em um número pequeno: o divisor do salário-hora.</p>
+
+<h2>O calendário</h2>
+{{ table(['Período', 'Jornada semanal máxima', 'Descanso semanal', 'Divisor do salário-hora'], [['até 15/12/2026', '44 horas', '1 dia', '220'], ['de 16/12/2026 a 15/12/2027', '42 horas', '2 dias', '210'], ['a partir de 16/12/2027', '40 horas', '2 dias', '200']], { label: 'Transição da jornada' }) }}
+<p>Os divisores estão no Decreto 13.173, de 19 de novembro de 2026 (art. 5º). O decreto também diz que prevalece o divisor mais favorável ao empregado: quem já tinha divisor menor por contrato ou convenção coletiva, como 180 ou 150, continua com ele.</p>
+
+<h2>O salário do mês não muda</h2>
+<p>A emenda proíbe redução salarial por causa da jornada menor. Quem ganhava {{ brl(v.s) }} por mês para trabalhar 44 horas semanais continua ganhando {{ brl(v.s) }} para trabalhar 42. Para horistas, tarefeiros e comissionistas, a regulamentação do Ministério do Trabalho (Portaria MTE 2.041/2026) manda reajustar o valor da hora ou da unidade para manter o ganho mensal.</p>
+
+<h2>O que muda: o valor da hora</h2>
+<p>O salário-hora do mensalista é o salário dividido pelo divisor. Mesmo salário, divisor menor: hora mais cara.</p>
+{{ table(['Divisor', 'Hora normal', 'Hora extra com 50%', '10 horas extras + reflexo no descanso'], [[220, v.a], [210, v.b], [200, v.c]].map(([d, x]) => [String(d), brl(x.hourlyRate), brl(x.hourlyRate50), brl(x.total)]), { label: 'Efeito do divisor', caption: 'Salário de ' + brl(v.s) }) }}
+<p>Com salário de {{ brl(v.s) }}, a hora passou de {{ brl(v.a.hourlyRate) }} para {{ brl(v.b.hourlyRate) }}, um aumento de {{ pct(220 / 210 - 1, 2) }}, e irá a {{ brl(v.c.hourlyRate) }} no fim de 2027. Tudo o que é calculado sobre a hora sobe na mesma proporção:</p>
+<ul>
+<li><strong>hora extra</strong>, com 50% ou 100%;</li>
+<li><strong>adicional noturno:</strong> 60 horas noturnas no mês rendiam {{ brl(v.an0.total) }} com divisor 220 e rendem {{ brl(v.an.total) }} com 210, já com o reflexo no descanso;</li>
+<li><strong>desconto de atrasos e saídas antecipadas</strong>, feito pelo valor da hora;</li>
+<li><strong>médias de horas extras</strong> que entram em férias, 13º e aviso prévio, convertidas pelo valor da hora atual.</li>
+</ul>
+<p>Não mudaram: o valor do dia para saldo de salário e férias (salário ÷ 30), a fórmula do 13º, o FGTS de 8% e o cálculo do aviso prévio.</p>
+
+<h2>A partir de quantas horas é extra</h2>
+<p>O limite semanal caiu de 44 para 42 horas, e cairá para 40. O que passar disso, sem compensação válida, é hora extra, com adicional mínimo de 50%. O limite diário de 8 horas continua.</p>
+<p>Um ponto prático ficou por conta do Supremo Tribunal Federal. Em decisão liminar de novembro de 2026, nas ações que questionavam a transição, o ministro relator manteve a data de 16 de dezembro e permitiu que, na falta de norma coletiva, as 42 horas sejam cumpridas em cinco dias de até 8 horas e 24 minutos, sem pagamento de hora extra por esses 24 minutos, até 15 de dezembro de 2027. Esse ponto ainda pode mudar com o julgamento definitivo: confira a convenção coletiva da sua categoria.</p>
+
+<h2>Dois dias de descanso e o reflexo das horas extras</h2>
+<p>Com dois repousos por semana, a regra do reflexo das horas extras no descanso remunerado ficou mais simples. Pela Portaria MTE 2.041/2026, quem faz horas extras com habitualidade recebe, a título de reflexo no repouso, <strong>um sexto</strong> do total de horas extras da semana. Os dois dias de descanso juntos são remunerados como um dia de trabalho, sem pagamento adicional no salário mensal.</p>
+<p>Antes, a conta usual era dividir o total de horas extras do mês pelos dias úteis e multiplicar pelos domingos e feriados. Nossa <a href="{{ link('/hora-extra/') }}">calculadora de hora extra</a> faz dos dois jeitos, porque convenções coletivas podem manter o critério antigo quando ele é mais favorável.</p>
+
+<h2>Dezembro de 2026: mês com dois divisores</h2>
+<p>Como a mudança entrou em vigor no dia 16, a folha de dezembro de 2026 é mista: horas extras feitas até o dia 15 são calculadas com divisor 220, e as feitas do dia 16 em diante, com 210. O mesmo vai acontecer em dezembro de 2027, na passagem de 210 para 200.</p>
+
+<h2>Quem fica de fora</h2>
+<ul>
+<li><strong>Jornadas menores já existentes</strong> (6 horas de bancários e de turnos de revezamento, jornada parcial) não mudam.</li>
+<li><strong>Escalas especiais</strong>, como a 12x36, seguem regras próprias, por lei ou negociação coletiva, respeitado o novo limite semanal na média.</li>
+<li><strong>Profissionais com diploma de nível superior e remuneração de pelo menos 2,5 vezes o teto do INSS</strong> ({{ brl(t.inss.ceiling * 2.5) }} em {{year}}) ficaram fora das regras de jornada, segundo a emenda.</li>
+<li><strong>Cargos de confiança e trabalho externo sem controle de horário</strong> já não tinham controle de jornada pela CLT (art. 62).</li>
+</ul>
+
+<h2>O que conferir no holerite</h2>
+<ol>
+<li>O salário-base de dezembro de 2026 em diante deve ser o mesmo de antes.</li>
+<li>O valor unitário da hora extra deve ter subido cerca de {{ pct(220 / 210 - 1, 1) }}. Se continuar igual, a empresa ainda está usando o divisor 220.</li>
+<li>O adicional noturno e o reflexo no descanso devem acompanhar.</li>
+<li>A escala deve ter dois dias de descanso na semana.</li>
+</ol>
+<p>Este guia resume as normas publicadas até {{ formatDate(today) }}. A portaria do Ministério do Trabalho já foi alterada uma vez depois de publicada, e o tema ainda está em julgamento no STF: em caso de dúvida sobre a sua escala, procure o sindicato.</p>
+
+<section class="faq">
+<h2>Perguntas frequentes</h2>
+<h3>Meu salário diminui com a jornada menor?</h3>
+<p>Não. A emenda proíbe a redução salarial em razão da nova jornada. O salário mensal é mantido e o valor da hora aumenta.</p>
+<h3>Qual é o divisor de horas em 2027?</h3>
+<p>210 até 15 de dezembro de 2027, para a jornada de 42 horas semanais, e 200 a partir de 16 de dezembro de 2027, quando a jornada passa a 40 horas.</p>
+<h3>Ainda posso trabalhar aos sábados?</h3>
+<p>Pode, desde que a escala respeite o limite semanal e garanta dois dias de descanso remunerado na semana, um deles de preferência no domingo.</p>
+<h3>O salário mínimo por hora mudou?</h3>
+<p>Sim. Com o divisor 210, a hora do salário mínimo de {{year}} é de {{ brl(t.minimumWage.monthly / 210) }}.</p>
+</section>

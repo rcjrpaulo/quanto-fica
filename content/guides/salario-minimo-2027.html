@@ -1,0 +1,69 @@
+---
+title: Salário mínimo 2027: R$ 1.743 e tudo o que muda com ele
+h1: Salário mínimo de 2027: o que muda com os R$ 1.743
+description: O salário mínimo de 2027 é de R$ 1.743,00. Veja o valor por dia e por hora, o líquido, e o que é reajustado junto: INSS, DAS do MEI, seguro-desemprego, BPC e pisos.
+summary: O mínimo sobe de {{ brl(T(2026).minimumWage.monthly) }} para {{ brl(T(2027).minimumWage.monthly) }} em 1º de janeiro de 2027. Veja quanto sobra, o valor da hora com a nova jornada e o que é reajustado junto.
+order: 3
+published: 2026-12-30
+updated: 2026-12-30
+related: salario-liquido, valor-hora, mei, seguro-desemprego, reajuste-salarial
+guides: como-e-calculado-o-inss, jornada-de-42-horas, mei-como-funciona
+---
+{{! v.n = T(2027); v.o = T(2026); v.sn = v.n.minimumWage; v.so = v.o.minimumWage; v.ln = netSalary({ gross: v.sn.monthly }, v.n); v.lo = netSalary({ gross: v.so.monthly }, v.o); v.dn = meiDas({ activity: 'services' }, v.n); v.do = meiDas({ activity: 'services' }, v.o); v.cn = meiDas({ activity: 'commerce' }, v.n); v.an = annualClt({ gross: v.sn.monthly }, v.n); v.ce = employerCost(v.sn.monthly, v.n, 'simples'); v.x = netSalary({ gross: 2500 }, v.n); v.y = netSalary({ gross: 2500 }, v.o); v.ci = v.n.inss.individualContributor; }}
+<p>O salário mínimo nacional passa a ser de <strong>{{ brl(v.sn.monthly) }}</strong> em 1º de janeiro de 2027, conforme o {{ v.sn.source.name }}. O aumento sobre os {{ brl(v.so.monthly) }} de 2026 é de {{ brl(v.sn.monthly - v.so.monthly) }}, ou {{ pct(v.sn.monthly / v.so.monthly - 1, 2) }}.</p>
+
+<h2>Os valores de 2027</h2>
+{{ table(['', '2026', '2027'], [['Mensal', brl(v.so.monthly), brl(v.sn.monthly)], ['Por dia', brl(v.so.daily), brl(v.sn.daily)], ['Por hora', brl(v.so.hourly) + ' (divisor 220)', brl(v.sn.hourly) + ' (divisor ' + v.n.labor.monthlyDivisor + ')'], ['Por hora a partir de ' + formatDate(v.n.labor.transition.effectiveFrom), '—', brl(v.sn.hourlyAfterTransition) + ' (divisor ' + v.n.labor.transition.monthlyDivisor + ')']], { label: 'Salário mínimo 2026 e 2027' }) }}
+<p>O valor por hora merece atenção neste ano. Com a redução da jornada máxima de 44 para 42 horas semanais, em vigor desde 16 de dezembro de 2026, o divisor do salário-hora passou de 220 para {{ v.n.labor.monthlyDivisor }}. Por isso a hora do mínimo sobe mais que o valor mensal: de {{ brl(v.so.hourly) }} para {{ brl(v.sn.hourly) }}. Em {{ formatDate(v.n.labor.transition.effectiveFrom) }}, quando a jornada cair para {{ v.n.labor.transition.weeklyHours }} horas, vai a {{ brl(v.sn.hourlyAfterTransition) }}. Veja o guia sobre a <a href="{{ link('/guias/jornada-de-42-horas/') }}">jornada de 42 horas</a>.</p>
+
+<h2>Quando o novo valor chega ao bolso</h2>
+<p>O novo mínimo vale para o trabalho de janeiro. Como o salário é pago até o quinto dia útil do mês seguinte, quem recebe o mínimo vê o valor novo no pagamento do começo de fevereiro. Aposentados e pensionistas do INSS que ganham o piso recebem o valor reajustado na folha de janeiro, paga entre o fim de janeiro e o início de fevereiro.</p>
+
+<h2>Quanto sobra: o mínimo líquido</h2>
+<p>Quem ganha um salário mínimo tem só o desconto do INSS, de {{ pct(v.n.inss.brackets[0].rate) }}: {{ brl(v.ln.inss.value) }}. O líquido fica em <strong>{{ brl(v.ln.net) }}</strong> (em 2026 eram {{ brl(v.lo.net) }}). Não há Imposto de Renda. Se houver vale-transporte, o desconto pode chegar a 6% do salário, ou {{ brl(v.sn.monthly * 0.06) }}.</p>
+<p>No ano, somando 13º e o terço de férias, o trabalhador recebe {{ brl(v.an.annualNet) }} líquidos, e a empresa deposita {{ brl(v.an.annualFgts) }} de FGTS. Para uma empresa do Simples Nacional, o custo mensal de um empregado com salário mínimo, contando FGTS e as provisões de 13º e férias, fica perto de {{ brl(v.ce.total) }}, sem os benefícios.</p>
+
+<h2>O que é reajustado junto</h2>
+<h3>INSS</h3>
+<p>A primeira faixa da tabela do INSS termina sempre no salário mínimo, então passa a ir até {{ brl(v.sn.monthly) }}. {{ v.n.inss.provisional ? 'As outras faixas e o teto são corrigidos pelo INPC e dependem de uma portaria que costuma sair na segunda semana de janeiro. <strong>Até lá, nossas calculadoras de 2027 usam a primeira faixa nova e mantêm as demais faixas de 2026, com aviso de tabela provisória.</strong>' : 'As outras faixas e o teto foram corrigidos pela ' + v.n.inss.source.name + '.' }}</p>
+<p>Mesmo quem ganha mais que o mínimo sente um efeito pequeno: como uma fatia maior do salário passa a pagar a alíquota mais baixa, o INSS cai um pouco. Para um salário de {{ brl(2500) }}, o desconto vai de {{ brl(v.y.inss.value) }} para {{ brl(v.x.inss.value) }}{{ v.n.inss.provisional ? ' na tabela provisória' : '' }}.</p>
+<p>As contribuições de quem paga por conta própria sobem junto: {{ brl(v.sn.monthly * v.ci.standardRate) }} no plano de {{ pct(v.ci.standardRate) }} sobre o mínimo, {{ brl(v.sn.monthly * v.ci.simplifiedRate) }} no plano simplificado e {{ brl(v.sn.monthly * v.ci.lowIncomeRate) }} para o facultativo de baixa renda.</p>
+<h3>MEI</h3>
+<p>O boleto do microempreendedor é {{ pct(v.n.mei.inssRate) }} do mínimo mais os tributos fixos. Em 2027: {{ brl(v.cn.total) }} para comércio e indústria e {{ brl(v.dn.total) }} para serviços (eram {{ brl(meiDas({ activity: 'commerce' }, v.o).total) }} e {{ brl(v.do.total) }}). O valor novo vale a partir da competência de janeiro, com vencimento em 20 de fevereiro.{{ v.n.mei.cbsIbs ? ' Está previsto ainda o acréscimo de ' + brl(v.n.mei.cbsIbs.value) + ' de CBS e IBS, da reforma tributária, a partir da competência de ' + MONTH_NAMES[v.n.mei.cbsIbs.fromMonth - 1] + ', o que ainda depende de confirmação do Comitê Gestor do Simples Nacional.' : '' }} Detalhes no guia do <a href="{{ link('/guias/mei-como-funciona/') }}">MEI</a>.</p>
+<h3>Seguro-desemprego</h3>
+<p>Nenhuma parcela do seguro-desemprego pode ser menor que o salário mínimo: o piso vai a {{ brl(v.n.unemploymentInsurance.minimum) }}. {{ v.n.unemploymentInsurance.provisional ? 'As faixas de cálculo e o valor máximo são corrigidos pelo INPC e também saem em janeiro; por enquanto usamos as de 2026.' : '' }}</p>
+<h3>Benefícios do INSS e assistenciais</h3>
+<ul>
+<li><strong>Piso das aposentadorias, pensões e auxílios:</strong> nenhum benefício que substitui a renda do trabalho fica abaixo de {{ brl(v.sn.monthly) }}.</li>
+<li><strong>BPC/Loas:</strong> o Benefício de Prestação Continuada, pago a idosos a partir de 65 anos e a pessoas com deficiência de baixa renda, é de um salário mínimo.</li>
+<li><strong>Abono salarial (PIS/Pasep):</strong> o valor é proporcional aos meses trabalhados no ano-base e chega a um salário mínimo.</li>
+<li><strong>Salário-maternidade</strong> de MEI, contribuinte individual que paga sobre o mínimo e segurada especial: um salário mínimo.</li>
+</ul>
+<h3>Valores atrelados ao mínimo na Justiça</h3>
+<ul>
+<li>Juizados Especiais Cíveis estaduais: causas de até 40 salários mínimos ({{ brl(v.sn.monthly * 40) }}), sem advogado até 20 ({{ brl(v.sn.monthly * 20) }}).</li>
+<li>Juizados Especiais Federais: até 60 salários mínimos ({{ brl(v.sn.monthly * 60) }}).</li>
+</ul>
+
+<h2>O que não muda automaticamente</h2>
+<ul>
+<li><strong>Salários acima do mínimo.</strong> Não há reajuste automático: depende da convenção coletiva da categoria, na data-base.</li>
+<li><strong>Pisos regionais.</strong> Alguns estados, como São Paulo, Rio de Janeiro, Paraná, Santa Catarina e Rio Grande do Sul, têm pisos próprios, maiores que o nacional, definidos em lei estadual.</li>
+<li><strong>Pisos de categoria.</strong> Quando a convenção ou uma lei fixa um piso maior, vale o piso.</li>
+<li><strong>Tabela do Imposto de Renda.</strong> Segue a mesma de 2026 até que uma lei a altere: isenção na fonte até {{ brl(v.n.irrf.reduction.exemptionLimit) }} e redução até {{ brl(v.n.irrf.reduction.partialLimit) }}.</li>
+</ul>
+
+<h2>Como o valor é definido</h2>
+<p>A política de valorização em vigor (Lei 14.663/2023) soma duas parcelas: a inflação medida pelo INPC nos 12 meses até novembro do ano anterior e um ganho real ligado ao crescimento do PIB de dois anos antes. Desde 2025, a Lei 15.077/2024 limita esse ganho real ao intervalo permitido pelo arcabouço fiscal, de no máximo 2,5% ao ano. O valor final é publicado em decreto no fim de dezembro.</p>
+
+<section class="faq">
+<h2>Perguntas frequentes</h2>
+<h3>Qual o valor do salário mínimo em 2027?</h3>
+<p>{{ brl(v.sn.monthly) }} por mês, {{ brl(v.sn.daily) }} por dia e {{ brl(v.sn.hourly) }} por hora, a partir de 1º de janeiro de 2027.</p>
+<h3>Quanto é o salário mínimo líquido em 2027?</h3>
+<p>{{ brl(v.ln.net) }}, depois do desconto de {{ brl(v.ln.inss.value) }} de INSS, sem contar vale-transporte e outros descontos.</p>
+<h3>Quem trabalha meio período recebe o mínimo inteiro?</h3>
+<p>Não necessariamente. O mínimo corresponde à jornada completa. Em contrato de jornada parcial, o salário pode ser proporcional às horas contratadas, respeitado o valor da hora.</p>
+<h3>Empregada doméstica tem direito ao novo valor?</h3>
+<p>Sim. O salário mínimo vale para empregados domésticos, que também não podem receber menos que o piso regional, onde houver.</p>
+</section>

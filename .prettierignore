@@ -1,11 +1,11 @@
-# Conteúdo e dados: quem escreve decide a quebra de linha, e o build lê esses arquivos
-conteudo/
+# Content and data: whoever writes them decides the line breaks, and the build reads these files
+content/
 data/
 test/fixtures/
 *.md
 *.html
 
-# Gerados
+# Generated
 dist*/
 coverage/
 package-lock.json

@@ -1,4 +1,4 @@
-# Confere o código antes de chegar à main. Quem publica é o deploy.yml.
+# Checks the code before it reaches main. Publishing is up to deploy.yml.
 name: CI
 
 on:
@@ -14,8 +14,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  verificar:
-    name: Lint, testes e build
+  verify:
+    name: Lint, tests and build
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -30,6 +30,6 @@ jobs:
       - run: npm audit --audit-level=high
       - run: npm run lint
       - run: npm run format:check
-      - run: npm run coverage # testes com cobertura mínima de 99%
+      - run: npm run coverage # tests with a minimum coverage of 99%
       - run: npm run build
       - run: npm run check

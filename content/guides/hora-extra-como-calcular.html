@@ -1,0 +1,77 @@
+---
+title: Hora extra em {{year}}: como calcular com o divisor {{ workHours.monthlyDivisor }}, 50%, 100% e DSR
+h1: Hora extra: como calcular, com o novo divisor e o reflexo no descanso
+description: Passo a passo do cálculo da hora extra em {{year}}: valor da hora com o divisor {{ workHours.monthlyDivisor }}, adicionais de 50% e 100%, reflexo no descanso semanal, banco de horas, limites e integração em férias e 13º.
+summary: Hora extra é a hora normal mais pelo menos 50%. O que mudou foi a hora normal: com a jornada de {{ workHours.weeklyHours }} horas, o divisor passou a ser {{ workHours.monthlyDivisor }}. Veja a conta inteira.
+order: 9
+published: 2026-12-30
+updated: 2026-12-30
+related: hora-extra, adicional-noturno, valor-hora, ferias, decimo-terceiro
+guides: jornada-de-42-horas, como-ler-o-holerite, decimo-terceiro-como-funciona
+---
+{{! v.d = workHours.monthlyDivisor; v.s = 2940; v.a = overtime({ salary: v.s, divisor: v.d, hours50: 12, hours100: 8, dsrMethod: 'sixth' }, t); v.b = overtime({ salary: v.s, divisor: v.d, hours50: 12, hours100: 8, dsrMethod: 'days', workingDays: 26, restDays: 5 }, t); v.l0 = netSalary({ gross: v.s }, t); v.l1 = netSalary({ gross: v.s + v.a.total }, t); v.n = nightShiftPremium({ salary: v.s, divisor: v.d, nightHours: 1, reducedHour: false, dsrMethod: 'none' }, t); }}
+<p>Hora extra é todo o tempo trabalhado além da jornada contratada. A Constituição manda pagar essa hora com pelo menos {{ pct(t.labor.overtimeRate) }} a mais que a hora normal (art. 7º, XVI). A conta tem três passos: achar o valor da hora, aplicar o adicional e calcular o reflexo no descanso semanal.</p>
+
+<h2>Passo 1: o valor da hora normal</h2>
+<p>Para quem recebe por mês, a hora é o salário dividido por um número fixo, o <strong>divisor</strong>, que corresponde às horas semanais multiplicadas por 5.</p>
+{{ table(['Jornada semanal', 'Divisor', 'Vigência como regra geral'], [['44 horas', '220', 'até 15/12/2026'], ['42 horas', '210', 'de 16/12/2026 a 15/12/2027'], ['40 horas', '200', 'a partir de 16/12/2027'], ['36 horas', '180', 'jornadas especiais'], ['30 horas', '150', 'jornadas especiais']], { label: 'Divisores' }) }}
+<p>A mudança de 220 para 210 veio com a Emenda Constitucional 141/2026 e o Decreto 13.173/2026. O salário mensal não mudou; a hora ficou mais cara. Detalhes no guia da <a href="{{ link('/guias/jornada-de-42-horas/') }}">jornada de 42 horas</a>.</p>
+<p>Na base entram o salário e as parcelas salariais fixas, como adicional de insalubridade, periculosidade e gratificações habituais. Para um salário de {{ brl(v.s) }} e divisor {{ v.d }}: {{ brl(v.s) }} ÷ {{ v.d }} = <strong>{{ brl(v.a.hourlyRate) }}</strong>.</p>
+
+<h2>Passo 2: o adicional</h2>
+<ul>
+<li><strong>{{ pct(t.labor.overtimeRate) }}</strong> nos dias normais: {{ brl(v.a.hourlyRate) }} × 1,5 = {{ brl(v.a.hourlyRate50) }} por hora.</li>
+<li><strong>{{ pct(t.labor.overtimeRate100) }}</strong> (em dobro) no trabalho em dia de descanso ou feriado sem folga compensatória: {{ brl(v.a.hourlyRate) }} × 2 = {{ brl(v.a.hourlyRate100) }} por hora.</li>
+</ul>
+<p>A convenção coletiva pode fixar percentuais maiores, como 60%, 70% ou 100% em qualquer dia. Vale sempre o mais favorável.</p>
+<p>No exemplo, com 12 horas a 50% e 8 horas a 100% no mês: 12 × {{ brl(v.a.hourlyRate50) }} = {{ brl(v.a.total50) }} e 8 × {{ brl(v.a.hourlyRate100) }} = {{ brl(v.a.total100) }}. Total das horas: {{ brl(v.a.totalOvertime) }}.</p>
+
+<h2>Passo 3: o reflexo no descanso semanal</h2>
+<p>O descanso semanal é remunerado com base no que se ganha na semana. Se as horas extras são habituais, elas também aumentam o valor do descanso (Lei 605/1949 e Súmula 172 do TST). Hoje convivem duas formas de calcular:</p>
+<ul>
+<li><strong>Regra de um sexto.</strong> Com os dois repousos semanais em vigor desde 16/12/2026, a Portaria MTE 2.041/2026 fixou o reflexo em um sexto do total de horas extras da semana. No exemplo: {{ brl(v.a.totalOvertime) }} ÷ 6 = <strong>{{ brl(v.a.dsr) }}</strong>.</li>
+<li><strong>Cálculo tradicional.</strong> Total das horas extras ÷ dias úteis do mês × domingos e feriados. Num mês com 26 dias úteis e 5 domingos e feriados: {{ brl(v.a.totalOvertime) }} ÷ 26 × 5 = {{ brl(v.b.dsr) }}.</li>
+</ul>
+<p>Pela regra nova, o total a receber é de <strong>{{ brl(v.a.total) }}</strong>. Confira qual critério a sua empresa e a convenção da categoria adotam.</p>
+
+<h2>Quanto disso chega ao bolso</h2>
+<p>Hora extra é salário: entra na base do INSS, do Imposto de Renda e do FGTS. No exemplo, o bruto do mês vai de {{ brl(v.s) }} para {{ brl(v.s + v.a.total) }}, e o líquido, de {{ brl(v.l0.net) }} para {{ brl(v.l1.net) }}. Dos {{ brl(v.a.total) }} de extras, {{ brl(v.l1.net - v.l0.net) }} ficam com você.</p>
+<p>Atenção à isenção do IR: se as horas extras levarem o rendimento do mês acima de {{ brl(t.irrf.reduction.exemptionLimit) }}, haverá imposto naquele mês.</p>
+
+<h2>Limites</h2>
+<ul>
+<li><strong>Duas horas extras por dia</strong>, no máximo, mediante acordo individual ou coletivo (CLT, art. 59). Só se passa disso em caso de força maior ou serviço inadiável.</li>
+<li><strong>Tolerância:</strong> variações de até 5 minutos na entrada e na saída, no limite de 10 minutos por dia, não são contadas (CLT, art. 58, § 1º).</li>
+<li><strong>Intervalo para refeição:</strong> quando o intervalo mínimo não é concedido, a empresa paga o tempo suprimido com acréscimo de 50%, como indenização.</li>
+<li><strong>Menores de 18 anos</strong> só podem prorrogar a jornada em situações muito restritas.</li>
+</ul>
+
+<h2>Banco de horas e compensação</h2>
+<p>Em vez de pagar, a empresa pode compensar as horas com folgas:</p>
+<ul>
+<li><strong>Compensação no mesmo mês:</strong> pode ser combinada individualmente, até de forma tácita.</li>
+<li><strong>Banco de horas de até 6 meses:</strong> por acordo individual escrito.</li>
+<li><strong>Banco de horas de até 1 ano:</strong> só por acordo ou convenção coletiva.</li>
+</ul>
+<p>Horas que não forem compensadas no prazo, ou que estiverem no banco no dia da rescisão, são pagas como extras, com o adicional, calculadas sobre o salário da data do pagamento.</p>
+
+<h2>Hora extra noturna</h2>
+<p>Entre 22h e 5h, a hora extra é calculada sobre a hora já acrescida do adicional noturno de {{ pct(t.labor.nightShiftPremium) }}. No exemplo: ({{ brl(v.a.hourlyRate) }} + {{ brl(v.n.hourlyPremium) }}) × 1,5 = {{ brl((v.a.hourlyRate + v.n.hourlyPremium) * 1.5) }}. Além disso, a hora noturna tem 52 minutos e 30 segundos.</p>
+
+<h2>Reflexos em outras verbas</h2>
+<p>Horas extras habituais integram o salário para cálculo de férias com o terço, 13º, aviso prévio indenizado e FGTS. A integração é feita pela média de horas do período, multiplicada pelo valor da hora na data do pagamento. Por isso, cortar horas extras habituais prestadas por pelo menos um ano dá direito a uma indenização (Súmula 291 do TST).</p>
+
+<h2>Quem não recebe hora extra</h2>
+<p>A CLT (art. 62) exclui do controle de jornada os empregados em atividade externa incompatível com fixação de horário, os gerentes com poderes de gestão e gratificação de função de pelo menos 40%, e os empregados em teletrabalho que prestam serviço por produção ou tarefa. Fora desses casos, a empresa com mais de 20 empregados é obrigada a registrar o ponto.</p>
+
+<section class="faq">
+<h2>Perguntas frequentes</h2>
+<h3>Quanto vale uma hora extra de quem ganha salário mínimo?</h3>
+<p>Com o divisor {{ v.d }}, a hora normal do mínimo de {{year}} vale {{ brl(t.minimumWage.monthly / v.d) }} e a hora extra com 50%, {{ brl((t.minimumWage.monthly / v.d) * (1 + t.labor.overtimeRate)) }}.</p>
+<h3>Trabalhar no sábado é sempre hora extra?</h3>
+<p>Não. Depende da escala. Só é extra o que passa da jornada diária ou do limite semanal, ou o trabalho em dia de descanso sem folga compensatória.</p>
+<h3>Posso me recusar a fazer hora extra?</h3>
+<p>Sem acordo de prorrogação, sim. Havendo acordo individual ou coletivo, a recusa injustificada pode ser tratada como falta. Em caso de força maior ou serviço inadiável, a empresa pode exigir.</p>
+<h3>Tempo de deslocamento até o trabalho conta como hora extra?</h3>
+<p>Não. Desde a reforma de 2017, o tempo de trajeto entre a casa e o trabalho não é computado na jornada, mesmo em transporte fornecido pela empresa.</p>
+</section>

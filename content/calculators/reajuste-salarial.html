@@ -1,0 +1,40 @@
+---
+title: Calculadora de reajuste e aumento salarial ({{year}})
+h1: Calculadora de reajuste e aumento salarial
+description: Calcule o novo salário com o percentual de reajuste, ou descubra o percentual de aumento entre dois salários, e veja quanto do aumento chega líquido ao bolso em {{year}}.
+summary: Aplique um percentual ao salário ou descubra o percentual entre dois valores, e veja quanto do aumento sobra depois de INSS e Imposto de Renda.
+related: salario-liquido, salario-bruto, valor-hora, juros-compostos
+guides: salario-minimo-2027, como-ler-o-holerite
+---
+{{! v.a = raise({ current: 3200, percentage: 0.055 }); v.la = netSalary({ gross: v.a.current }, t); v.ln = netSalary({ gross: v.a.newSalary }, t); v.b = raise({ current: 5000, newSalary: 5600 }); v.lb1 = netSalary({ gross: 5000 }, t); v.lb2 = netSalary({ gross: 5600 }, t); }}
+<h2>Como a conta é feita</h2>
+<ul>
+<li><strong>Novo salário:</strong> salário atual × (1 + percentual ÷ 100).</li>
+<li><strong>Percentual de aumento:</strong> (salário novo ÷ salário atual − 1) × 100.</li>
+<li><strong>Aumento líquido:</strong> a calculadora roda o salário líquido antes e depois, com a tabela de {{year}}, para mostrar quanto do aumento sobra depois de INSS e IR.</li>
+</ul>
+
+<h2>Exemplo resolvido: reajuste de 5,5% sobre {{ brl(3200) }}</h2>
+<p>{{ brl(3200) }} × 1,055 = <strong>{{ brl(v.a.newSalary) }}</strong>, aumento de {{ brl(v.a.difference) }} no bruto. No líquido, o salário passa de {{ brl(v.la.net) }} para {{ brl(v.ln.net) }}: {{ brl(v.ln.net - v.la.net) }} a mais por mês.</p>
+
+<h2>Exemplo: de {{ brl(5000) }} para {{ brl(5600) }}</h2>
+<p>O aumento é de {{ pct(v.b.percentage, 2) }} no bruto ({{ brl(v.b.difference) }}). No líquido, de {{ brl(v.lb1.net) }} para {{ brl(v.lb2.net) }}: {{ brl(v.lb2.net - v.lb1.net) }} a mais, ou {{ pct(v.lb2.net / v.lb1.net - 1, 2) }}. A diferença é grande porque, acima de {{ brl(t.irrf.reduction.exemptionLimit) }}, o salário deixa a isenção total do IR e a redução vai diminuindo. Nessa faixa, cerca de metade de cada real de aumento fica com INSS e IR.</p>
+
+<h2>Reajuste, aumento real e dissídio</h2>
+<ul>
+<li><strong>Reajuste</strong> repõe a inflação do período. Um reajuste igual à inflação mantém o poder de compra; abaixo dela, o salário perde valor.</li>
+<li><strong>Aumento real</strong> é o que passa da inflação: (1 + reajuste) ÷ (1 + inflação) − 1.</li>
+<li><strong>Dissídio</strong> é o nome popular do reajuste anual negociado entre sindicato e empresas na data-base da categoria. Quando o acordo sai depois da data-base, a diferença dos meses anteriores é paga de forma retroativa.</li>
+</ul>
+
+<section class="faq">
+<h2>Perguntas frequentes</h2>
+<h3>A empresa é obrigada a dar reajuste todo ano?</h3>
+<p>A lei garante reajuste anual apenas para o salário mínimo e para os pisos. Para os demais salários, o reajuste vem da convenção ou do acordo coletivo da categoria. Sem previsão em norma coletiva ou contrato, não há obrigação legal.</p>
+<h3>Meu salário pode ser reduzido?</h3>
+<p>Em regra, não: a Constituição proíbe a redução salarial, salvo por convenção ou acordo coletivo (art. 7º, VI).</p>
+<h3>Como calcular o reajuste retroativo do dissídio?</h3>
+<p>Multiplique a diferença mensal pelo número de meses entre a data-base e o mês em que o novo salário começou a ser pago. A diferença também reflete em 13º, férias e horas extras do período.</p>
+<h3>Um aumento pode me fazer ganhar menos líquido?</h3>
+<p>Não. Com as regras de {{year}}, o líquido sempre sobe quando o bruto sobe. O que acontece entre {{ brl(t.irrf.reduction.exemptionLimit) }} e {{ brl(t.irrf.reduction.partialLimit) }} é o aumento render menos, porque a redução do IR diminui.</p>
+</section>

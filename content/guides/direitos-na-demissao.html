@@ -1,0 +1,85 @@
+---
+title: Direitos na demissão em {{year}}: o que recebe em cada tipo de desligamento
+h1: Direitos na demissão: o que você recebe em cada tipo de desligamento
+description: Sem justa causa, pedido de demissão, justa causa, acordo e fim de contrato: veja quais verbas, FGTS, multa e seguro-desemprego cabem em cada caso, com um exemplo comparado.
+summary: O motivo da saída muda tudo: aviso prévio, multa do FGTS, saque e seguro-desemprego. Veja o que cabe em cada caso e um mesmo exemplo calculado de quatro formas.
+order: 5
+published: 2026-12-30
+updated: 2026-12-30
+related: rescisao, seguro-desemprego, fgts, ferias, decimo-terceiro
+guides: aviso-previo, fgts-e-saque, seguro-desemprego
+---
+{{! v.base = { salary: 3500, hireDate: (year - 4) + '-02-01', exitDate: year + '-08-20', accruedVacationRegular: 0 }; v.withoutCause = termination({ ...v.base, type: 'without-cause', notice: 'paid' }, t); v.pd = termination({ ...v.base, type: 'resignation', notice: 'worked' }, t); v.ac = termination({ ...v.base, type: 'agreement', notice: 'paid' }, t); v.withCause = termination({ ...v.base, type: 'with-cause', notice: 'none' }, t); v.amountOf = (r, k) => (r.earnings.find((x) => x.key === k) || { value: 0 }).value; }}
+<p>A rescisão do contrato de trabalho não tem um valor único. O que você recebe depende de <strong>quem tomou a iniciativa</strong> e <strong>por qual motivo</strong>. A mesma pessoa, com o mesmo salário e o mesmo tempo de casa, pode sair com valores muito diferentes. Este guia mostra o que cabe em cada situação.</p>
+
+<h2>O que todo mundo recebe</h2>
+<p>Duas verbas são devidas em qualquer tipo de desligamento, inclusive na justa causa:</p>
+<ul>
+<li><strong>Saldo de salário:</strong> os dias trabalhados no mês da saída.</li>
+<li><strong>Férias vencidas com o terço:</strong> períodos de férias já adquiridos e ainda não tirados.</li>
+</ul>
+
+<h2>Tipo por tipo</h2>
+<h3>Demissão sem justa causa</h3>
+<p>A empresa decide encerrar o contrato sem que o empregado tenha cometido falta grave. É a saída com mais direitos: saldo de salário, aviso prévio (trabalhado ou indenizado) proporcional ao tempo de casa, 13º proporcional, férias vencidas e proporcionais com o terço, saque integral do FGTS, multa de {{ pct(t.fgts.noCausePenalty) }} sobre os depósitos e acesso ao seguro-desemprego, se cumprido o tempo mínimo de trabalho.</p>
+<h3>Pedido de demissão</h3>
+<p>O empregado decide sair. Recebe saldo de salário, 13º proporcional e férias vencidas e proporcionais com o terço. Não há multa, o FGTS fica na conta (e continua rendendo) e não há seguro-desemprego. O empregado deve dar aviso prévio de 30 dias; se não cumprir, a empresa pode descontar esse valor.</p>
+<h3>Justa causa</h3>
+<p>A empresa demite por falta grave, entre as listadas no artigo 482 da CLT: improbidade, abandono de emprego, embriaguez em serviço, insubordinação e outras. O empregado recebe apenas o saldo de salário e as férias vencidas. Perde aviso prévio, 13º proporcional e férias proporcionais; não saca o FGTS nem recebe seguro-desemprego. A justa causa exige prova e punição imediata, e pode ser contestada na Justiça do Trabalho.</p>
+<h3>Acordo entre empresa e empregado (art. 484-A)</h3>
+<p>Criado pela reforma trabalhista de 2017, é o meio-termo legal para quando os dois lados querem encerrar. O aviso prévio indenizado é pago pela metade, a multa do FGTS é de {{ pct(t.fgts.agreementPenalty) }}, o saque é limitado a {{ pct(t.fgts.agreementWithdrawal) }} do saldo e não há seguro-desemprego. Saldo de salário, 13º e férias são pagos por inteiro.</p>
+<h3>Fim do contrato de experiência ou por prazo determinado</h3>
+<p>Quando o contrato termina na data combinada, não há aviso prévio nem multa de 40%. O empregado recebe saldo de salário, 13º proporcional, férias proporcionais com o terço e pode sacar o FGTS. Se a empresa encerra <em>antes</em> do prazo, sem justa causa, paga a multa de 40% e uma indenização de metade dos salários que faltavam até o fim (CLT, art. 479).</p>
+<h3>Rescisão indireta</h3>
+<p>É a "justa causa do empregador": atraso reiterado de salário, falta de depósito do FGTS, assédio, exigência de serviços fora do contrato (CLT, art. 483). Reconhecida pela Justiça, dá os mesmos direitos da demissão sem justa causa.</p>
+
+<h2>Quadro comparativo</h2>
+{{ table(['Direito', 'Sem justa causa', 'Pedido de demissão', 'Acordo', 'Justa causa', 'Fim de contrato a prazo'], [
+  ['Saldo de salário', 'sim', 'sim', 'sim', 'sim', 'sim'],
+  ['Aviso prévio', 'sim', 'empregado cumpre', 'metade, se indenizado', 'não', 'não'],
+  ['13º proporcional', 'sim', 'sim', 'sim', 'não', 'sim'],
+  ['Férias vencidas + 1/3', 'sim', 'sim', 'sim', 'sim', 'sim'],
+  ['Férias proporcionais + 1/3', 'sim', 'sim', 'sim', 'não', 'sim'],
+  ['Multa do FGTS', pct(t.fgts.noCausePenalty), 'não', pct(t.fgts.agreementPenalty), 'não', 'não'],
+  ['Saque do FGTS', 'total', 'não', pct(t.fgts.agreementWithdrawal), 'não', 'total'],
+  ['Seguro-desemprego', 'sim', 'não', 'não', 'não', 'não'],
+], { label: 'Direitos por tipo de desligamento' }) }}
+
+<h2>O mesmo caso, de quatro formas</h2>
+<p>Salário de {{ brl(3500) }}, admissão em {{ formatDate(v.withoutCause.dates.hireDate) }}, saída em {{ formatDate(v.withoutCause.dates.exitDate) }} ({{ v.withoutCause.service.years }} anos completos de casa), sem férias vencidas, FGTS estimado pelos depósitos do período:</p>
+{{ table(['', 'Sem justa causa', 'Acordo', 'Pedido de demissão', 'Justa causa'], [
+  ['Saldo de salário', ...[v.withoutCause, v.ac, v.pd, v.withCause].map((r) => brl(v.amountOf(r, 'finalSalary')))],
+  ['Aviso prévio indenizado', ...[v.withoutCause, v.ac, v.pd, v.withCause].map((r) => (v.amountOf(r, 'notice') ? brl(v.amountOf(r, 'notice')) : '—'))],
+  ['13º proporcional', ...[v.withoutCause, v.ac, v.pd, v.withCause].map((r) => (v.amountOf(r, 'thirteenth') + v.amountOf(r, 'thirteenthOnNotice') ? brl(v.amountOf(r, 'thirteenth') + v.amountOf(r, 'thirteenthOnNotice')) : '—'))],
+  ['Férias proporcionais + 1/3', ...[v.withoutCause, v.ac, v.pd, v.withCause].map((r) => (v.amountOf(r, 'proportionalVacation') + v.amountOf(r, 'vacationOnNotice') ? brl(v.amountOf(r, 'proportionalVacation') + v.amountOf(r, 'vacationOnNotice')) : '—'))],
+  ['Descontos (INSS e IR)', ...[v.withoutCause, v.ac, v.pd, v.withCause].map((r) => brl(r.totalDeductions))],
+  ['Rescisão líquida', ...[v.withoutCause, v.ac, v.pd, v.withCause].map((r) => brl(r.net))],
+  ['FGTS que pode sacar, com multa', ...[v.withoutCause, v.ac, v.pd, v.withCause].map((r) => (r.fgts.totalWithdrawal ? brl(r.fgts.totalWithdrawal) : '—'))],
+  { className: 'total', cells: ['Total', ...[v.withoutCause, v.ac, v.pd, v.withCause].map((r) => brl(r.grandTotal))] },
+], { label: 'Comparação entre tipos de desligamento' }) }}
+<p>Na demissão sem justa causa, o aviso é de {{ v.withoutCause.noticePeriod.days }} dias (30 mais 3 por ano completo) e, por ser indenizado, estica o contrato até {{ formatDate(v.withoutCause.dates.projected) }}, o que acrescenta avos de 13º e de férias. No pedido de demissão, consideramos o aviso trabalhado dentro do período. A diferença entre o maior e o menor total é de {{ brl(v.withoutCause.grandTotal - v.withCause.grandTotal) }}.</p>
+
+<h2>Prazos e documentos</h2>
+<ul>
+<li><strong>Pagamento:</strong> até 10 dias corridos após o término do contrato, com qualquer tipo de aviso (CLT, art. 477, § 6º). O atraso gera multa de um salário a favor do empregado.</li>
+<li><strong>Termo de rescisão (TRCT):</strong> lista cada verba e cada desconto. Confira linha por linha antes de assinar; a assinatura não impede que você cobre diferenças depois.</li>
+<li><strong>Homologação no sindicato:</strong> deixou de ser obrigatória em 2017, mas algumas convenções coletivas ainda exigem.</li>
+<li><strong>FGTS:</strong> a empresa informa o desligamento e recolhe a multa; o saque é pedido pelo aplicativo FGTS.</li>
+<li><strong>Seguro-desemprego:</strong> o pedido é feito pela Carteira de Trabalho Digital, do 7º ao 120º dia após a saída.</li>
+<li><strong>Exame demissional:</strong> obrigatório, salvo se o último exame periódico for recente, conforme a norma de saúde ocupacional.</li>
+</ul>
+
+<h2>Quem não pode ser demitido sem justa causa</h2>
+<p>Algumas situações dão estabilidade provisória: gestante, da confirmação da gravidez até cinco meses depois do parto; empregado que sofreu acidente de trabalho, por 12 meses depois do fim do auxílio do INSS; membro eleito da Cipa e dirigente sindical, do registro da candidatura até um ano depois do mandato. A demissão nesses períodos pode gerar reintegração ou indenização.</p>
+
+<section class="faq">
+<h2>Perguntas frequentes</h2>
+<h3>Fui demitido. A empresa pode me fazer trabalhar durante o aviso?</h3>
+<p>Pode. No aviso trabalhado, você escolhe entre sair duas horas mais cedo todos os dias ou faltar sete dias corridos, sem desconto. Se a empresa preferir, paga o aviso indenizado e você sai na hora.</p>
+<h3>Pedi demissão. Perco as férias e o 13º?</h3>
+<p>Não. Quem pede demissão recebe 13º proporcional e férias proporcionais com o terço, mesmo com menos de um ano de casa. O que não recebe é a multa do FGTS, o saque e o seguro-desemprego.</p>
+<h3>A empresa pode "fazer um acordo" para eu sacar o FGTS e devolver a multa?</h3>
+<p>Não. Simular demissão sem justa causa para liberar FGTS e seguro-desemprego é fraude. O caminho legal para uma saída combinada é o acordo do artigo 484-A.</p>
+<h3>Os descontos de INSS e IR incidem sobre toda a rescisão?</h3>
+<p>Não. Incidem sobre saldo de salário e 13º. Aviso prévio indenizado, férias indenizadas com o terço e a multa do FGTS não têm esses descontos.</p>
+</section>
